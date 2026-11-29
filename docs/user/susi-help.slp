@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261129165244" scan="15" scanned="20261129165201">
+<document created="20261123194613" version="4.0.374" date="20261129171616" scan="15" scanned="20261129165201">
   <lang id="en"/>
   <lang id="de"/>
   <source class="TPoSource" name="po\messages.pot" original="en" date="20261129144429" compile="0">
@@ -433,11 +433,11 @@
       </row>
       <row id="Cat (top right)" created="20261129144432" note="src/main-window.md" notereadonly="1">
         <native>Cat (top right)</native>
-        <lang id="de" date="20261129144441" status="3">Katze (oben rechts)</lang>
+        <lang id="de" date="20261129144441">Katze (oben rechts)</lang>
       </row>
       <row id="Susi, the cat of the logo. From time to time it winks or flicks its ears. Click it to pet it: it meows. To keep it still, see [Options](options.md)." created="20261129144432" note="src/main-window.md" notereadonly="1">
         <native>Susi, the cat of the logo. From time to time it winks or flicks its ears. Click it to pet it: it meows. To keep it still, see [Options](options.md).</native>
-        <lang id="de" date="20261129144441" status="3">Susi, die Katze aus dem Logo. Ab und zu zwinkert sie oder wackelt mit den Ohren. Ein Klick streichelt sie: Sie miaut. Damit sie stillhält, siehe [Einstellungen](options.md).</lang>
+        <lang id="de" date="20261129144441">Susi, die Katze aus dem Logo. Ab und zu zwinkert sie oder wackelt mit den Ohren. Ein Klick streichelt sie: Sie miaut. Damit sie stillhält, siehe [Einstellungen](options.md).</lang>
       </row>
       <row id="[Project tree](project-tree.md) (left)" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>[Project tree](project-tree.md) (left)</native>
@@ -2745,11 +2745,11 @@
       </row>
       <row id="_Animate the cat in the top right corner_" created="20261129144432" note="src/options.md" notereadonly="1">
         <native>_Animate the cat in the top right corner_</native>
-        <lang id="de" date="20261129144441" status="3">_Katze oben rechts animieren_</lang>
+        <lang id="de" date="20261129144441">_Katze oben rechts animieren_</lang>
       </row>
       <row id="Every 30 to 60 seconds, the cat next to the toolbar blinks, winks, flicks its ears or twitches its whiskers. Off: the cat sits still until you click it." created="20261129144432" note="src/options.md" notereadonly="1">
         <native>Every 30 to 60 seconds, the cat next to the toolbar blinks, winks, flicks its ears or twitches its whiskers. Off: the cat sits still until you click it.</native>
-        <lang id="de" date="20261129144441" status="3">Alle 30 bis 60 Sekunden blinzelt oder zwinkert die Katze neben der Werkzeugleiste, wackelt mit den Ohren oder zuckt mit den Schnurrhaaren. Aus: Die Katze sitzt still, bis Sie sie anklicken.</lang>
+        <lang id="de" date="20261129144441">Alle 30 bis 60 Sekunden blinzelt oder zwinkert die Katze neben der Werkzeugleiste, wackelt mit den Ohren oder zuckt mit den Schnurrhaaren. Aus: Die Katze sitzt still, bis Sie sie anklicken.</lang>
       </row>
       <row id="The columns and the dark theme can also be switched in the menu _View_, the user interface language in _Tools › User interface language_." created="20261123194613" note="src/options.md" notereadonly="1">
         <native>The columns and the dark theme can also be switched in the menu _View_, the user interface language in _Tools › User interface language_.</native>
