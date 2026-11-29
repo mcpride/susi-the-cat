@@ -264,3 +264,51 @@ async fn custom_data_over_mcp() {
     client.cancel().await.unwrap();
     let _ = server.await;
 }
+
+/// DeepL tools: without anything to translate no request is made; otherwise DeepL's errors are
+/// reported (here: no server).
+#[tokio::test]
+async fn deepl_over_mcp() {
+    let dir = tempfile::tempdir().unwrap();
+    let json_file = dir.path().join("app.json");
+    std::fs::write(&json_file, r#"{"open":"Open {0}","count":"{n, plural, one {# file} other {# files}}"}"#).unwrap();
+    let slp = dir.path().join("app.slp");
+
+    let (server_io, client_io) = tokio::io::duplex(64 * 1024);
+    let mut session = Session::new();
+    session.tm_path = Some(dir.path().join("tm.tmx"));
+    session.deepl = Some(susi_deepl::Client::with_url("0123456789abcdef:fx", "http://127.0.0.1:1"));
+    let server = tokio::spawn(async move {
+        let s = SusiServer::new(session).serve(server_io).await.unwrap();
+        let _ = s.waiting().await;
+    });
+    let client = Client.serve(client_io).await.unwrap();
+    let names: Vec<String> = client.list_all_tools().await.unwrap().iter().map(|t| t.name.to_string()).collect();
+    assert!(names.contains(&"deepl_translate".to_string()) && names.contains(&"deepl_usage".to_string()), "{names:?}");
+
+    let (e, t) = call(&client, "deepl_translate", json!({})).await;
+    assert!(e && t.contains("open_project"), "{t}");
+    let (e, t) = call(&client, "create_project", json!({"path": slp.to_string_lossy(), "languages": ["en", "de"]})).await;
+    assert!(!e, "{t}");
+    let (e, t) = call(&client, "add_source", json!({"file": json_file.to_string_lossy()})).await;
+    assert!(!e, "{t}");
+
+    // The plural message is not sent: nothing to translate, no connection needed.
+    let (e, t) = call(&client, "deepl_translate", json!({"keys": ["app.json/count"], "langs": ["de"]})).await;
+    assert!(!e, "{t}");
+    let v: Value = serde_json::from_str(&t).unwrap();
+    assert_eq!((v["translated"].as_u64(), v["skipped_icu"].as_u64()), (Some(0), Some(1)), "{v}");
+    assert!(v["notes"][0].as_str().unwrap().contains("ICU"), "{v}");
+
+    let (e, t) = call(&client, "deepl_translate", json!({"formality": "less"})).await;
+    assert!(e && t.contains("Connection to DeepL failed"), "{t}");
+    let (e, t) = call(&client, "deepl_translate", json!({"formality": "polite"})).await;
+    assert!(e && t.contains("invalid formality"), "{t}");
+    let (e, t) = call(&client, "deepl_translate", json!({"langs": ["xx"]})).await;
+    assert!(e && t.contains("'xx' is not part of the project"), "{t}");
+    let (e, t) = call(&client, "deepl_usage", json!({})).await;
+    assert!(e && t.contains("Connection to DeepL failed"), "{t}");
+
+    client.cancel().await.unwrap();
+    let _ = server.await;
+}

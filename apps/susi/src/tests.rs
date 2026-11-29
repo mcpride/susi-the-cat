@@ -10,8 +10,10 @@ use susi_core::ops::CopyTargets;
 
 use crate::actions::{Action, Scope};
 use crate::app::{BottomTab, SusiApp};
+use crate::deepl_ui::{DeeplDialog, KeyDialog};
 use crate::dialogs::{ClearColumnDialog, CopyDialog, Dialog, ExportDialog, ImportDialog, PseudoDialog, TmDialog};
 use crate::workflow_ui::{FetchDialog, PublishDialog, SaveDialog, TokenDialog};
+use susi_deepl::key::KeySource;
 
 fn run(ctx: &egui::Context, app: &mut SusiApp, frames: usize) {
     for _ in 0..frames {
@@ -429,6 +431,9 @@ fn render_all_views_and_dialogs(ui_language: &str) {
         Dialog::RemoveSource(0),
         Dialog::Confirm { then: Action::Exit },
         Dialog::TmTranslate(TmDialog { overwrite: false, fuzzy: true, only_view: false, only_lang: false }),
+        Dialog::Deepl(DeeplDialog::new(&app)),
+        Dialog::DeeplKey(KeyDialog { key: String::new(), current: Some(("0123…cdef:fx".into(), KeySource::Environment)) }),
+        Dialog::DeeplKey(KeyDialog { key: "x".into(), current: None }),
         Dialog::Pseudo(PseudoDialog { lang: "qps".into(), options: app.settings.pseudo.clone(), overwrite: false }),
         Dialog::Copy(CopyDialog { from: None, lang: "de".into(), rows: app.rows.clone(), targets: CopyTargets { empty: 2, translated: 5 }, overwrite: true }),
         Dialog::Copy(CopyDialog {
@@ -944,5 +949,35 @@ fn project_file_changed_by_another_program() {
     watch::check(&mut app);
     assert!(app.dialog.is_none(), "restored file reported");
     drop(app);
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// Translating with DeepL runs in the background; its errors reach the output, nothing is written.
+#[test]
+fn deepl_translation_in_the_background() {
+    let tmp = std::env::temp_dir().join(format!("susi-gui-deepl-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    let ctx = egui::Context::default();
+    let mut app = app_with_fixture(&ctx, &tmp, "en");
+    // No server listens there: the connection fails.
+    app.deepl.client = Some(std::sync::Arc::new(susi_deepl::Client::with_url("0123456789abcdef:fx", "http://127.0.0.1:1")));
+    app.actions.push(Action::DeeplTranslate);
+    run(&ctx, &mut app, 2);
+    assert_eq!(crate::help::topic(&app), "machine-translation");
+    let Some(Dialog::Deepl(mut d)) = app.dialog.take() else { panic!("the DeepL dialog should be open") };
+    d.overwrite = true;
+    d.tm_first = false;
+    crate::deepl_ui::start(&mut app, &d);
+    assert!(app.deepl.job.is_some(), "the request runs in the background");
+    for _ in 0..1000 {
+        run(&ctx, &mut app, 1);
+        if app.deepl.job.is_none() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert!(app.deepl.job.is_none(), "the request should have ended");
+    assert!(app.log.iter().any(|e| e.message.contains("Connection to DeepL failed")), "{:?}", app.log.iter().map(|e| &e.message).collect::<Vec<_>>());
+    assert!(!app.dirty, "nothing was translated");
     let _ = std::fs::remove_dir_all(&tmp);
 }

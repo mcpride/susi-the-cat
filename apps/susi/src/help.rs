@@ -29,7 +29,7 @@ pub enum Area {
 
 /// Every page `topic` can return: file names of `docs/user/src` without `.md` (checked by the tests).
 #[cfg(test)]
-pub const TOPICS: [&str; 23] = [
+pub const TOPICS: [&str; 24] = [
     "index",
     "exchange",
     "options",
@@ -42,6 +42,7 @@ pub const TOPICS: [&str; 23] = [
     "text-editor",
     "copy-and-clear",
     "translation-memory",
+    "machine-translation",
     "validation",
     "search",
     "comments",
@@ -77,6 +78,7 @@ fn dialog_topic(d: &Dialog) -> &'static str {
         Dialog::RowProps(_) => "translating",
         Dialog::Export(_) | Dialog::Import(_) => "exchange",
         Dialog::TmTranslate(_) => "translation-memory",
+        Dialog::Deepl(_) | Dialog::DeeplKey(_) => "machine-translation",
         Dialog::Pseudo(_) => "pseudo-translation",
         Dialog::Copy(_) | Dialog::ClearColumn(_) => "copy-and-clear",
         Dialog::Settings(_) => "options",

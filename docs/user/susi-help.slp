@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261129171616" scan="15" scanned="20261129165201">
+<document created="20261123194613" version="4.0.374" date="20261129180208" scan="16" scanned="20261129180017">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TPoSource" name="po\messages.pot" original="en" date="20261129144429" compile="0">
+  <source class="TPoSource" name="po\messages.pot" original="en" date="20261129180014" compile="0">
     <outputfile dir="." localized="&lt;iso&gt;.po"/>
     <node class="TPoNode" name="messages.pot" state="0" created="20261123194613">
       <row id="##Last-Translator" created="20261123194613" excluded="1">
@@ -74,6 +74,10 @@
       <row id="Translation memory" created="20261123194613" note="src/SUMMARY.md src/translation-memory.md" notereadonly="1">
         <native>Translation memory</native>
         <lang id="de" date="20261123194651">Translation Memory</lang>
+      </row>
+      <row id="Machine translation with DeepL" state="0" created="20261129180017" note="src/SUMMARY.md src/machine-translation.md" notereadonly="1">
+        <native>Machine translation with DeepL</native>
+        <lang id="de" date="20261129180208" status="3">Maschinelle Übersetzung mit DeepL</lang>
       </row>
       <row id="Checking translations" created="20261123194613" note="src/SUMMARY.md" notereadonly="1">
         <native>Checking translations</native>
@@ -563,6 +567,14 @@
         <native>Translate with the translation memory</native>
         <lang id="de" date="20261123194651">Mit dem Translation Memory übersetzen</lang>
       </row>
+      <row id="🌐 DeepL" state="0" created="20261129180017" note="src/main-window.md" notereadonly="1">
+        <native>🌐 DeepL</native>
+        <lang id="de" date="20261129180208" status="3">🌐 DeepL</lang>
+      </row>
+      <row id="Translate with [DeepL](machine-translation.md)" state="0" created="20261129180017" note="src/main-window.md" notereadonly="1">
+        <native>Translate with [DeepL](machine-translation.md)</native>
+        <lang id="de" date="20261129180208" status="3">Mit [DeepL](machine-translation.md) übersetzen</lang>
+      </row>
       <row id="📊" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>📊</native>
         <lang id="de" date="20261123194651">📊</lang>
@@ -595,9 +607,9 @@
         <native>At the end: the file of the selected text, otherwise the project file.</native>
         <lang id="de" date="20261123194651">Am Ende: die Datei des ausgewählten Texts, sonst die Projektdatei.</lang>
       </row>
-      <row id="With the git workflow, the status bar also shows its state, see [Git workflow](git-workflow.md)." created="20261123194613" note="src/main-window.md" notereadonly="1">
-        <native>With the git workflow, the status bar also shows its state, see [Git workflow](git-workflow.md).</native>
-        <lang id="de" date="20261123194651">Mit dem Git-Workflow zeigt die Statusleiste auch dessen Zustand, siehe [Git-Workflow](git-workflow.md).</lang>
+      <row id="With the git workflow, the status bar also shows its state, see [Git workflow](git-workflow.md). While DeepL translates, it shows how many texts are done and a button _Cancel_, see [Machine translation with DeepL](machine-translation.md)." state="0" created="20261129180017" note="src/main-window.md" notereadonly="1">
+        <native>With the git workflow, the status bar also shows its state, see [Git workflow](git-workflow.md). While DeepL translates, it shows how many texts are done and a button _Cancel_, see [Machine translation with DeepL](machine-translation.md).</native>
+        <lang id="de" date="20261129180208" status="3">Mit dem Git-Workflow zeigt die Statusleiste auch dessen Zustand, siehe [Git-Workflow](git-workflow.md). Während DeepL übersetzt, zeigt sie, wie viele Texte fertig sind, und eine Schaltfläche _Abbrechen_, siehe [Maschinelle Übersetzung mit DeepL](machine-translation.md).</lang>
       </row>
       <row id="The project tree on the left shows the structure of the project:" created="20261123194613" note="src/project-tree.md" notereadonly="1">
         <native>The project tree on the left shows the structure of the project:</native>
@@ -1043,7 +1055,7 @@
         <native>Mark</native>
         <lang id="de" date="20261123194651">Kennzeichen</lang>
       </row>
-      <row id="Meaning" created="20261123194613" note="src/translating.md src/statuses.md src/translation-memory.md src/sources.md#lsrc/pseudo-translation.md src/exchange.md src/options.md" notereadonly="1">
+      <row id="Meaning" created="20261123194613" note="src/translating.md src/statuses.md src/translation-memory.md#lsrc/machine-translation.md src/sources.md src/pseudo-translation.md#lsrc/exchange.md src/options.md" notereadonly="1">
         <native>Meaning</native>
         <lang id="de" date="20261123194651">Bedeutung</lang>
       </row>
@@ -1187,6 +1199,10 @@
         <native>_Translation memory_: translations of equal or similar texts with their similarity in percent. _Apply_ takes over a suggestion. See [Translation memory](translation-memory.md).</native>
         <lang id="de" date="20261123194651">_Translation Memory_: Übersetzungen gleicher oder ähnlicher Texte mit ihrer Ähnlichkeit in Prozent. _Übernehmen_ übernimmt einen Vorschlag. Siehe [Translation Memory](translation-memory.md).</lang>
       </row>
+      <row id="_DeepL_: _Suggest a translation_ asks DeepL for a translation of the text, _Apply_ takes it over. See [Machine translation with DeepL](machine-translation.md)." state="0" created="20261129180017" note="src/text-editor.md" notereadonly="1">
+        <native>_DeepL_: _Suggest a translation_ asks DeepL for a translation of the text, _Apply_ takes it over. See [Machine translation with DeepL](machine-translation.md).</native>
+        <lang id="de" date="20261129180208" status="3">_DeepL_: _Übersetzung vorschlagen_ fragt DeepL nach einer Übersetzung des Texts, _Übernehmen_ übernimmt sie. Siehe [Maschinelle Übersetzung mit DeepL](machine-translation.md).</lang>
+      </row>
       <row id="For pictures and other binary data, the tab shows the pictures instead, see [Pictures and binary data](pictures.md)." created="20261123194613" note="src/text-editor.md" notereadonly="1">
         <native>For pictures and other binary data, the tab shows the pictures instead, see [Pictures and binary data](pictures.md).</native>
         <lang id="de" date="20261123194651">Bei Bildern und anderen Binärdaten zeigt der Reiter stattdessen die Bilder, siehe [Bilder und Binärdaten](pictures.md).</lang>
@@ -1262,6 +1278,10 @@
       <row id="The translation memory sets _Auto translated_ for exact matches and _Best guess_ for similar texts." created="20261123194613" note="src/statuses.md" notereadonly="1">
         <native>The translation memory sets _Auto translated_ for exact matches and _Best guess_ for similar texts.</native>
         <lang id="de" date="20261123194651">Das Translation Memory setzt _Automatisch übersetzt_ bei exakten Treffern und _Vermutung_ bei ähnlichen Texten.</lang>
+      </row>
+      <row id="[DeepL](machine-translation.md) sets _Auto translated_, or _Best guess_ if a placeholder, a tag or a line break did not come back exactly." state="0" created="20261129180017" note="src/statuses.md" notereadonly="1">
+        <native>[DeepL](machine-translation.md) sets _Auto translated_, or _Best guess_ if a placeholder, a tag or a line break did not come back exactly.</native>
+        <lang id="de" date="20261129180208" status="3">[DeepL](machine-translation.md) setzt _Automatisch übersetzt_, oder _Vermutung_, wenn ein Platzhalter, ein Tag oder ein Zeilenumbruch nicht genau zurückkam.</lang>
       </row>
       <row id="The row status tells what a scan found out about the text:" created="20261123194613" note="src/statuses.md" notereadonly="1">
         <native>The row status tells what a scan found out about the text:</native>
@@ -1375,7 +1395,7 @@
         <native>The [text editor](text-editor.md) shows suggestions from the translation memory for the selected text, with their similarity in percent. _Apply_ takes over a suggestion as the translation.</native>
         <lang id="de" date="20261123194651">Der [Texteditor](text-editor.md) zeigt Vorschläge aus dem Translation Memory für den ausgewählten Text, mit ihrer Ähnlichkeit in Prozent. _Übernehmen_ übernimmt einen Vorschlag als Übersetzung.</lang>
       </row>
-      <row id="Translating many texts at once" created="20261123194613" note="src/translation-memory.md" notereadonly="1">
+      <row id="Translating many texts at once" created="20261123194613" note="src/translation-memory.md src/machine-translation.md" notereadonly="1">
         <native>Translating many texts at once</native>
         <lang id="de" date="20261123194651">Viele Texte auf einmal übersetzen</lang>
       </row>
@@ -1383,11 +1403,11 @@
         <native>_Translation › Translate with translation memory…_ (toolbar: 🗄 TM) fills in translations for many rows:</native>
         <lang id="de" date="20261123194651">_Übersetzung › Mit Translation Memory übersetzen…_ (Werkzeugleiste: 🗄 TM) füllt Übersetzungen für viele Zeilen aus:</lang>
       </row>
-      <row id="Option" created="20261123194613" note="src/translation-memory.md src/exchange.md" notereadonly="1">
+      <row id="Option" created="20261123194613" note="src/translation-memory.md src/machine-translation.md src/exchange.md" notereadonly="1">
         <native>Option</native>
         <lang id="de" date="20261123194651">Option</lang>
       </row>
-      <row id="_Replace existing translations_" created="20261123194613" note="src/translation-memory.md" notereadonly="1">
+      <row id="_Replace existing translations_" created="20261123194613" note="src/translation-memory.md src/machine-translation.md" notereadonly="1">
         <native>_Replace existing translations_</native>
         <lang id="de" date="20261123194651">_Vorhandene Übersetzungen ersetzen_</lang>
       </row>
@@ -1403,19 +1423,19 @@
         <native>Also takes over similar texts, with the status _Best guess_.</native>
         <lang id="de" date="20261123194651">Übernimmt auch ähnliche Texte, mit dem Status _Vermutung_.</lang>
       </row>
-      <row id="_Only rows of the current view_" created="20261123194613" note="src/translation-memory.md src/exchange.md" notereadonly="1">
+      <row id="_Only rows of the current view_" created="20261123194613" note="src/translation-memory.md src/machine-translation.md src/exchange.md" notereadonly="1">
         <native>_Only rows of the current view_</native>
         <lang id="de" date="20261123194651">_Nur Zeilen der aktuellen Ansicht_</lang>
       </row>
-      <row id="Only the rows the sheet shows now." created="20261123194613" note="src/translation-memory.md" notereadonly="1">
+      <row id="Only the rows the sheet shows now." created="20261123194613" note="src/translation-memory.md src/machine-translation.md" notereadonly="1">
         <native>Only the rows the sheet shows now.</native>
         <lang id="de" date="20261123194651">Nur die Zeilen, die die Tabelle gerade zeigt.</lang>
       </row>
-      <row id="_Only current language_" created="20261123194613" note="src/translation-memory.md" notereadonly="1">
+      <row id="_Only current language_" created="20261123194613" note="src/translation-memory.md src/machine-translation.md" notereadonly="1">
         <native>_Only current language_</native>
         <lang id="de" date="20261123194651">_Nur aktuelle Sprache_</lang>
       </row>
-      <row id="Only the current language instead of all languages." created="20261123194613" note="src/translation-memory.md" notereadonly="1">
+      <row id="Only the current language instead of all languages." created="20261123194613" note="src/translation-memory.md src/machine-translation.md" notereadonly="1">
         <native>Only the current language instead of all languages.</native>
         <lang id="de" date="20261123194651">Nur die aktuelle Sprache statt aller Sprachen.</lang>
       </row>
@@ -1450,6 +1470,154 @@
       <row id="In _Tools › Options…_ you choose the file of the translation memory (TMX format) and the minimum similarity for suggestions (_Minimum fuzzy match_)." created="20261123194613" note="src/translation-memory.md" notereadonly="1">
         <native>In _Tools › Options…_ you choose the file of the translation memory (TMX format) and the minimum similarity for suggestions (_Minimum fuzzy match_).</native>
         <lang id="de" date="20261123194651">Unter _Extras › Einstellungen…_ wählen Sie die Datei des Translation Memory (Format TMX) und die Mindestähnlichkeit für Vorschläge (_Mindestwert unscharfe Treffer_).</lang>
+      </row>
+      <row id="Susi can have texts translated by [DeepL](https://www.deepl.com/pro-api). This saves typing for a first version: DeepL fills in the cells, you check and correct them. You need an API key of DeepL API Free or DeepL API Pro. The texts are sent to DeepL and count towards the characters of your DeepL plan." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Susi can have texts translated by [DeepL](https://www.deepl.com/pro-api). This saves typing for a first version: DeepL fills in the cells, you check and correct them. You need an API key of DeepL API Free or DeepL API Pro. The texts are sent to DeepL and count towards the characters of your DeepL plan.</native>
+        <lang id="de" date="20261129180208" status="3">Susi kann Texte von [DeepL](https://www.deepl.com/pro-api) übersetzen lassen. Das spart Tipparbeit für eine erste Fassung: DeepL füllt die Zellen aus, Sie prüfen und korrigieren sie. Sie brauchen dafür einen API-Schlüssel von DeepL API Free oder DeepL API Pro. Die Texte werden an DeepL gesendet und zählen zu den Zeichen Ihres DeepL-Tarifs.</lang>
+      </row>
+      <row id="Storing the API key" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Storing the API key</native>
+        <lang id="de" date="20261129180208" status="3">Den API-Schlüssel speichern</lang>
+      </row>
+      <row id="Create an API key in your DeepL account (_API Keys_). A key of DeepL API Free ends in `:fx`." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Create an API key in your DeepL account (_API Keys_). A key of DeepL API Free ends in `:fx`.</native>
+        <lang id="de" date="20261129180208" status="3">Erstellen Sie in Ihrem DeepL-Konto einen API-Schlüssel (_API-Schlüssel_). Ein Schlüssel von DeepL API Free endet auf `:fx`.</lang>
+      </row>
+      <row id="In Susi, choose _Tools › DeepL API key…_, paste the key and click _Check and store_." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>In Susi, choose _Tools › DeepL API key…_, paste the key and click _Check and store_.</native>
+        <lang id="de" date="20261129180208" status="3">Wählen Sie in Susi _Extras › DeepL-API-Schlüssel…_, fügen Sie den Schlüssel ein und klicken Sie auf _Prüfen und speichern_.</lang>
+      </row>
+      <row id="Susi checks the key with DeepL and stores it in the credential manager of the operating system (on Windows the Windows Credential Manager, through git). The key is not stored in the project or in the settings, so it never ends up in a repository. _Show characters used_ shows how many characters of the current billing period are used, _Remove stored key_ removes the key again." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Susi checks the key with DeepL and stores it in the credential manager of the operating system (on Windows the Windows Credential Manager, through git). The key is not stored in the project or in the settings, so it never ends up in a repository. _Show characters used_ shows how many characters of the current billing period are used, _Remove stored key_ removes the key again.</native>
+        <lang id="de" date="20261129180208" status="3">Susi prüft den Schlüssel bei DeepL und speichert ihn in der Anmeldeinformationsverwaltung des Betriebssystems (unter Windows in der Windows-Anmeldeinformationsverwaltung, über git). Der Schlüssel wird weder im Projekt noch in den Einstellungen gespeichert und landet so nie in einem Repository. _Verbrauchte Zeichen anzeigen_ zeigt, wie viele Zeichen im laufenden Abrechnungszeitraum verbraucht sind, _Gespeicherten Schlüssel entfernen_ entfernt den Schlüssel wieder.</lang>
+      </row>
+      <row id="Storing the key needs git (Git for Windows) with a credential helper. Without git, or on a build server, set the environment variable `DEEPL_AUTH_KEY` to the key instead. If it is set, Susi uses it instead of a stored key." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Storing the key needs git (Git for Windows) with a credential helper. Without git, or on a build server, set the environment variable `DEEPL_AUTH_KEY` to the key instead. If it is set, Susi uses it instead of a stored key.</native>
+        <lang id="de" date="20261129180208" status="3">Zum Speichern des Schlüssels braucht Susi git (Git for Windows) mit einem Credential-Helper. Ohne git oder auf einem Build-Server setzen Sie stattdessen die Umgebungsvariable `DEEPL_AUTH_KEY` auf den Schlüssel. Ist sie gesetzt, verwendet Susi sie statt eines gespeicherten Schlüssels.</lang>
+      </row>
+      <row id="_Translation › Translate with DeepL…_ (toolbar: 🌐 DeepL) translates the empty cells:" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>_Translation › Translate with DeepL…_ (toolbar: 🌐 DeepL) translates the empty cells:</native>
+        <lang id="de" date="20261129180208" status="3">_Übersetzung › Mit DeepL übersetzen…_ (Werkzeugleiste: 🌐 DeepL) übersetzt die leeren Zellen:</lang>
+      </row>
+      <row id="Also translates cells that already have a translation. Without it, only empty cells are filled." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Also translates cells that already have a translation. Without it, only empty cells are filled.</native>
+        <lang id="de" date="20261129180208" status="3">Übersetzt auch Zellen, die schon eine Übersetzung haben. Ohne diese Option werden nur leere Zellen gefüllt.</lang>
+      </row>
+      <row id="_Take exact matches of the translation memory first_" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>_Take exact matches of the translation memory first_</native>
+        <lang id="de" date="20261129180208" status="3">_Zuerst exakte Treffer aus dem Translation Memory übernehmen_</lang>
+      </row>
+      <row id="Takes over equal texts from the [translation memory](translation-memory.md) first. Only the rest is sent to DeepL: this saves characters and keeps your own wording." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Takes over equal texts from the [translation memory](translation-memory.md) first. Only the rest is sent to DeepL: this saves characters and keeps your own wording.</native>
+        <lang id="de" date="20261129180208" status="3">Übernimmt zuerst gleiche Texte aus dem [Translation Memory](translation-memory.md). Nur der Rest wird an DeepL gesendet: Das spart Zeichen und erhält Ihre eigenen Formulierungen.</lang>
+      </row>
+      <row id="_Formality_" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>_Formality_</native>
+        <lang id="de" date="20261129180208" status="3">_Anrede_</lang>
+      </row>
+      <row id="Formal or informal address, for example &quot;Sie&quot; or &quot;du&quot; in German, for the languages DeepL supports it for. Other languages are translated as usual." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Formal or informal address, for example "Sie" or "du" in German, for the languages DeepL supports it for. Other languages are translated as usual.</native>
+        <lang id="de" date="20261129180208" status="3">Förmliche oder informelle Anrede, im Deutschen zum Beispiel „Sie“ oder „du“, für die Sprachen, für die DeepL das unterstützt. Andere Sprachen werden wie gewohnt übersetzt.</lang>
+      </row>
+      <row id="_Glossary ID_" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>_Glossary ID_</native>
+        <lang id="de" date="20261129180208" status="3">_Glossar-ID_</lang>
+      </row>
+      <row id="ID of a glossary in your DeepL account (optional): DeepL then uses its terms." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>ID of a glossary in your DeepL account (optional): DeepL then uses its terms.</native>
+        <lang id="de" date="20261129180208" status="3">ID eines Glossars in Ihrem DeepL-Konto (optional): DeepL verwendet dann dessen Begriffe.</lang>
+      </row>
+      <row id="_Send row comments as context_" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>_Send row comments as context_</native>
+        <lang id="de" date="20261129180208" status="3">_Zeilenkommentare als Kontext senden_</lang>
+      </row>
+      <row id="The row comment helps DeepL to understand a short text such as &quot;Open&quot;, for example &quot;Button that opens a file&quot;. The comment is not translated and not charged." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>The row comment helps DeepL to understand a short text such as "Open", for example "Button that opens a file". The comment is not translated and not charged.</native>
+        <lang id="de" date="20261129180208" status="3">Der Zeilenkommentar hilft DeepL, einen kurzen Text wie „Open“ zu verstehen, zum Beispiel „Button that opens a file“. Der Kommentar wird nicht übersetzt und nicht berechnet.</lang>
+      </row>
+      <row id="The dialog shows how many cells and characters are sent at most. An equal text is sent only once per language." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>The dialog shows how many cells and characters are sent at most. An equal text is sent only once per language.</native>
+        <lang id="de" date="20261129180208" status="3">Der Dialog zeigt, wie viele Zellen und Zeichen höchstens gesendet werden. Ein gleicher Text wird je Sprache nur einmal gesendet.</lang>
+      </row>
+      <row id="The translation runs in the background. The status bar shows how far it is; _Cancel_ stops it after the current request. You can keep working meanwhile: cells you change during the translation stay as you changed them. Rows marked _Do not translate_, excluded rows, pictures and binary data are skipped." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>The translation runs in the background. The status bar shows how far it is; _Cancel_ stops it after the current request. You can keep working meanwhile: cells you change during the translation stay as you changed them. Rows marked _Do not translate_, excluded rows, pictures and binary data are skipped.</native>
+        <lang id="de" date="20261129180208" status="3">Die Übersetzung läuft im Hintergrund. Die Statusleiste zeigt, wie weit sie ist; _Abbrechen_ hält sie nach der laufenden Anfrage an. Sie können währenddessen weiterarbeiten: Zellen, die Sie während der Übersetzung ändern, bleiben so, wie Sie sie geändert haben. Zeilen mit _Nicht übersetzen_, ausgeschlossene Zeilen, Bilder und Binärdaten werden übersprungen.</lang>
+      </row>
+      <row id="What DeepL does not change" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>What DeepL does not change</native>
+        <lang id="de" date="20261129180208" status="3">Was DeepL nicht verändert</lang>
+      </row>
+      <row id="Susi protects the parts of a text that must not be translated:" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Susi protects the parts of a text that must not be translated:</native>
+        <lang id="de" date="20261129180208" status="3">Susi schützt die Teile eines Texts, die nicht übersetzt werden dürfen:</lang>
+      </row>
+      <row id="placeholders such as `{0}`, `{name}`, `{{count}}`, `%s`, `%1$d` or `%1`," state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>placeholders such as `{0}`, `{name}`, `{{count}}`, `%s`, `%1$d` or `%1`,</native>
+        <lang id="de" date="20261129180208" status="3">Platzhalter wie `{0}`, `{name}`, `{{count}}`, `%s`, `%1$d` oder `%1`,</lang>
+      </row>
+      <row id="tags such as `&lt;b&gt;…&lt;/b&gt;` or `&lt;br/&gt;`; DeepL may move them to the right place in the sentence," state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>tags such as `&lt;b&gt;…&lt;/b&gt;` or `&lt;br/&gt;`; DeepL may move them to the right place in the sentence,</native>
+        <lang id="de" date="20261129180208" status="3">Tags wie `&lt;b&gt;…&lt;/b&gt;` oder `&lt;br/&gt;`; DeepL darf sie an die passende Stelle im Satz verschieben,</lang>
+      </row>
+      <row id="spaces at the beginning and at the end, and line breaks," state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>spaces at the beginning and at the end, and line breaks,</native>
+        <lang id="de" date="20261129180208" status="3">Leerzeichen am Anfang und am Ende sowie Zeilenumbrüche,</lang>
+      </row>
+      <row id="hotkeys (`&amp;File`) in Windows and Qt texts: Susi sets the `&amp;` before the same letter of the translation if it occurs, otherwise before the first letter. Check whether the hotkeys of a menu are still unique." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>hotkeys (`&amp;File`) in Windows and Qt texts: Susi sets the `&amp;` before the same letter of the translation if it occurs, otherwise before the first letter. Check whether the hotkeys of a menu are still unique.</native>
+        <lang id="de" date="20261129180208" status="3">Tastenkürzel (`&amp;File`) in Windows- und Qt-Texten: Susi setzt das `&amp;` vor denselben Buchstaben der Übersetzung, wenn er vorkommt, sonst vor den ersten Buchstaben. Prüfen Sie, ob die Tastenkürzel eines Menüs noch eindeutig sind.</lang>
+      </row>
+      <row id="Statuses of the results" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Statuses of the results</native>
+        <lang id="de" date="20261129180208" status="3">Status der Ergebnisse</lang>
+      </row>
+      <row id="_Auto translated_: the translation has all placeholders, tags and line breaks of the original." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>_Auto translated_: the translation has all placeholders, tags and line breaks of the original.</native>
+        <lang id="de" date="20261129180208" status="3">_Automatisch übersetzt_: Die Übersetzung hat alle Platzhalter, Tags und Zeilenumbrüche des Originals.</lang>
+      </row>
+      <row id="_Best guess_: a placeholder, a tag or a line break is missing or appears twice. Check these texts first; the [validation](validation.md) shows what is wrong." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>_Best guess_: a placeholder, a tag or a line break is missing or appears twice. Check these texts first; the [validation](validation.md) shows what is wrong.</native>
+        <lang id="de" date="20261129180208" status="3">_Vermutung_: Ein Platzhalter, ein Tag oder ein Zeilenumbruch fehlt oder kommt doppelt vor. Prüfen Sie diese Texte zuerst; die [Prüfung](validation.md) zeigt, was nicht stimmt.</lang>
+      </row>
+      <row id="Find the results with the filter for _Auto translated_ and _Best guess_, check them and set them to _Translated_." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Find the results with the filter for _Auto translated_ and _Best guess_, check them and set them to _Translated_.</native>
+        <lang id="de" date="20261129180208" status="3">Finden Sie die Ergebnisse mit dem Filter für _Automatisch übersetzt_ und _Vermutung_, prüfen Sie sie und setzen Sie sie auf _Übersetzt_.</lang>
+      </row>
+      <row id="Texts that are not sent" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Texts that are not sent</native>
+        <lang id="de" date="20261129180208" status="3">Texte, die nicht gesendet werden</lang>
+      </row>
+      <row id="ICU messages with plural or select cases, such as `{count, plural, one {## file} other {## files}}` in Flutter ARB files: DeepL would translate their keywords. Translate them yourself; the output says how many there are." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>ICU messages with plural or select cases, such as `{count, plural, one {## file} other {## files}}` in Flutter ARB files: DeepL would translate their keywords. Translate them yourself; the output says how many there are.</native>
+        <lang id="de" date="20261129180208" status="3">ICU-Nachrichten mit Plural- oder Auswahlfällen wie `{count, plural, one {## file} other {## files}}` in Flutter-ARB-Dateien: DeepL würde ihre Schlüsselwörter übersetzen. Übersetzen Sie sie selbst; die Ausgabe nennt, wie viele es sind.</lang>
+      </row>
+      <row id="Texts without words: only placeholders, numbers or punctuation." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Texts without words: only placeholders, numbers or punctuation.</native>
+        <lang id="de" date="20261129180208" status="3">Texte ohne Wörter: nur Platzhalter, Zahlen oder Satzzeichen.</lang>
+      </row>
+      <row id="Pseudo languages, and languages DeepL does not support (the output names them)." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Pseudo languages, and languages DeepL does not support (the output names them).</native>
+        <lang id="de" date="20261129180208" status="3">Pseudo-Sprachen und Sprachen, die DeepL nicht unterstützt (die Ausgabe nennt sie).</lang>
+      </row>
+      <row id="Susi chooses the variant DeepL offers for a language: English becomes American English (British English for the other English regions), Portuguese European Portuguese, Chinese simplified Chinese, Chinese (Taiwan) and Chinese (Traditional) traditional Chinese. For German (Switzerland) Susi writes &quot;ss&quot; instead of &quot;ß&quot;." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Susi chooses the variant DeepL offers for a language: English becomes American English (British English for the other English regions), Portuguese European Portuguese, Chinese simplified Chinese, Chinese (Taiwan) and Chinese (Traditional) traditional Chinese. For German (Switzerland) Susi writes "ss" instead of "ß".</native>
+        <lang id="de" date="20261129180208" status="3">Susi wählt die Variante, die DeepL für eine Sprache anbietet: Englisch wird amerikanisches Englisch (britisches Englisch für die anderen englischen Regionen), Portugiesisch europäisches Portugiesisch, Chinesisch vereinfachtes Chinesisch, Chinesisch (Taiwan) und Chinesisch (traditionell) traditionelles Chinesisch. Für Deutsch (Schweiz) schreibt Susi „ss“ statt „ß“.</lang>
+      </row>
+      <row id="Suggestion in the text editor" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>Suggestion in the text editor</native>
+        <lang id="de" date="20261129180208" status="3">Vorschlag im Texteditor</lang>
+      </row>
+      <row id="In the [text editor](text-editor.md), _Suggest a translation_ in the section _DeepL_ translates the selected text only. _Apply_ takes over the suggestion as the translation." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>In the [text editor](text-editor.md), _Suggest a translation_ in the section _DeepL_ translates the selected text only. _Apply_ takes over the suggestion as the translation.</native>
+        <lang id="de" date="20261129180208" status="3">Im [Texteditor](text-editor.md) übersetzt _Übersetzung vorschlagen_ im Abschnitt _DeepL_ nur den ausgewählten Text. _Übernehmen_ übernimmt den Vorschlag als Übersetzung.</lang>
+      </row>
+      <row id="On the command line" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>On the command line</native>
+        <lang id="de" date="20261129180208" status="3">Auf der Kommandozeile</lang>
+      </row>
+      <row id="`susi-cli translate -engine:deepl -lang:de app.slp` translates with DeepL; `-engine:tm,deepl` takes exact matches of the translation memory first. `susi-cli deepl login` stores the API key, `susi-cli deepl status` shows the characters used. Details: `susi-cli translate -h` and `susi-cli deepl -h`." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
+        <native>`susi-cli translate -engine:deepl -lang:de app.slp` translates with DeepL; `-engine:tm,deepl` takes exact matches of the translation memory first. `susi-cli deepl login` stores the API key, `susi-cli deepl status` shows the characters used. Details: `susi-cli translate -h` and `susi-cli deepl -h`.</native>
+        <lang id="de" date="20261129180208" status="3">`susi-cli translate -engine:deepl -lang:de app.slp` übersetzt mit DeepL; `-engine:tm,deepl` übernimmt zuerst exakte Treffer aus dem Translation Memory. `susi-cli deepl login` speichert den API-Schlüssel, `susi-cli deepl status` zeigt die verbrauchten Zeichen. Einzelheiten: `susi-cli translate -h` und `susi-cli deepl -h`.</lang>
       </row>
       <row id="The validation checks the translations for typical mistakes before they reach the program." created="20261123194613" note="src/validation.md" notereadonly="1">
         <native>The validation checks the translations for typical mistakes before they reach the program.</native>

@@ -394,6 +394,9 @@ fn editor_side(app: &mut SusiApp, ui: &mut Ui, b: &EditorBuf, suggestions: &[TmM
             });
         }
     }
+    if !b.locked {
+        crate::deepl_ui::suggestion(app, ui, &b.row, &b.lang, &b.original, take);
+    }
 }
 
 /// TM suggestions for the edited cell (cached per row, language and original text).

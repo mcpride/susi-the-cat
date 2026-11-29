@@ -9,6 +9,7 @@
 //! ```
 
 pub mod args;
+pub mod deepl;
 pub mod help;
 pub mod screenshot;
 pub mod tasks;
@@ -87,6 +88,16 @@ pub fn run_with(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i3
     }
     if inv.tasks.iter().any(|t| t.name == "mcp") {
         return run_mcp(&inv, err);
+    }
+    if inv.project.is_none() && inv.tasks.iter().all(|t| t.name == "deepl") {
+        let mut o = Output { out, err, quiet: inv.quiet, detailed: inv.detailed, warning_codes: inv.warning_codes, errors: 0, warnings: 0 };
+        for t in &inv.tasks {
+            if let Err(e) = deepl::run(t, &mut o) {
+                o.error(e);
+                break;
+            }
+        }
+        return exit_code(&inv, o.errors, o.warnings);
     }
     let Some(path) = inv.project.clone() else {
         print_error(err, t("Project file (.slp) missing (see: susi-cli -h)"));

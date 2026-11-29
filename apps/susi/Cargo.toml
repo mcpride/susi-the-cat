@@ -16,6 +16,7 @@ path = "src/main.rs"
 
 [dependencies]
 susi-core = { workspace = true }
+susi-deepl = { workspace = true }
 susi-workflow = { workspace = true }
 # persistence: window position, size and maximized state are restored on the next start
 eframe = { workspace = true, features = ["persistence"] }

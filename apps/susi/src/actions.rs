@@ -38,6 +38,10 @@ pub enum Action {
     Statistics,
     Report,
     TmTranslate,
+    /// Opens the dialog "Translate with DeepL".
+    DeeplTranslate,
+    /// Opens the dialog "DeepL API key".
+    DeeplKey,
     SaveToTm,
     TranslateDuplicates,
     FillPseudo,
@@ -166,6 +170,7 @@ impl SusiApp {
             Action::SelectAll => self.select_all(),
             Action::Workflow(c) => crate::workflow_ui::run(self, c, ctx),
             Action::Screenshot(c) => crate::shots::run(self, c, ctx),
+            Action::DeeplKey => crate::deepl_ui::open_key_dialog(self),
             other => self.run_project_action(other),
         }
     }
@@ -201,6 +206,7 @@ impl SusiApp {
     fn run_translation_action(&mut self, a: Action) {
         match a {
             Action::TmTranslate => self.dialog = Some(Dialog::TmTranslate(TmDialog { overwrite: false, fuzzy: true, only_view: false, only_lang: false })),
+            Action::DeeplTranslate => crate::deepl_ui::open_dialog(self),
             Action::SaveToTm => self.save_to_tm(),
             Action::TranslateDuplicates => self.translate_duplicates(),
             Action::FillPseudo => self.pseudo_dialog(),

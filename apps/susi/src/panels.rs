@@ -144,6 +144,7 @@ fn menu_bar(app: &mut SusiApp, ui: &mut egui::Ui) {
         row_menu(app, ui, &mut acts);
         ui.menu_button(t("Translation"), |ui| {
             cmd(ui, &mut acts, t("Translate with translation memory…"), Action::TmTranslate);
+            cmd(ui, &mut acts, t("Translate with DeepL…"), Action::DeeplTranslate);
             cmd(ui, &mut acts, t("Save to translation memory"), Action::SaveToTm);
             cmd(ui, &mut acts, t("Translate duplicate strings"), Action::TranslateDuplicates);
             ui.separator();
@@ -153,6 +154,7 @@ fn menu_bar(app: &mut SusiApp, ui: &mut egui::Ui) {
         crate::workflow_ui::menu(app, ui, &mut acts);
         ui.menu_button(t("Tools"), |ui| {
             cmd(ui, &mut acts, t("Options…"), Action::Settings);
+            cmd(ui, &mut acts, t("DeepL API key…"), Action::DeeplKey);
             ui.menu_button(t("User interface language"), |ui| ui_language_items(app, ui));
         });
         ui.menu_button(t("Help"), |ui| {
@@ -405,6 +407,7 @@ fn toolbar(app: &mut SusiApp, ui: &mut egui::Ui) {
         ui.separator();
         tool(ui, &mut acts, &format!("✔ {}", t("Validate")), t("Validate translations"), Action::Validate { missing: false });
         tool(ui, &mut acts, "🗄 TM", t("Translate with translation memory"), Action::TmTranslate);
+        tool(ui, &mut acts, "🌐 DeepL", t("Translate with DeepL"), Action::DeeplTranslate);
         tool(ui, &mut acts, "📊", t("Statistics"), Action::Statistics);
         crate::workflow_ui::toolbar(app, ui, &mut acts);
     });
@@ -427,6 +430,7 @@ fn language_combo(app: &mut SusiApp, ui: &mut egui::Ui) {
 fn status_bar(app: &mut SusiApp, ui: &mut egui::Ui) {
     let mut acts = Vec::new();
     ui.horizontal(|ui| {
+        crate::deepl_ui::status_bar(app, ui);
         crate::workflow_ui::status_bar(app, ui, &mut acts);
         let pos = app.selected_index().map(|i| i + 1).unwrap_or(0);
         ui.label(format!("{pos} / {}", app.rows.len()));

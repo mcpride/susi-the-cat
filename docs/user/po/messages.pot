@@ -76,6 +76,10 @@ msgstr ""
 msgid "Translation memory"
 msgstr ""
 
+#: src/SUMMARY.md src/machine-translation.md
+msgid "Machine translation with DeepL"
+msgstr ""
+
 #: src/SUMMARY.md
 msgid "Checking translations"
 msgstr ""
@@ -668,6 +672,14 @@ msgid "Translate with the translation memory"
 msgstr ""
 
 #: src/main-window.md
+msgid "🌐 DeepL"
+msgstr ""
+
+#: src/main-window.md
+msgid "Translate with [DeepL](machine-translation.md)"
+msgstr ""
+
+#: src/main-window.md
 msgid "📊"
 msgstr ""
 
@@ -706,7 +718,9 @@ msgstr ""
 #: src/main-window.md
 msgid ""
 "With the git workflow, the status bar also shows its state, see [Git "
-"workflow](git-workflow.md)."
+"workflow](git-workflow.md). While DeepL translates, it shows how many texts "
+"are done and a button _Cancel_, see [Machine translation with "
+"DeepL](machine-translation.md)."
 msgstr ""
 
 #: src/project-tree.md
@@ -1253,8 +1267,9 @@ msgstr ""
 msgid "Mark"
 msgstr ""
 
-#: src/translating.md src/statuses.md src/translation-memory.md src/sources.md
-#: src/pseudo-translation.md src/exchange.md src/options.md
+#: src/translating.md src/statuses.md src/translation-memory.md
+#: src/machine-translation.md src/sources.md src/pseudo-translation.md
+#: src/exchange.md src/options.md
 msgid "Meaning"
 msgstr ""
 
@@ -1434,6 +1449,13 @@ msgstr ""
 
 #: src/text-editor.md
 msgid ""
+"_DeepL_: _Suggest a translation_ asks DeepL for a translation of the text, "
+"_Apply_ takes it over. See [Machine translation with "
+"DeepL](machine-translation.md)."
+msgstr ""
+
+#: src/text-editor.md
+msgid ""
 "For pictures and other binary data, the tab shows the pictures instead, see "
 "[Pictures and binary data](pictures.md)."
 msgstr ""
@@ -1524,6 +1546,12 @@ msgstr ""
 msgid ""
 "The translation memory sets _Auto translated_ for exact matches and _Best "
 "guess_ for similar texts."
+msgstr ""
+
+#: src/statuses.md
+msgid ""
+"[DeepL](machine-translation.md) sets _Auto translated_, or _Best guess_ if a "
+"placeholder, a tag or a line break did not come back exactly."
 msgstr ""
 
 #: src/statuses.md
@@ -1664,7 +1692,7 @@ msgid ""
 "takes over a suggestion as the translation."
 msgstr ""
 
-#: src/translation-memory.md
+#: src/translation-memory.md src/machine-translation.md
 msgid "Translating many texts at once"
 msgstr ""
 
@@ -1674,11 +1702,11 @@ msgid ""
 "translations for many rows:"
 msgstr ""
 
-#: src/translation-memory.md src/exchange.md
+#: src/translation-memory.md src/machine-translation.md src/exchange.md
 msgid "Option"
 msgstr ""
 
-#: src/translation-memory.md
+#: src/translation-memory.md src/machine-translation.md
 msgid "_Replace existing translations_"
 msgstr ""
 
@@ -1696,19 +1724,19 @@ msgstr ""
 msgid "Also takes over similar texts, with the status _Best guess_."
 msgstr ""
 
-#: src/translation-memory.md src/exchange.md
+#: src/translation-memory.md src/machine-translation.md src/exchange.md
 msgid "_Only rows of the current view_"
 msgstr ""
 
-#: src/translation-memory.md
+#: src/translation-memory.md src/machine-translation.md
 msgid "Only the rows the sheet shows now."
 msgstr ""
 
-#: src/translation-memory.md
+#: src/translation-memory.md src/machine-translation.md
 msgid "_Only current language_"
 msgstr ""
 
-#: src/translation-memory.md
+#: src/translation-memory.md src/machine-translation.md
 msgid "Only the current language instead of all languages."
 msgstr ""
 
@@ -1754,6 +1782,222 @@ msgstr ""
 msgid ""
 "In _Tools › Options…_ you choose the file of the translation memory (TMX "
 "format) and the minimum similarity for suggestions (_Minimum fuzzy match_)."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"Susi can have texts translated by [DeepL](https://www.deepl.com/pro-api). "
+"This saves typing for a first version: DeepL fills in the cells, you check "
+"and correct them. You need an API key of DeepL API Free or DeepL API Pro. "
+"The texts are sent to DeepL and count towards the characters of your DeepL "
+"plan."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "Storing the API key"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"Create an API key in your DeepL account (_API Keys_). A key of DeepL API "
+"Free ends in `:fx`."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"In Susi, choose _Tools › DeepL API key…_, paste the key and click _Check and "
+"store_."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"Susi checks the key with DeepL and stores it in the credential manager of "
+"the operating system (on Windows the Windows Credential Manager, through "
+"git). The key is not stored in the project or in the settings, so it never "
+"ends up in a repository. _Show characters used_ shows how many characters of "
+"the current billing period are used, _Remove stored key_ removes the key "
+"again."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"Storing the key needs git (Git for Windows) with a credential helper. "
+"Without git, or on a build server, set the environment variable "
+"`DEEPL_AUTH_KEY` to the key instead. If it is set, Susi uses it instead of a "
+"stored key."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"_Translation › Translate with DeepL…_ (toolbar: 🌐 DeepL) translates the "
+"empty cells:"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"Also translates cells that already have a translation. Without it, only "
+"empty cells are filled."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "_Take exact matches of the translation memory first_"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"Takes over equal texts from the [translation memory](translation-memory.md) "
+"first. Only the rest is sent to DeepL: this saves characters and keeps your "
+"own wording."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "_Formality_"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"Formal or informal address, for example \"Sie\" or \"du\" in German, for the "
+"languages DeepL supports it for. Other languages are translated as usual."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "_Glossary ID_"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"ID of a glossary in your DeepL account (optional): DeepL then uses its terms."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "_Send row comments as context_"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"The row comment helps DeepL to understand a short text such as \"Open\", for "
+"example \"Button that opens a file\". The comment is not translated and not "
+"charged."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"The dialog shows how many cells and characters are sent at most. An equal "
+"text is sent only once per language."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"The translation runs in the background. The status bar shows how far it is; "
+"_Cancel_ stops it after the current request. You can keep working meanwhile: "
+"cells you change during the translation stay as you changed them. Rows "
+"marked _Do not translate_, excluded rows, pictures and binary data are "
+"skipped."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "What DeepL does not change"
+msgstr ""
+
+#: src/machine-translation.md
+msgid "Susi protects the parts of a text that must not be translated:"
+msgstr ""
+
+#: src/machine-translation.md
+msgid "placeholders such as `{0}`, `{name}`, `{{count}}`, `%s`, `%1$d` or `%1`,"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"tags such as `<b>…</b>` or `<br/>`; DeepL may move them to the right place "
+"in the sentence,"
+msgstr ""
+
+#: src/machine-translation.md
+msgid "spaces at the beginning and at the end, and line breaks,"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"hotkeys (`&File`) in Windows and Qt texts: Susi sets the `&` before the same "
+"letter of the translation if it occurs, otherwise before the first letter. "
+"Check whether the hotkeys of a menu are still unique."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "Statuses of the results"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"_Auto translated_: the translation has all placeholders, tags and line "
+"breaks of the original."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"_Best guess_: a placeholder, a tag or a line break is missing or appears "
+"twice. Check these texts first; the [validation](validation.md) shows what "
+"is wrong."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"Find the results with the filter for _Auto translated_ and _Best guess_, "
+"check them and set them to _Translated_."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "Texts that are not sent"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"ICU messages with plural or select cases, such as `{count, plural, one {# "
+"file} other {# files}}` in Flutter ARB files: DeepL would translate their "
+"keywords. Translate them yourself; the output says how many there are."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "Texts without words: only placeholders, numbers or punctuation."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"Pseudo languages, and languages DeepL does not support (the output names "
+"them)."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"Susi chooses the variant DeepL offers for a language: English becomes "
+"American English (British English for the other English regions), Portuguese "
+"European Portuguese, Chinese simplified Chinese, Chinese (Taiwan) and "
+"Chinese (Traditional) traditional Chinese. For German (Switzerland) Susi "
+"writes \"ss\" instead of \"ß\"."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "Suggestion in the text editor"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"In the [text editor](text-editor.md), _Suggest a translation_ in the section "
+"_DeepL_ translates the selected text only. _Apply_ takes over the suggestion "
+"as the translation."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "On the command line"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"`susi-cli translate -engine:deepl -lang:de app.slp` translates with DeepL; "
+"`-engine:tm,deepl` takes exact matches of the translation memory first. "
+"`susi-cli deepl login` stores the API key, `susi-cli deepl status` shows the "
+"characters used. Details: `susi-cli translate -h` and `susi-cli deepl -h`."
 msgstr ""
 
 #: src/validation.md

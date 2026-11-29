@@ -24,6 +24,8 @@ How the status changes by itself:
   review*.
 - The translation memory sets *Auto translated* for exact matches and *Best guess* for similar
   texts.
+- [DeepL](machine-translation.md) sets *Auto translated*, or *Best guess* if a placeholder, a tag
+  or a line break did not come back exactly.
 
 ## Row status
 

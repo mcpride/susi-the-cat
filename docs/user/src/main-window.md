@@ -33,6 +33,7 @@ start.
 | All languages | Show all languages side by side, or only the current language |
 | ✔ Validate | Check the translations |
 | 🗄 TM | Translate with the translation memory |
+| 🌐 DeepL | Translate with [DeepL](machine-translation.md) |
 | 📊 | Statistics |
 
 If the project is part of a prepared git working copy, the toolbar also shows the buttons of the
@@ -47,3 +48,5 @@ If the project is part of a prepared git working copy, the toolbar also shows th
 - At the end: the file of the selected text, otherwise the project file.
 
 With the git workflow, the status bar also shows its state, see [Git workflow](git-workflow.md).
+While DeepL translates, it shows how many texts are done and a button *Cancel*, see
+[Machine translation with DeepL](machine-translation.md).

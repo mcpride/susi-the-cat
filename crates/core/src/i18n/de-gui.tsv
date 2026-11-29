@@ -431,3 +431,30 @@
 	Pictures	Bilder
 	Text files	Textdateien
 	Takes effect on the next scan; rows no longer scanned become unused.	Wirkt beim nächsten Scan; nicht mehr gescannte Zeilen werden unbenutzt.
+
+# DeepL (machine translation)
+	Translate with DeepL…	Mit DeepL übersetzen…
+	Translate with DeepL	Mit DeepL übersetzen
+	DeepL API key…	DeepL-API-Schlüssel…
+	DeepL API key	DeepL-API-Schlüssel
+	DeepL translates the cells and sets them to "Auto translated", or to "Best guess" if placeholders, tags or line breaks did not come back exactly. The texts are sent to DeepL and use the characters of your DeepL plan.	DeepL übersetzt die Zellen und setzt sie auf „Automatisch übersetzt“, oder auf „Vermutung“, wenn Platzhalter, Tags oder Zeilenumbrüche nicht genau zurückkamen. Die Texte werden an DeepL gesendet und verbrauchen die Zeichen Ihres DeepL-Tarifs.
+	Take exact matches of the translation memory first	Zuerst exakte Treffer aus dem Translation Memory übernehmen
+	Formality:	Anrede:
+	Glossary ID:	Glossar-ID:
+	Send row comments as context (not billed)	Zeilenkommentare als Kontext senden (wird nicht berechnet)
+	At most {cells} cells with {characters} characters are sent to DeepL.	Höchstens {cells} Zellen mit {characters} Zeichen werden an DeepL gesendet.
+	Please wait until the current DeepL request has finished.	Bitte warten Sie, bis die laufende DeepL-Anfrage beendet ist.
+	The DeepL request ended unexpectedly.	Die DeepL-Anfrage wurde unerwartet beendet.
+	Another project was opened in the meantime: the translations of DeepL were discarded.	Zwischenzeitlich wurde ein anderes Projekt geöffnet: Die Übersetzungen von DeepL wurden verworfen.
+	DeepL: {done} of {total} texts	DeepL: {done} von {total} Texten
+	cancelling…	wird abgebrochen…
+	Asking DeepL…	DeepL wird gefragt…
+	Create an API key in your DeepL account (DeepL API Free or Pro, "API Keys") and paste it here. Susi checks it with DeepL and stores it in the credential manager of the operating system, not in the project or the settings.	Erstellen Sie in Ihrem DeepL-Konto (DeepL API Free oder Pro, „API-Schlüssel“) einen API-Schlüssel und fügen Sie ihn hier ein. Susi prüft ihn bei DeepL und speichert ihn in der Anmeldeinformationsverwaltung des Betriebssystems, nicht im Projekt und nicht in den Einstellungen.
+	No DeepL API key is stored yet.	Es ist noch kein DeepL-API-Schlüssel gespeichert.
+	The environment variable {env} takes precedence over a stored key.	Die Umgebungsvariable {env} hat Vorrang vor einem gespeicherten Schlüssel.
+	New key:	Neuer Schlüssel:
+	Show characters used	Verbrauchte Zeichen anzeigen
+	Remove stored key	Gespeicherten Schlüssel entfernen
+	Check and store	Prüfen und speichern
+	Suggest a translation	Übersetzung vorschlagen
+	Sends the original to DeepL	Sendet das Original an DeepL

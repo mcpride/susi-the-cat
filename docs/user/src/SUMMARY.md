@@ -21,6 +21,7 @@
 - [Statuses](statuses.md)
 - [Copying and clearing translations](copy-and-clear.md)
 - [Translation memory](translation-memory.md)
+- [Machine translation with DeepL](machine-translation.md)
 
 # Checking translations
 

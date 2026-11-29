@@ -314,6 +314,8 @@ pub struct SusiApp {
     pub workflow: Option<crate::workflow_ui::WorkflowUi>,
     /// Running git action.
     pub wf_job: Option<crate::workflow_ui::Job>,
+    /// Machine translation with DeepL (running request, editor suggestion).
+    pub deepl: crate::deepl_ui::DeeplUi,
     /// Screenshots of the project (`None` for a project without a file or an unreadable index).
     pub shots: Option<susi_core::screenshots::ScreenshotStore>,
     /// Screenshot links resolved against the project.
@@ -379,6 +381,7 @@ impl SusiApp {
             list_offset: egui::Vec2::ZERO,
             workflow: None,
             wf_job: None,
+            deepl: Default::default(),
             shots: None,
             shot_index: Default::default(),
             shot_ui: Default::default(),
@@ -904,6 +907,7 @@ impl SusiApp {
         self.handle_shortcuts(&ctx);
         crate::shots::handle_input(self, &ctx);
         crate::workflow_ui::poll(self, &ctx);
+        crate::deepl_ui::poll(self, &ctx);
         crate::watch::poll(self, &ctx);
         if self.rows_stale {
             self.refresh_rows();

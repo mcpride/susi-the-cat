@@ -13,6 +13,8 @@ use susi_core::status::{TranslationStatus, parse_row_status_list, parse_status_l
 use susi_core::tm::{self, TranslateOptions, TranslationMemory};
 use susi_core::validate::{self, Severity, ValidateOptions, ValidationKind};
 use susi_core::{custom_data, lang, ops, pseudo, slp, stats, tf};
+use susi_deepl::Formality;
+use susi_deepl::translate as deepl;
 
 use crate::args::TaskArgs;
 
@@ -176,6 +178,7 @@ pub fn run_task(t: &TaskArgs, st: &mut State, o: &mut Output<'_>) -> Result<(), 
         "workflow" => crate::workflow::run(t, st, o),
         "screenshot" => crate::screenshot::run(t, st, o),
         "copy" => copy(t, st, o),
+        "deepl" => crate::deepl::run(t, o),
         other => Err(tf!("Task '{task}' cannot be run here", task = other)),
     }
 }
@@ -470,21 +473,83 @@ fn import(t: &TaskArgs, st: &mut State, o: &mut Output<'_>) -> Result<(), String
     Ok(())
 }
 
+/// Engines of `-engine:` as (translation memory, DeepL): `tm` (default), `deepl`, or both
+/// (`tm,deepl`: the TM first, DeepL for the cells without match).
+fn engines(t: &TaskArgs) -> Result<(bool, bool), String> {
+    let list = t.list("engine");
+    if let Some(e) = list.iter().find(|e| !e.eq_ignore_ascii_case("tm") && !e.eq_ignore_ascii_case("deepl")) {
+        return Err(tf!("Translation engine '{engine}' is not supported (possible: tm, deepl)", engine = e));
+    }
+    let has = |name: &str| list.iter().any(|e| e.eq_ignore_ascii_case(name));
+    Ok((list.is_empty() || has("tm"), has("deepl")))
+}
+
 fn translate(t: &TaskArgs, st: &mut State, o: &mut Output<'_>) -> Result<(), String> {
-    if let Some(e) = t.value("engine").filter(|e| !e.is_empty() && !e.eq_ignore_ascii_case("tm")) {
-        return Err(tf!("Translation engine '{engine}' is not supported (translation memory only: -engine:tm)", engine = e));
+    let (use_tm, use_deepl) = engines(t)?;
+    let langs = languages(t, st.load(o)?)?;
+    let overwrite = t.flag("overwrite");
+    let mut missed = None;
+    if use_tm {
+        let path = tm_path(t);
+        let memory = TranslationMemory::open(&path).map_err(|e| format!("{}: {}", path.display(), o.core(&e)))?;
+        if memory.is_empty() {
+            let msg = tf!("Translation memory {path} is empty", path = path.display());
+            if use_deepl { o.note(msg) } else { o.warn(msg) }
+        }
+        let fuzzy = t.number("fuzzy")?.map(|n| u8::try_from(n.clamp(50, 100)).unwrap_or(100));
+        let p = st.load(o)?;
+        let opts = TranslateOptions { langs: langs.clone(), overwrite, fuzzy };
+        let rep = tm::translate_project(p, &memory, &opts, None);
+        st.changed |= rep.exact + rep.fuzzy > 0;
+        o.info(tf!("{summary} ({entries} entries in TM {path})", summary = rep.summary(), entries = memory.len(), path = path.display()));
+        missed = Some(rep.missed);
     }
-    let path = tm_path(t);
-    let memory = TranslationMemory::open(&path).map_err(|e| format!("{}: {}", path.display(), o.core(&e)))?;
-    if memory.is_empty() {
-        o.warn(tf!("Translation memory {path} is empty", path = path.display()));
+    if use_deepl {
+        deepl_translate(st, o, deepl_options(t, langs, overwrite)?, missed)?;
     }
-    let fuzzy = t.number("fuzzy")?.map(|n| u8::try_from(n.clamp(50, 100)).unwrap_or(100));
+    Ok(())
+}
+
+/// DeepL options of `translate`; without an option the choice of the last translation in the GUI.
+fn deepl_options(t: &TaskArgs, langs: Vec<String>, overwrite: bool) -> Result<susi_deepl::Options, String> {
+    let saved = Settings::load().deepl;
+    let formality = match t.value("formality") {
+        Some(v) => {
+            Formality::from_keyword(v).ok_or_else(|| tf!("Invalid value for -{name}: \"{value}\"", name = "formality", value = v) + " (default, more, less)")?
+        }
+        None => Formality::from_keyword(&saved.formality).unwrap_or_default(),
+    };
+    let glossary = t.value("glossary").map(str::to_string).unwrap_or(saved.glossary);
+    let use_comments = match t.flag("context") {
+        true => t.value("context").is_none_or(|v| !matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "false" | "no" | "off")),
+        false => saved.use_comments,
+    };
+    Ok(susi_deepl::Options { langs, overwrite, formality, glossary: Some(glossary).filter(|g| !g.trim().is_empty()), use_comments })
+}
+
+/// Translates with DeepL: the given cells (those the TM had no match for) or all cells of the languages.
+fn deepl_translate(st: &mut State, o: &mut Output<'_>, opts: susi_deepl::Options, cells: Option<Vec<(RowRef, String)>>) -> Result<(), String> {
     let p = st.load(o)?;
-    let opts = TranslateOptions { langs: languages(t, p)?, overwrite: t.flag("overwrite"), fuzzy };
-    let rep = tm::translate_project(p, &memory, &opts, None);
-    st.changed |= rep.exact + rep.fuzzy > 0;
-    o.info(tf!("{summary} ({entries} entries in TM {path})", summary = rep.summary(), entries = memory.len(), path = path.display()));
+    let plan = match &cells {
+        Some(c) => deepl::plan_cells(p, &opts, c),
+        None => deepl::plan(p, &opts, None),
+    };
+    let rep = if plan.is_empty() {
+        deepl::apply(p, &plan, &deepl::Outcome::default())
+    } else {
+        o.info(tf!("DeepL: {cells} cells, {texts} texts, {characters} characters", cells = plan.cells(), texts = plan.texts(), characters = plan.characters()));
+        let client = susi_deepl::key::client().map_err(|e| e.to_string())?;
+        deepl::translate_plan(p, &client, &opts, &plan).map_err(|e| e.to_string())?
+    };
+    st.changed |= rep.translated + rep.best_guess > 0;
+    o.info(tf!("DeepL: {details}", details = rep.summary()));
+    for n in rep.notes() {
+        o.note(n);
+    }
+    // Warnings, not errors: the translations so far are paid for and must be saved.
+    for e in &rep.errors {
+        o.warn(e);
+    }
     Ok(())
 }
 

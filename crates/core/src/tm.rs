@@ -390,6 +390,9 @@ pub struct TranslateReport {
     pub exact: usize,
     pub fuzzy: usize,
     pub not_found: usize,
+    /// The cells (row, language) without match, e.g. for machine translation afterwards.
+    #[serde(skip)]
+    pub missed: Vec<(RowRef, String)>,
 }
 
 impl TranslateReport {
@@ -423,6 +426,7 @@ pub fn translate_project(p: &mut Project, tm: &TranslationMemory, opts: &Transla
                 rep.fuzzy += 1;
             } else {
                 rep.not_found += 1;
+                rep.missed.push((r.clone(), l.clone()));
             }
         }
     }

@@ -16,7 +16,7 @@
 	Remove pseudo translation	Pseudo-Übersetzung entfernen
 	Create a project report (.html, .txt, .json)	Projektbericht erstellen (.html, .txt, .json)
 	Scan the project	Projekt scannen
-	Translate with the translation memory	Mit dem Translation Memory übersetzen
+	Translate with the translation memory or DeepL	Mit dem Translation Memory oder DeepL übersetzen
 	Validate translations	Übersetzungen prüfen
 	Save translations to the translation memory	Übersetzungen im Translation Memory speichern
 	Show languages, sources and progress	Sprachen, Quellen und Fortschritt anzeigen
@@ -60,10 +60,13 @@
 	Removes unused rows (Project | Remove unused items).	Entfernt unbenutzte Zeilen (Projekt | Unbenutzte Einträge entfernen).
 	Creates a project report. Format by extension: .html, .txt, .json; without a file: output to stdout.	Erstellt einen Projektbericht. Format nach Endung: .html, .txt, .json; ohne Datei: Ausgabe auf stdout.
 	Scans the sources (new, changed and unused strings).	Scannt die Quellen (neue, geänderte und unbenutzte Zeichenfolgen).
-	Translates untranslated rows from the translation memory (TMX).\nExact matches get the status "Auto translated", fuzzy ones "Best guess".	Übersetzt nicht übersetzte Zeilen aus dem Translation Memory (TMX).\nExakte Treffer erhalten den Status "Automatisch übersetzt", unscharfe "Vorschlag".
+	Translates untranslated rows from the translation memory (TMX) or with DeepL.\nExact TM matches get the status "Auto translated", fuzzy ones "Best guess".\nDeepL translations get "Auto translated", or "Best guess" if placeholders, tags or\nline breaks did not come back exactly. ICU plural and select messages are not sent.	Übersetzt nicht übersetzte Zeilen aus dem Translation Memory (TMX) oder mit DeepL.\nExakte TM-Treffer erhalten den Status "Automatisch übersetzt", unscharfe "Vermutung".\nDeepL-Übersetzungen erhalten "Automatisch übersetzt", oder "Vermutung", wenn Platzhalter,\nTags oder Zeilenumbrüche nicht genau zurückkamen. ICU-Plural- und -Auswahlnachrichten\nwerden nicht gesendet.
 	TMX file (default: settings, %APPDATA%\\susi\\susi-tm.tmx)	TMX-Datei (Standard: Einstellungen, %APPDATA%\\susi\\susi-tm.tmx)
 	Use fuzzy matches from N % (50..100).	Unscharfe Treffer ab N % (50..100) verwenden.
-	Only "tm" is supported.	Nur "tm" wird unterstützt.
+	tm (default), deepl, or tm,deepl: the translation memory first, DeepL\nfor the rest. DeepL needs an API key (see: susi-cli deepl -h).	tm (Standard), deepl oder tm,deepl: zuerst das Translation Memory, DeepL\nfür den Rest. DeepL braucht einen API-Schlüssel (siehe: susi-cli deepl -h).
+	DeepL: default, more (formal) or less (informal).\nDefault: the last choice in the Susi GUI.	DeepL: default, more (förmlich) oder less (informell).\nStandard: die letzte Auswahl in der Susi-Oberfläche.
+	DeepL: id of a DeepL glossary.	DeepL: ID eines DeepL-Glossars.
+	DeepL: send row comments as context (true/false).\nDefault: the last choice in the Susi GUI.	DeepL: Zeilenkommentare als Kontext senden (true/false).\nStandard: die letzte Auswahl in der Susi-Oberfläche.
 	Validates translations (placeholders, tags, spaces, line breaks, punctuation, length, ...).\nErrors and warnings determine the result code (see -w).	Prüft Übersetzungen (Platzhalter, Tags, Leerzeichen, Zeilenumbrüche, Satzzeichen, Länge, ...).\nFehler und Warnungen bestimmen den Rückgabewert (siehe -w).
 	All checks (including missing translations).	Alle Prüfungen (inkl. fehlender Übersetzungen).
 	Default checks.	Standardprüfungen.
@@ -118,7 +121,7 @@
 	{path} not found	{path} nicht gefunden
 	Languages not in the project: {langs}	Sprachen nicht im Projekt: {langs}
 @plural	{n} row of the import file was not found in the project|{n} rows of the import file were not found in the project	{n} Zeile der Importdatei wurde im Projekt nicht gefunden|{n} Zeilen der Importdatei wurden im Projekt nicht gefunden
-	Translation engine '{engine}' is not supported (translation memory only: -engine:tm)	Übersetzungsmaschine '{engine}' wird nicht unterstützt (nur Translation Memory: -engine:tm)
+	Translation engine '{engine}' is not supported (possible: tm, deepl)	Übersetzungsmaschine '{engine}' wird nicht unterstützt (möglich: tm, deepl)
 	Translation memory {path} is empty	Translation Memory {path} ist leer
 	{summary} ({entries} entries in TM {path})	{summary} ({entries} Einträge im TM {path})
 @plural	{n} duplicate string translated|{n} duplicate strings translated	{n} doppelte Zeichenfolge übersetzt|{n} doppelte Zeichenfolgen übersetzt
@@ -204,3 +207,21 @@
 
 # Custom data (pictures, binary data)
 	Pictures and binary data: {pictures} pictures, {binary} binary rows, {linked} linked files	Bilder und Binärdaten: {pictures} Bilder, {binary} Binärzeilen, {linked} verknüpfte Dateien
+
+# DeepL (machine translation)
+	DeepL API key, characters used and languages	DeepL-API-Schlüssel, verbrauchte Zeichen und Sprachen
+	DeepL API key and account. The key is taken from the environment variable\nDEEPL_AUTH_KEY, otherwise from git's credential helper (Windows Credential Manager);\nit is never written to a file. Free keys (ending in :fx) use api-free.deepl.com.	DeepL-API-Schlüssel und Konto. Der Schlüssel kommt aus der Umgebungsvariablen\nDEEPL_AUTH_KEY, sonst aus dem Credential-Helper von git (Windows-Anmeldeinformationsverwaltung);\ner wird nie in eine Datei geschrieben. Free-Schlüssel (Endung :fx) verwenden api-free.deepl.com.
+	Shows the key in use and the characters used (default).	Zeigt den verwendeten Schlüssel und die verbrauchten Zeichen (Standard).
+	Asks for a key, checks it with DeepL and stores it in the\ncredential manager.	Fragt nach einem Schlüssel, prüft ihn bei DeepL und speichert ihn in der\nAnmeldeinformationsverwaltung.
+	Removes the stored key.	Entfernt den gespeicherten Schlüssel.
+	Lists the languages DeepL translates from and into.	Listet die Sprachen auf, aus denen und in die DeepL übersetzt.
+	Unknown DeepL action '{action}' (possible: {actions})	Unbekannte DeepL-Aktion '{action}' (möglich: {actions})
+	DeepL API key (input is visible; end with Enter):	DeepL-API-Schlüssel (Eingabe ist sichtbar; mit Enter abschließen):
+	DeepL API key stored in the credential manager.	DeepL-API-Schlüssel in der Anmeldeinformationsverwaltung gespeichert.
+	The stored DeepL API key was removed.	Der gespeicherte DeepL-API-Schlüssel wurde entfernt.
+	The environment variable {env} is still set and is used.	Die Umgebungsvariable {env} ist weiterhin gesetzt und wird verwendet.
+	DeepL API key: {key} ({source})	DeepL-API-Schlüssel: {key} ({source})
+	Source languages:	Ausgangssprachen:
+	Target languages:	Zielsprachen:
+	DeepL: {cells} cells, {texts} texts, {characters} characters	DeepL: {cells} Zellen, {texts} Texte, {characters} Zeichen
+	DeepL: {details}	DeepL: {details}

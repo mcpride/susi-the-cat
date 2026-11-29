@@ -18,6 +18,7 @@ use susi_core::validate;
 
 use crate::actions::Action;
 use crate::app::SusiApp;
+use crate::deepl_ui::{self, DeeplDialog, KeyDialog};
 use crate::workflow_ui::{self, FetchDialog, PublishDialog, SaveDialog, TokenDialog};
 
 pub struct SourcePropsDialog {
@@ -128,6 +129,8 @@ pub enum Dialog {
     Export(ExportDialog),
     Import(ImportDialog),
     TmTranslate(TmDialog),
+    Deepl(DeeplDialog),
+    DeeplKey(KeyDialog),
     Pseudo(PseudoDialog),
     Copy(CopyDialog),
     ClearColumn(ClearColumnDialog),
@@ -171,6 +174,8 @@ pub fn show(app: &mut SusiApp, ctx: &egui::Context) {
             Dialog::Export(e) => export(app, ui, e),
             Dialog::Import(i) => import(app, ui, i),
             Dialog::TmTranslate(t) => tm_translate(app, ui, t),
+            Dialog::Deepl(d) => deepl_ui::translate_dialog(app, ui, d),
+            Dialog::DeeplKey(k) => deepl_ui::key_dialog(app, ui, k),
             Dialog::Pseudo(p) => pseudo(app, ui, p),
             Dialog::Copy(c) => copy_cells(app, ui, c),
             Dialog::ClearColumn(c) => clear_column(app, ui, c),

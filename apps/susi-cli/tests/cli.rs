@@ -410,3 +410,110 @@ fn custom_data() {
     let r = run(&["validate", "-check:data", &s(&slp)]);
     assert!(r.out.contains("The translated picture (PNG 24 × 12) differs from the original (PNG 16 × 8)."), "{}{}", r.out, r.err);
 }
+
+/// Local stand-in for the DeepL API: languages, usage, and translations prefixed with the target
+/// language. Returns the URL and the received JSON bodies of `/v2/translate`.
+fn deepl_server() -> (String, std::sync::Arc<std::sync::Mutex<Vec<serde_json::Value>>>) {
+    use std::io::{BufRead, BufReader, Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let log = std::sync::Arc::clone(&seen);
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { break };
+            let mut reader = BufReader::new(stream.try_clone().unwrap());
+            let mut head = String::new();
+            loop {
+                let mut line = String::new();
+                if reader.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                    break;
+                }
+                head.push_str(&line);
+            }
+            let len = head.lines().find_map(|l| l.to_lowercase().strip_prefix("content-length:").map(|v| v.trim().parse::<usize>().unwrap())).unwrap_or(0);
+            let mut body = vec![0; len];
+            reader.read_exact(&mut body).unwrap();
+            let body: serde_json::Value = serde_json::from_slice(&body).unwrap_or_default();
+            let text = if head.contains("/v3/languages") {
+                r#"[{"lang":"en","name":"English","usable_as_source":true,"usable_as_target":false},
+                    {"lang":"de","name":"German","usable_as_source":true,"usable_as_target":true}]"#
+                    .to_string()
+            } else if head.contains("/v2/usage") {
+                r#"{"character_count": 42, "character_limit": 500000}"#.to_string()
+            } else {
+                let target = body["target_lang"].as_str().unwrap_or_default().to_string();
+                let items: Vec<serde_json::Value> = body["text"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|t| serde_json::json!({"text": format!("{target}: {}", t.as_str().unwrap()), "billed_characters": 5}))
+                    .collect();
+                log.lock().unwrap().push(body);
+                serde_json::json!({ "translations": items }).to_string()
+            };
+            let _ = write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{text}", text.len());
+        }
+    });
+    (url, seen)
+}
+
+/// Runs the executable (the DeepL key and server come from environment variables).
+fn run_exe(args: &[&str], url: &str, config: &Path) -> Run {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_susi-cli"))
+        .args(args)
+        .arg("-uilang:en")
+        .env("DEEPL_AUTH_KEY", "0123456789abcdef:fx")
+        .env("SUSI_DEEPL_URL", url)
+        .env("SUSI_CONFIG_DIR", config)
+        .output()
+        .unwrap();
+    Run { code: out.status.code().unwrap_or(-1), out: String::from_utf8_lossy(&out.stdout).into(), err: String::from_utf8_lossy(&out.stderr).into() }
+}
+
+#[test]
+fn deepl_translation() {
+    use susi_core::status::TranslationStatus;
+    let (dir, slp) = fixture();
+    let config = dir.path().join("config");
+    let mut memory = susi_core::tm::TranslationMemory::new();
+    memory.add("en", "Close", "de", "Schließen");
+    let tm = dir.path().join("tm.tmx");
+    memory.save_as(&tm).unwrap();
+    let (url, seen) = deepl_server();
+
+    let tm_opt = format!("-tm:{}", s(&tm));
+    let r = run_exe(&["translate", "-engine:tm,deepl", "-lang:de", &tm_opt, "-formality:less", "-context:false", &s(&slp)], &url, &config);
+    assert_eq!(r.code, 0, "{}{}", r.out, r.err);
+    assert!(r.out.contains("1 translated exactly") && r.out.contains("DeepL: 3 translated, 0 as best guess, 0 failed (15 characters billed)"), "{}", r.out);
+    let p = susi_core::slp::load(&slp).unwrap();
+    let cell = |original: &str| {
+        let r = p.rows().into_iter().find(|r| p.row(r).unwrap().original() == original).unwrap();
+        let row = p.row(&r).unwrap();
+        (row.text("de").unwrap_or_default().to_string(), row.tstatus("de"))
+    };
+    assert_eq!(cell("Close"), ("Schließen".into(), TranslationStatus::AutoTranslated), "from the TM, not sent to DeepL");
+    assert_eq!(cell("Open {0}"), ("de: Open {0}".into(), TranslationStatus::AutoTranslated));
+    assert_eq!(cell("Hello").0, "de: Hello");
+    assert_eq!(cell("Hello.").0, "de: Hello.");
+    let bodies = seen.lock().unwrap().clone();
+    assert_eq!(bodies.len(), 1);
+    assert_eq!(bodies[0]["text"], serde_json::json!([r#"Open <x id="0"/>"#, "Hello.", "Hello"]));
+    assert_eq!(bodies[0]["formality"], "prefer_less");
+
+    // Nothing left to translate: no request.
+    let r = run_exe(&["translate", "-engine:deepl", "-lang:de", &s(&slp)], &url, &config);
+    assert!(r.code == 0 && r.out.contains("DeepL: 0 translated"), "{}{}", r.out, r.err);
+    assert_eq!(seen.lock().unwrap().len(), 1);
+
+    let r = run_exe(&["deepl", "status"], &url, &config);
+    assert_eq!(r.code, 0, "{}{}", r.out, r.err);
+    assert!(r.out.contains("0123…cdef:fx (environment variable DEEPL_AUTH_KEY)") && r.out.contains("DeepL API Free: 42 of 500000"), "{}", r.out);
+    let r = run_exe(&["deepl", "languages"], &url, &config);
+    assert!(r.code == 0 && r.out.contains("  de       German"), "{}{}", r.out, r.err);
+
+    let r = run(&["translate", "-engine:google", &s(&slp)]);
+    assert!(r.code == 1 && r.err.contains("'google' is not supported (possible: tm, deepl)"), "{}", r.err);
+    let r = run(&["deepl", "frobnicate"]);
+    assert!(r.code == 1 && r.err.contains("Unknown DeepL action"), "{}", r.err);
+}

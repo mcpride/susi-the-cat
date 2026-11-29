@@ -10,7 +10,9 @@ use rmcp::{ServerHandler, tool, tool_handler, tool_router};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use crate::session::{ListRowsInput, ScreenshotKeyInput, Session, ToolResult, TranslationInput, WorkflowFetchInput, WorkflowPublishInput, WorkflowSaveInput};
+use crate::session::{
+    DeeplTranslateInput, ListRowsInput, ScreenshotKeyInput, Session, ToolResult, TranslationInput, WorkflowFetchInput, WorkflowPublishInput, WorkflowSaveInput,
+};
 
 const INSTRUCTIONS: &str = "Susi the CAT (Sisulizer compatible). Typical AI translation workflow: \
 open_project(path) -> project_info -> list_rows(status=[\"untranslated\"], langs=[\"de\"]) -> \
@@ -19,6 +21,7 @@ Keep placeholders ({0}, {name}, %s, <tags>), leading/trailing spaces, line break
 respect max_chars and row comments. Rows marked do_not_translate must not be translated. \
 To fill a regional variant from a related language (e.g. de-CH from de) or a language from the original, \
 use copy_translations instead of writing every text with set_translations. \
+deepl_translate machine-translates untranslated rows with the user's DeepL API key (it uses their character quota). \
 scan updates the project from the source files, build writes the localized files. \
 If the project is in a git working copy configured for the translation workflow (.susi/workflow.toml): \
 workflow_status -> workflow_fetch (latest version) -> translate -> workflow_save (commit + push to a personal branch) -> \
@@ -359,6 +362,18 @@ impl SusiServer {
     #[tool(description = "Translate untranslated rows from the translation memory (exact -> 'auto', fuzzy -> 'best').")]
     fn tm_translate(&self, Parameters(i): Parameters<TmTranslateInput>) -> Result<String, String> {
         self.run(|s| s.tm_translate(&i.langs, i.overwrite, i.fuzzy))
+    }
+
+    #[tool(
+        description = "Machine-translate rows with DeepL (uses the user's DeepL API key and character quota). Only untranslated cells unless overwrite. Placeholders, tags and '&' hotkeys are protected; results get status 'auto', or 'best' if placeholders or line breaks did not come back exactly. ICU plural/select messages are skipped (translate them with set_translations)."
+    )]
+    fn deepl_translate(&self, Parameters(i): Parameters<DeeplTranslateInput>) -> Result<String, String> {
+        self.run(|s| s.deepl_translate(&i))
+    }
+
+    #[tool(description = "DeepL account: characters used and the limit of the current billing period.")]
+    fn deepl_usage(&self) -> Result<String, String> {
+        self.run(|s| s.deepl_usage())
     }
 
     #[tool(description = "Look up a text in the translation memory (exact and fuzzy matches).")]
