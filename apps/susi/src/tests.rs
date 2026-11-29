@@ -353,6 +353,19 @@ fn app_icon_decodes() {
     assert_eq!((icon.width, icon.height, icon.rgba.len()), (256, 256, 256 * 256 * 4));
 }
 
+/// DirectX 12 compiles the shaders with FXC (part of Windows), not with a `dxcompiler.dll` that
+/// happens to be on the PATH (see `wgpu_options`).
+#[test]
+fn dx12_shaders_compile_with_fxc() {
+    use eframe::egui_wgpu::{WgpuSetup, wgpu::Dx12Compiler};
+    if std::env::var_os("WGPU_DX12_COMPILER").is_some() {
+        return;
+    }
+    let options = crate::wgpu_options();
+    let WgpuSetup::CreateNew(setup) = &options.wgpu_setup else { panic!("eframe creates no wgpu instance") };
+    assert!(matches!(setup.instance_descriptor.backend_options.dx12.shader_compiler, Dx12Compiler::Fxc));
+}
+
 /// The cat right of menu bar and toolbar: as high as both, the toolbar ends before it.
 #[test]
 fn cat_beside_menu_bar_and_toolbar() {

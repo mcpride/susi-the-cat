@@ -22,6 +22,21 @@ mod workflow_ui;
 
 use std::path::PathBuf;
 
+/// Renderer settings: the defaults of eframe, except that DirectX 12 compiles the shaders with FXC
+/// (`d3dcompiler_47.dll`, part of Windows). By default wgpu would load the first `dxcompiler.dll`
+/// on the PATH, whatever program installed it (e.g. KeePassXC). On the software renderer WARP
+/// (virtual machines, remote desktops without GPU), the debug shaders that this DXC compiles for
+/// debug builds crash `d3d10warp.dll` (cf. wgpu issue #8368). The environment variable
+/// `WGPU_DX12_COMPILER` (`fxc`, `dxc`, `staticdxc`) still chooses another compiler.
+fn wgpu_options() -> eframe::egui_wgpu::WgpuConfiguration {
+    use eframe::egui_wgpu::{WgpuConfiguration, WgpuSetup, wgpu::Dx12Compiler};
+    let mut options = WgpuConfiguration::default();
+    if let WgpuSetup::CreateNew(setup) = &mut options.wgpu_setup {
+        setup.instance_descriptor.backend_options.dx12.shader_compiler = Dx12Compiler::Fxc.with_env();
+    }
+    options
+}
+
 fn main() -> eframe::Result {
     let project = std::env::args_os().nth(1).map(PathBuf::from);
     let state_file = window::state_file();
@@ -34,6 +49,7 @@ fn main() -> eframe::Result {
             .with_min_inner_size(window::MIN_SIZE)
             .with_icon(app_icon::window_icon()),
         persistence_path: Some(state_file),
+        wgpu_options: wgpu_options(),
         ..Default::default()
     };
     eframe::run_native(
