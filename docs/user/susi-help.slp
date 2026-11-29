@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261127215640" scan="13" scanned="20261127215222">
+<document created="20261123194613" version="4.0.374" date="20261129144441" scan="14" scanned="20261129144432">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TPoSource" name="po\messages.pot" original="en" date="20261127215210" compile="0">
+  <source class="TPoSource" name="po\messages.pot" original="en" date="20261129144429" compile="0">
     <outputfile dir="." localized="&lt;iso&gt;.po"/>
     <node class="TPoNode" name="messages.pot" state="0" created="20261123194613">
       <row id="##Last-Translator" created="20261123194613" excluded="1">
@@ -430,6 +430,14 @@
       <row id="Frequently used commands and the current language." created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>Frequently used commands and the current language.</native>
         <lang id="de" date="20261123194651">Häufig verwendete Befehle und die aktuelle Sprache.</lang>
+      </row>
+      <row id="Cat (top right)" state="0" created="20261129144432" note="src/main-window.md" notereadonly="1">
+        <native>Cat (top right)</native>
+        <lang id="de" date="20261129144441" status="3">Katze (oben rechts)</lang>
+      </row>
+      <row id="Susi, the cat of the logo. From time to time it winks or flicks its ears. Click it to pet it: it meows. To keep it still, see [Options](options.md)." state="0" created="20261129144432" note="src/main-window.md" notereadonly="1">
+        <native>Susi, the cat of the logo. From time to time it winks or flicks its ears. Click it to pet it: it meows. To keep it still, see [Options](options.md).</native>
+        <lang id="de" date="20261129144441" status="3">Susi, die Katze aus dem Logo. Ab und zu zwinkert sie oder wackelt mit den Ohren. Ein Klick streichelt sie: Sie miaut. Damit sie stillhält, siehe [Einstellungen](options.md).</lang>
       </row>
       <row id="[Project tree](project-tree.md) (left)" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>[Project tree](project-tree.md) (left)</native>
@@ -2734,6 +2742,14 @@
       <row id="Dark colors instead of light ones." created="20261123194613" note="src/options.md" notereadonly="1">
         <native>Dark colors instead of light ones.</native>
         <lang id="de" date="20261123194651">Dunkle statt heller Farben.</lang>
+      </row>
+      <row id="_Animate the cat in the top right corner_" state="0" created="20261129144432" note="src/options.md" notereadonly="1">
+        <native>_Animate the cat in the top right corner_</native>
+        <lang id="de" date="20261129144441" status="3">_Katze oben rechts animieren_</lang>
+      </row>
+      <row id="Every 30 to 60 seconds, the cat next to the toolbar blinks, winks, flicks its ears or twitches its whiskers. Off: the cat sits still until you click it." state="0" created="20261129144432" note="src/options.md" notereadonly="1">
+        <native>Every 30 to 60 seconds, the cat next to the toolbar blinks, winks, flicks its ears or twitches its whiskers. Off: the cat sits still until you click it.</native>
+        <lang id="de" date="20261129144441" status="3">Alle 30 bis 60 Sekunden blinzelt oder zwinkert die Katze neben der Werkzeugleiste, wackelt mit den Ohren oder zuckt mit den Schnurrhaaren. Aus: Die Katze sitzt still, bis Sie sie anklicken.</lang>
       </row>
       <row id="The columns and the dark theme can also be switched in the menu _View_, the user interface language in _Tools › User interface language_." created="20261123194613" note="src/options.md" notereadonly="1">
         <native>The columns and the dark theme can also be switched in the menu _View_, the user interface language in _Tools › User interface language_.</native>

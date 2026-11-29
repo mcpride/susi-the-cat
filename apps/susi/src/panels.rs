@@ -1,4 +1,4 @@
-//! Window layout: menu bar, toolbar, project tree, filter panel and status bar.
+//! Window layout: menu bar and toolbar (with the cat, see `mascot`), project tree, filter panel and status bar.
 
 use egui::{Color32, RichText};
 use susi_core::filter::SearchIn;
@@ -31,8 +31,7 @@ pub const SEARCH_IN: [SearchIn; 5] = [SearchIn::All, SearchIn::Original, SearchI
 
 pub fn show(app: &mut SusiApp, ui: &mut egui::Ui) {
     use crate::help::Area;
-    egui::Panel::top("menu").show(ui, |ui| menu_bar(app, ui));
-    egui::Panel::top("toolbar").show(ui, |ui| toolbar(app, ui));
+    egui::Panel::top("header").show(ui, |ui| header(app, ui));
     egui::Panel::bottom("statusbar").show(ui, |ui| status_bar(app, ui));
     // The part of the window under the mouse pointer is the context of F1.
     let mut area = Area::Window;
@@ -59,6 +58,25 @@ pub fn show(app: &mut SusiApp, ui: &mut egui::Ui) {
     }
     let r = egui::CentralPanel::default().show(ui, |ui| crate::grid::show(app, ui));
     app.help_area = pointed(&r.response, Area::Sheet, area);
+}
+
+/// Menu bar and toolbar, separated by a line, and right of both the cat (square, as high as both).
+fn header(app: &mut SusiApp, ui: &mut egui::Ui) {
+    let full = ui.available_rect_before_wrap();
+    // The side length of the cat is the height of the bars: known from the last frame.
+    let bars_rect = full.with_max_x(full.right() - app.mascot.side(ui) - ui.spacing().item_spacing.x);
+    let mut bars = ui.new_child(egui::UiBuilder::new().max_rect(bars_rect).layout(egui::Layout::top_down(egui::Align::Min)));
+    // A narrow window cuts the toolbar off instead of letting it run under the cat.
+    bars.shrink_clip_rect(bars_rect);
+    // As before as two panels: 2 points margin above and below the line.
+    bars.spacing_mut().item_spacing.y = 0.0;
+    menu_bar(app, &mut bars);
+    bars.add(egui::Separator::default().spacing(5.0));
+    toolbar(app, &mut bars);
+    let height = bars.min_rect().height();
+    ui.advance_cursor_after_rect(full.with_max_y(full.top() + height));
+    let cat = egui::Rect::from_min_size(egui::pos2(full.right() - height, full.top()), egui::Vec2::splat(height));
+    crate::mascot::show(app, ui, cat);
 }
 
 /// `area` if the mouse pointer is over the panel of `r`, otherwise `other`.

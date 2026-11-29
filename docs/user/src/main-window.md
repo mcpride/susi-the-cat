@@ -8,6 +8,7 @@ The window has these parts:
 |---|---|
 | Menu bar | All commands, sorted by topic. |
 | Toolbar | Frequently used commands and the current language. |
+| Cat (top right) | Susi, the cat of the logo. From time to time it winks or flicks its ears. Click it to pet it: it meows. To keep it still, see [Options](options.md). |
 | [Project tree](project-tree.md) (left) | The files of the project and their structure. A click shows only the texts of that part. |
 | [Translation sheet](sheet.md) (center) | The texts with original, translations and status. This is where you translate. |
 | [Filter bar](filter.md) (right) | Shows only the texts you need, for example only the untranslated ones. |

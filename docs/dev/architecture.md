@@ -105,7 +105,7 @@ flowchart TB
 | `apps/susi`     | `susi`          | Desktop GUI (egui immediate mode)                                                                |
 | `apps/susi-cli` | `susi-cli`      | Command line front end; also hosts the MCP server (`mcp` task)                                   |
 | `xtask`         | `xtask`         | `cargo xtask ci / dist / help / sbom / icons / set-version / fmt / lint / test`                  |
-| `assets/`       | –               | App icon master (`susi.svg`) and rendered `.ico`/`.png`, embedded by `apps/*/build.rs`           |
+| `assets/`       | –               | App icon master (`susi.svg`) and rendered `.ico`/`.png`, embedded by `apps/*/build.rs`; poses of the animated cat (`mascot/`) |
 | `testdata/`     | –               | Anonymized fixtures: demo projects and 193 further `.slp` files for round-trip tests             |
 
 Dependency rules:

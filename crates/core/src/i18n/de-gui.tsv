@@ -117,6 +117,8 @@
 	Translate with translation memory	Mit Translation Memory übersetzen
 	Filter active	Filter aktiv
 	Modified	Geändert
+	Click to pet Susi	Klicken, um Susi zu streicheln
+	Meow!	Miau!
 # Project tree, filter panel
 	No project open	Kein Projekt geöffnet
 	All	Alle
@@ -257,6 +259,7 @@
 	Automatically save translated texts to the translation memory when saving	Übersetzte Texte beim Speichern automatisch ins Translation Memory übernehmen
 	Show "Context" column	Spalte „Kontext“ anzeigen
 	Show "Row comment" column	Spalte „Zeilenkommentar“ anzeigen
+	Animate the cat in the top right corner	Katze oben rechts animieren
 	Settings: {error}	Einstellungen: {error}
 	Version {version}	Version {version}
 	Localization tool for Susi/Sisulizer projects (.slp).	Lokalisierungswerkzeug für Susi/Sisulizer-Projekte (.slp).

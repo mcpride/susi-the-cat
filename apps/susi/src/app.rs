@@ -329,6 +329,8 @@ pub struct SusiApp {
     pub help_area: crate::help::Area,
     /// Watch of the project file for changes made by other programs.
     pub watch: crate::watch::FileWatch,
+    /// The animated cat top right.
+    pub mascot: crate::mascot::Mascot,
     title: String,
 }
 
@@ -385,6 +387,7 @@ impl SusiApp {
             panels: Default::default(),
             help_area: Default::default(),
             watch: Default::default(),
+            mascot: Default::default(),
             title: String::new(),
         };
         app.apply_theme(ctx);

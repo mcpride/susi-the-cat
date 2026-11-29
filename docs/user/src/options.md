@@ -10,6 +10,7 @@
 | *Automatically save translated texts<br>to the translation memory when saving* | Adds your translations to the translation memory every time you save the project. |
 | *Show "Context" column*,<br>*Show "Row comment" column*,<br>*Show "Translated on" column* | The optional columns of the [translation sheet](sheet.md). |
 | *Dark theme* | Dark colors instead of light ones. |
+| *Animate the cat in the top right corner* | Every 30 to 60 seconds, the cat next to the toolbar blinks, winks, flicks its ears or twitches its whiskers. Off: the cat sits still until you click it. |
 
 The columns and the dark theme can also be switched in the menu *View*, the user interface
 language in *Tools › User interface language*.

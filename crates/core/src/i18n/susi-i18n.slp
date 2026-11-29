@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261103155355" version="4.0.374" date="20261127172632" scan="36" scanned="20261127172632">
+<document created="20261103155355" version="4.0.374" date="20261129141623" scan="37" scanned="20261129141623">
   <lang id="en"/>
   <lang id="de"/>
   <source class="TTsvSource" name="de-core.tsv" original="en" date="20261127154011">
@@ -1224,7 +1224,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261127172617">
+  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261129141559">
     <outputfile dir="." localized="&lt;iso&gt;-gui.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-gui.tsv" state="0" created="20261103155355">
       <row id="Information" created="20261103155355" note="Application, log" notereadonly="1">
@@ -1670,6 +1670,14 @@
       <row id="Modified" created="20261103155355" note="Toolbar, status bar" notereadonly="1">
         <native>Modified</native>
         <lang id="de" date="20261103155355" status="3">Geändert</lang>
+      </row>
+      <row id="Click to pet Susi" state="0" created="20261129141623" note="Toolbar, status bar" notereadonly="1">
+        <native>Click to pet Susi</native>
+        <lang id="de" date="20261129141623" status="3">Klicken, um Susi zu streicheln</lang>
+      </row>
+      <row id="Meow!" state="0" created="20261129141623" note="Toolbar, status bar" notereadonly="1">
+        <native>Meow!</native>
+        <lang id="de" date="20261129141623" status="3">Miau!</lang>
       </row>
       <row id="No project open" created="20261103155355" note="Project tree, filter panel" notereadonly="1">
         <native>No project open</native>
@@ -2214,6 +2222,10 @@
       <row id="Show &quot;Row comment&quot; column" created="20261103155355" note="Dialogs" notereadonly="1">
         <native>Show "Row comment" column</native>
         <lang id="de" date="20261103155355" status="3">Spalte „Zeilenkommentar“ anzeigen</lang>
+      </row>
+      <row id="Animate the cat in the top right corner" state="0" created="20261129141623" note="Dialogs" notereadonly="1">
+        <native>Animate the cat in the top right corner</native>
+        <lang id="de" date="20261129141623" status="3">Katze oben rechts animieren</lang>
       </row>
       <row id="Settings: {error}" created="20261103155355" note="Dialogs" notereadonly="1">
         <native>Settings: {error}</native>

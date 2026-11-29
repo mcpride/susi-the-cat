@@ -10,6 +10,7 @@ mod dialogs;
 mod grid;
 mod help;
 mod list;
+mod mascot;
 mod panels;
 mod selection;
 mod shots;

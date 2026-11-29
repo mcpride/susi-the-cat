@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Susi the CAT – User guide\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-11-27 21:55+0100\n"
+"PO-Revision-Date: 2026-11-29 14:44+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -517,6 +517,16 @@ msgstr "Werkzeugleiste"
 #: src/main-window.md
 msgid "Frequently used commands and the current language."
 msgstr "Häufig verwendete Befehle und die aktuelle Sprache."
+
+#: src/main-window.md
+msgid "Cat (top right)"
+msgstr "Katze (oben rechts)"
+
+#: src/main-window.md
+msgid ""
+"Susi, the cat of the logo. From time to time it winks or flicks its ears. "
+"Click it to pet it: it meows. To keep it still, see [Options](options.md)."
+msgstr "Susi, die Katze aus dem Logo. Ab und zu zwinkert sie oder wackelt mit den Ohren. Ein Klick streichelt sie: Sie miaut. Damit sie stillhält, siehe [Einstellungen](options.md)."
 
 #: src/main-window.md
 msgid "[Project tree](project-tree.md) (left)"
@@ -3340,6 +3350,17 @@ msgstr "_Dunkles Design_"
 #: src/options.md
 msgid "Dark colors instead of light ones."
 msgstr "Dunkle statt heller Farben."
+
+#: src/options.md
+msgid "_Animate the cat in the top right corner_"
+msgstr "_Katze oben rechts animieren_"
+
+#: src/options.md
+msgid ""
+"Every 30 to 60 seconds, the cat next to the toolbar blinks, winks, flicks "
+"its ears or twitches its whiskers. Off: the cat sits still until you click "
+"it."
+msgstr "Alle 30 bis 60 Sekunden blinzelt oder zwinkert die Katze neben der Werkzeugleiste, wackelt mit den Ohren oder zuckt mit den Schnurrhaaren. Aus: Die Katze sitzt still, bis Sie sie anklicken."
 
 #: src/options.md
 msgid ""

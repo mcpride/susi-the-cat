@@ -815,6 +815,7 @@ fn settings(app: &mut SusiApp, ui: &mut egui::Ui, s: &mut Settings) -> bool {
     ui.checkbox(&mut s.show_comment_column, t("Show \"Row comment\" column"));
     ui.checkbox(&mut s.show_date_column, t("Show \"Translated on\" column"));
     ui.checkbox(&mut s.dark_mode, t("Dark theme"));
+    ui.checkbox(&mut s.animate_mascot, t("Animate the cat in the top right corner"));
     match ok_cancel(ui, "OK", true) {
         Some(true) => {
             if s.tm_path != app.settings.tm_path {

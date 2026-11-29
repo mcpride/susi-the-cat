@@ -45,6 +45,9 @@ pub struct Settings {
     pub pseudo: crate::pseudo::PseudoOptions,
     /// Dark UI theme.
     pub dark_mode: bool,
+    /// The cat top right in the main window blinks, winks, flicks its ears or twitches its whiskers
+    /// from time to time (it meows only when clicked).
+    pub animate_mascot: bool,
     /// User interface language: `auto` (system language) or a code such as `en`, `de`.
     pub ui_language: String,
     /// UI language of column headers and status values of exported tables (last choice in the
@@ -69,6 +72,7 @@ impl Default for Settings {
             extra_langs: Vec::new(),
             pseudo: crate::pseudo::PseudoOptions::default(),
             dark_mode: false,
+            animate_mascot: true,
             ui_language: "auto".into(),
             export_label_language: String::new(),
             export_screenshots: "auto".into(),

@@ -353,6 +353,21 @@ fn app_icon_decodes() {
     assert_eq!((icon.width, icon.height, icon.rgba.len()), (256, 256, 256 * 256 * 4));
 }
 
+/// The cat right of menu bar and toolbar: as high as both, the toolbar ends before it.
+#[test]
+fn cat_beside_menu_bar_and_toolbar() {
+    let ctx = egui::Context::default();
+    let mut app = app_with_fixture(&ctx, &std::env::temp_dir(), "en");
+    run(&ctx, &mut app, 2);
+    let cat = ctx.read_response(egui::Id::unique("susi-mascot")).expect("cat shown").rect;
+    assert_eq!(cat.width(), cat.height());
+    assert!(cat.height() > 2.0 * ctx.global_style().spacing.interact_size.y, "{cat:?}");
+    assert!((cat.right() - 1400.0).abs() <= 8.0, "{cat:?}");
+    // A click meows: the speech bubble is painted as well.
+    app.mascot.play(crate::mascot::Act::Meow, ctx.input(|i| i.time));
+    run(&ctx, &mut app, 1);
+}
+
 #[test]
 fn renders_all_views_and_dialogs() {
     render_all_views_and_dialogs("en");

@@ -3939,6 +3939,7 @@ dependencies = [
  "egui",
  "egui_extras",
  "image",
+ "resvg",
  "rfd",
  "serde_json",
  "susi-core",

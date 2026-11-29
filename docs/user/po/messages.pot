@@ -520,6 +520,16 @@ msgid "Frequently used commands and the current language."
 msgstr ""
 
 #: src/main-window.md
+msgid "Cat (top right)"
+msgstr ""
+
+#: src/main-window.md
+msgid ""
+"Susi, the cat of the logo. From time to time it winks or flicks its ears. "
+"Click it to pet it: it meows. To keep it still, see [Options](options.md)."
+msgstr ""
+
+#: src/main-window.md
 msgid "[Project tree](project-tree.md) (left)"
 msgstr ""
 
@@ -3340,6 +3350,17 @@ msgstr ""
 
 #: src/options.md
 msgid "Dark colors instead of light ones."
+msgstr ""
+
+#: src/options.md
+msgid "_Animate the cat in the top right corner_"
+msgstr ""
+
+#: src/options.md
+msgid ""
+"Every 30 to 60 seconds, the cat next to the toolbar blinks, winks, flicks "
+"its ears or twitches its whiskers. Off: the cat sits still until you click "
+"it."
 msgstr ""
 
 #: src/options.md

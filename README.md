@@ -63,7 +63,7 @@ crates/workflow
 apps/susi     GUI (egui/eframe)
 apps/susi-cli CLI (SlMake compatible) + `mcp` task
 xtask         automation (cargo xtask …)
-assets        app icon (see below)
+assets        app icon and animated cat (see below)
 docs/user     user guide for translators (mdBook, English and German; offline and online help)
 docs/dev      developer documentation: architecture overview, maintaining the user guide
 testdata      test fixtures (see below)
@@ -101,6 +101,12 @@ both are committed, so a normal build needs no extra tools. `apps/*/build.rs` em
 version info into `susi.exe` and `susi-cli.exe` (via `rc.exe` from the Windows SDK; without it the
 build only warns, `cargo xtask dist` fails). The GUI also uses the PNG as window icon and in the
 About dialog.
+
+`assets/mascot/susi-mascot.svg` is the cat top right in the main window: as drawn, it is the app
+icon (a test checks this); hidden groups hold the alternative parts of the other poses (closed eyes,
+flicked ears, moved whiskers, open mouth). The GUI renders the poses at run time (resvg) and
+switches between them every 30 to 60 seconds; the meow with its speech bubble only answers a click
+(`apps/susi/src/mascot.rs`). When the app icon changes, change the mascot as well.
 
 ### Test data (`testdata/`)
 
