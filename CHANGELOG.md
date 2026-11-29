@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.20.0](https://github.com/mcpride/susi-the-cat/compare/v0.19.1...v0.20.0) (2026-11-29)
+
+### Features
+
+* useless but cute mascot animations ([186f318](https://github.com/mcpride/susi-the-cat/commit/186f318e417b4e054413c926490b6ecf2b2deed2))
+
 ## [0.19.1](https://github.com/mcpride/susi-the-cat/compare/v0.19.0...v0.19.1) (2026-11-27)
 
 ### Bug Fixes
