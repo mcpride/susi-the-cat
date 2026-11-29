@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.20.1](https://github.com/mcpride/susi-the-cat/compare/v0.20.0...v0.20.1) (2026-11-29)
+
+### Bug Fixes
+
+* compile DirectX 12 shaders with FXC ([c6ea52b](https://github.com/mcpride/susi-the-cat/commit/c6ea52bbdd29c002ddc14101f1cfc9b3f0f0fd54))
+
 ## [0.20.0](https://github.com/mcpride/susi-the-cat/compare/v0.19.1...v0.20.0) (2026-11-29)
 
 ### Features
