@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.21.0](https://github.com/mcpride/susi-the-cat/compare/v0.20.1...v0.21.0) (2026-11-30)
+
+### Features
+
+* DeepL in the options, row and column menus ([0d11923](https://github.com/mcpride/susi-the-cat/commit/0d119238d4ebcb0f316134dc3a6b780e8073db58))
+* machine translation with DeepL ([6b7134d](https://github.com/mcpride/susi-the-cat/commit/6b7134d447dba90a0583d0c3f77e2295f47fc8b6))
+
+### Bug Fixes
+
+* DeepL button in the text editor as small as "Apply" ([a4008bc](https://github.com/mcpride/susi-the-cat/commit/a4008bca8f55ad1d7625ad6f326c0fdc38eb7e41))
+* text fields of the editor grow with the height of the panel ([cd046a4](https://github.com/mcpride/susi-the-cat/commit/cd046a4c7bfbac23269d373cc44ce397e1377c1b))
+
 ## [0.20.1](https://github.com/mcpride/susi-the-cat/compare/v0.20.0...v0.20.1) (2026-11-29)
 
 ### Bug Fixes
