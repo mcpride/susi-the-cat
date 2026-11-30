@@ -285,7 +285,7 @@ fn speech_bubble(ui: &egui::Ui, cat: Rect, text: &str) {
 mod tests {
     use egui::Color32;
 
-    use super::{Act, INK, Mascot, Pose, PAUSE, rasterize, render};
+    use super::{Act, INK, Mascot, PAUSE, Pose, rasterize, render};
 
     fn pixels(pose: Pose, px: u32) -> Vec<Color32> {
         render(pose, px).unwrap().pixels
