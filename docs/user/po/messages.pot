@@ -1383,6 +1383,13 @@ msgid ""
 msgstr ""
 
 #: src/text-editor.md
+msgid ""
+"The text fields share the height of the area at the bottom: to make them "
+"taller, drag the upper edge of the area with the mouse. Longer texts make a "
+"field grow; then the tab scrolls."
+msgstr ""
+
+#: src/text-editor.md
 msgid "Left: original and translation"
 msgstr ""
 

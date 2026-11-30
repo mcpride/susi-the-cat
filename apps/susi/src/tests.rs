@@ -1024,3 +1024,23 @@ fn deepl_translation_in_the_background() {
     assert!(matches!(&app.dialog, Some(Dialog::Settings(s)) if s.tab == SettingsTab::TranslationProviders));
     let _ = std::fs::remove_dir_all(&tmp);
 }
+
+/// The text fields of the editor share the visible height of the tab: the editor fills it
+/// without scrolling, in a low and in a high bottom panel.
+#[test]
+fn editor_fills_the_height_of_the_tab() {
+    let ctx = egui::Context::default();
+    let mut app = app_with_fixture(&ctx, &std::env::temp_dir(), "en");
+    app.refresh_rows();
+    app.lang = app.project.as_ref().and_then(|p| p.target_languages().get(1).cloned());
+    app.select(app.rows[0].clone());
+    for height in [320.0, 640.0] {
+        let mut used = 0.0;
+        for _ in 0..2 {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))), ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| used = ui.scope(|ui| crate::bottom::editor(&mut app, ui, height)).response.rect.height());
+            out.textures_delta.clear();
+        }
+        assert!(used <= height && used > height - 8.0, "panel {height}: editor {used}");
+    }
+}

@@ -3,6 +3,9 @@
 The tab *Text editor* at the bottom shows everything about the selected text of the current
 language. It opens with the ✏ button above the sheet or with a double-click on a multi-line text.
 
+The text fields share the height of the area at the bottom: to make them taller, drag the upper
+edge of the area with the mouse. Longer texts make a field grow; then the tab scrolls.
+
 ## Left: original and translation
 
 - *Original* shows the text in the original language. It cannot be changed here.
