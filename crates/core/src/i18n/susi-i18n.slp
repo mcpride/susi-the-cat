@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261103155355" version="4.0.374" date="20261130102345" scan="40" scanned="20261130102345">
+<document created="20261103155355" version="4.0.374" date="20261130140106" scan="41" scanned="20261130122845">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261130101928">
+  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261130122739">
     <outputfile dir="." localized="&lt;iso&gt;-core.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-core.tsv" state="0" created="20261103155355">
       <row id="Not translated" created="20261103155355" note="Status" notereadonly="1">
@@ -527,7 +527,7 @@
       </row>
       <row id="Default formality" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
         <native>Default formality</native>
-        <lang id="de" date="20261129174541" status="3">Standard (DeepL entscheidet)</lang>
+        <lang id="de" date="20261130140106" status="3">Keine Vorgabe</lang>
       </row>
       <row id="More formal (e.g. German &quot;Sie&quot;)" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
         <native>More formal (e.g. German "Sie")</native>
@@ -565,9 +565,13 @@
         <native>ICU messages with plural or select cases are not sent to DeepL.</native>
         <lang id="de" date="20261129174541" status="3">ICU-Nachrichten mit Plural- oder Auswahlfällen werden nicht an DeepL gesendet.</lang>
       </row>
+      <row id="The answer contains no translations (objects with &quot;id&quot; and &quot;text&quot;). Copy the whole answer of the chat assistant, best with the copy button of its code block." state="0" created="20261130122845" note="DeepL (machine translation)" notereadonly="1">
+        <native>The answer contains no translations (objects with "id" and "text"). Copy the whole answer of the chat assistant, best with the copy button of its code block.</native>
+        <lang id="de" date="20261130122845" status="3">Die Antwort enthält keine Übersetzungen (Objekte mit "id" und "text"). Kopieren Sie die ganze Antwort des Chat-Assistenten, am besten mit der Kopier-Schaltfläche seines Codeblocks.</lang>
+      </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-cli.tsv" original="en" date="20261130102331">
+  <source class="TTsvSource" name="de-cli.tsv" original="en" date="20261130114048">
     <outputfile dir="." localized="&lt;iso&gt;-cli.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-cli.tsv" state="0" created="20261103155355">
       <row id="susi-cli {version} – Susi the CAT (SlMake compatible)" created="20261103162607" note="Help: general" notereadonly="1">
@@ -1388,7 +1392,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261130101928">
+  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261130122739">
     <outputfile dir="." localized="&lt;iso&gt;-gui.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-gui.tsv" state="0" created="20261103155355">
       <row id="Information" created="20261103155355" note="Application, log" notereadonly="1">
@@ -3150,6 +3154,82 @@
       <row id="Only the language {lang}" state="0" created="20261130102018" note="DeepL (machine translation)" notereadonly="1">
         <native>Only the language {lang}</native>
         <lang id="de" date="20261130102018" status="3">Nur die Sprache {lang}</lang>
+      </row>
+      <row id="Translate with chat assistant…" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Translate with chat assistant…</native>
+        <lang id="de" date="20261130122845" status="3">Mit Chat-Assistent übersetzen…</lang>
+      </row>
+      <row id="Translate with chat assistant" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Translate with chat assistant</native>
+        <lang id="de" date="20261130122845" status="3">Mit Chat-Assistent übersetzen</lang>
+      </row>
+      <row id="Susi writes a prompt with the texts. Paste it into a chat assistant such as Microsoft 365 Copilot Chat and paste its answer back here. The translations get the status &quot;Auto translated&quot;, or &quot;Best guess&quot; if placeholders, tags or line breaks did not come back exactly." state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Susi writes a prompt with the texts. Paste it into a chat assistant such as Microsoft 365 Copilot Chat and paste its answer back here. The translations get the status "Auto translated", or "Best guess" if placeholders, tags or line breaks did not come back exactly.</native>
+        <lang id="de" date="20261130122845" status="3">Susi schreibt einen Prompt mit den Texten. Fügen Sie ihn in einen Chat-Assistenten wie Microsoft 365 Copilot Chat ein und fügen Sie dessen Antwort hier wieder ein. Die Übersetzungen erhalten den Status „Automatisch übersetzt“, oder „Vermutung“, wenn Platzhalter, Tags oder Zeilenumbrüche nicht genau zurückkamen.</lang>
+      </row>
+      <row id="Send row comments as context" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Send row comments as context</native>
+        <lang id="de" date="20261130122845" status="3">Zeilenkommentare als Kontext senden</lang>
+      </row>
+      <row id="Characters per prompt:" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Characters per prompt:</native>
+        <lang id="de" date="20261130122845" status="3">Zeichen je Prompt:</lang>
+      </row>
+      <row id="At most {cells} cells with {characters} characters are translated." state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>At most {cells} cells with {characters} characters are translated.</native>
+        <lang id="de" date="20261130122845" status="3">Höchstens {cells} Zellen mit {characters} Zeichen werden übersetzt.</lang>
+      </row>
+      <row id="Start" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Start</native>
+        <lang id="de" date="20261130122845" status="3">Starten</lang>
+      </row>
+      <row id="Nothing to translate with the chat assistant." state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Nothing to translate with the chat assistant.</native>
+        <lang id="de" date="20261130122845" status="3">Nichts mit dem Chat-Assistenten zu übersetzen.</lang>
+      </row>
+      <row id="Chat assistant: {texts} texts in {parts} prompts" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Chat assistant: {texts} texts in {parts} prompts</native>
+        <lang id="de" date="20261130122845" status="3">Chat-Assistent: {texts} Texte in {parts} Prompts</lang>
+      </row>
+      <row id="{done} of {total} texts translated" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>{done} of {total} texts translated</native>
+        <lang id="de" date="20261130122845" status="3">{done} von {total} Texten übersetzt</lang>
+      </row>
+      <row id="Prompt {part} of {parts}: {count} texts" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Prompt {part} of {parts}: {count} texts</native>
+        <lang id="de" date="20261130122845" status="3">Prompt {part} von {parts}: {count} Texte</lang>
+      </row>
+      <row id="1. Copy prompt" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>1. Copy prompt</native>
+        <lang id="de" date="20261130122845" status="3">1. Prompt kopieren</lang>
+      </row>
+      <row id="Copied: paste it into the chat assistant and copy its answer." state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Copied: paste it into the chat assistant and copy its answer.</native>
+        <lang id="de" date="20261130122845" status="3">Kopiert: Fügen Sie ihn in den Chat-Assistenten ein und kopieren Sie seine Antwort.</lang>
+      </row>
+      <row id="2. Paste the answer of the chat assistant:" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>2. Paste the answer of the chat assistant:</native>
+        <lang id="de" date="20261130122845" status="3">2. Antwort des Chat-Assistenten einfügen:</lang>
+      </row>
+      <row id="Answer (Ctrl+V)" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Answer (Ctrl+V)</native>
+        <lang id="de" date="20261130122845" status="3">Antwort (Strg+V)</lang>
+      </row>
+      <row id="3. Take over answer" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>3. Take over answer</native>
+        <lang id="de" date="20261130122845" status="3">3. Antwort übernehmen</lang>
+      </row>
+      <row id="All texts are translated." state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>All texts are translated.</native>
+        <lang id="de" date="20261130122845" status="3">Alle Texte sind übersetzt.</lang>
+      </row>
+      <row id="Another project was opened in the meantime: the answer was not taken over." state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Another project was opened in the meantime: the answer was not taken over.</native>
+        <lang id="de" date="20261130122845" status="3">Zwischenzeitlich wurde ein anderes Projekt geöffnet: Die Antwort wurde nicht übernommen.</lang>
+      </row>
+      <row id="Answer taken over: {translated} cells translated, {guess} as best guess; {unusable} unusable texts, {unknown} unknown ids, {open} texts still open" state="0" created="20261130122845" note="Chat assistant (copy and paste)" notereadonly="1">
+        <native>Answer taken over: {translated} cells translated, {guess} as best guess; {unusable} unusable texts, {unknown} unknown ids, {open} texts still open</native>
+        <lang id="de" date="20261130122845" status="3">Antwort übernommen: {translated} Zellen übersetzt, {guess} als Vermutung; {unusable} unbrauchbare Texte, {unknown} unbekannte IDs, {open} Texte noch offen</lang>
       </row>
     </node>
   </source>

@@ -60,7 +60,7 @@ crates/core   susi-core: project model (.slp read/write), RESX/JSON/PO scan and 
 crates/mcp    susi-mcp: MCP server (rmcp, stdio)
 crates/workflow
               susi-workflow: git workflow for translators (GitLab merge requests, GitHub pull requests)
-crates/deepl  susi-deepl: machine translation with the DeepL API
+crates/deepl  susi-deepl: machine translation with the DeepL API, copy and paste bridge to chat assistants
 apps/susi     GUI (egui/eframe)
 apps/susi-cli CLI (SlMake compatible) + `mcp` task
 xtask         automation (cargo xtask …)
@@ -248,6 +248,7 @@ Operation follows Sisulizer:
 - **Dialogs**: Languages, Add source, Source properties (write method, output pattern, excluded
   data types of RESX sources),
   Row properties, Export, Import, Translate with translation memory, Translate with DeepL,
+  Translate with chat assistant,
   Pseudo translation, Screenshots, Options (tabs *General* and *Translation providers*).
 
 Unsaved changes are prompted for when closing, opening or creating a project.
@@ -510,7 +511,11 @@ skipping rows marked *Do not translate*, excluded rows, pictures, binary data an
 An equal original is sent once per language, in requests of up to 50 texts. Optionally the row
 comment is sent as `context` (not billed; a commented row then gets its own request). With
 `-engine:tm,deepl` (GUI: *Take exact matches of the translation memory first*) exact TM matches
-are taken first and only the rest goes to DeepL.
+are taken first and only the rest goes to DeepL. For gettext (PO) sources the header fields
+(`Last-Translator`, `Language-Team`) are not sent, the context contains the `msgctxt` and, for a
+plural row, the form and the numbers the target language uses it for (`po::plural_row_numbers`);
+plural rows the target language does not use are left out, and rows of different forms or
+contexts are never merged.
 
 **Protection.** Texts are sent as XML (`tag_handling=xml`): placeholders (`{0}`, `{name}`,
 `{{x}}`, `%s`, `%1$d`, `%(name)s`, Qt `%1`/`%L1`/`%n`, `$NAME$`, `${x}`), escape sequences,
@@ -542,6 +547,27 @@ $env:DEEPL_AUTH_KEY = "…"; susi-cli translate -engine:deepl app.slp   # CI
 Without these options the CLI uses the last choices of the GUI dialog (`settings.json`,
 `deepl`). Requests are repeated with growing pauses while DeepL answers 429 or 5xx; 403 (key)
 and 456 (quota) stop the translation, translations already received are kept.
+
+### Chat assistant (copy and paste)
+
+Without any API, a chat assistant such as Microsoft 365 Copilot Chat translates the same cells
+(*Translation › Translate with chat assistant…*, *Column › Translate with chat assistant…*;
+module `susi_deepl::chat`, GUI only):
+
+- The dialog chooses the cells like the DeepL dialog (plus *Characters per prompt*, default 6000)
+  and splits them into prompts per language pair. *1. Copy prompt* puts a prompt with rules and a
+  JSON list `[{"id", "text", "context"}]` on the clipboard; placeholders and tags are protected as
+  for DeepL, with single quotes (`<x id='0'/>`) so they need no escaping in JSON.
+- The user pastes the answer into the dialog; *3. Take over answer* writes the translations at once
+  (*Auto translated*, *Best guess* when a placeholder is missing or doubled). Answers with an
+  unknown tag are not taken over and asked for again in the next prompt.
+- Answers are HTML-decoded first (Microsoft 365 Copilot writes `&lt;x id='0'/&gt;`); then only the
+  tags of the prompt, in any quotes, are tags, every other `<`, `>`, `&` is text. The prompt shows
+  the texts plain (no `&amp;`).
+- Every JSON object of the pasted text is read on its own: explanations, code fences and cut-off
+  lists do not matter. Ids are unique in the whole translation, so answers may be pasted in any
+  order and more than once; if an id occurs several times (prompt copied along), the last counts.
+- While prompts are exchanged, a click beside the dialog or `Esc` does not close it.
 
 ---
 
@@ -1033,7 +1059,8 @@ may be the file of a target language; it is then its own localized file, like th
   WebExtension messages and Qt Linguist TS. Other Sisulizer source types are preserved in the
   project but are neither scanned nor built.
 - No Sisulizer exchange packages (`.sle`/`.slz`) and no merging of projects.
-- Machine translation only with DeepL; ICU messages with plural or select cases are not sent to it.
+- Machine translation only with DeepL, or with a chat assistant by copy and paste; ICU messages with
+  plural or select cases are not sent to them.
 - No visual form editor.
 - Pictures and binary data only in RESX sources; no user-defined data formats and no XML/HTML data
   split into texts.

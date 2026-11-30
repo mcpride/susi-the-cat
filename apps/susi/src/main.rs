@@ -5,6 +5,7 @@ mod actions;
 mod app;
 mod app_icon;
 mod bottom;
+mod chat_ui;
 mod data_ui;
 mod deepl_ui;
 mod dialogs;

@@ -1,6 +1,6 @@
 //! Susi, the cat of the app icon, top right in the main window next to menu bar and toolbar.
 //!
-//! Every 30 to 60 seconds the cat blinks, winks, flicks its ears or twitches its whiskers, always
+//! Every 15 to 30 seconds the cat blinks, winks, flicks its ears or twitches its whiskers, always
 //! within its square. Only a click on it makes it meow, with a comic speech bubble next to it: that
 //! would distract during work as an occasional animation. The option "Animate the cat in the top
 //! right corner" switches the occasional animations off.
@@ -25,7 +25,7 @@ const INK: Color32 = Color32::from_rgb(0x22, 0x42, 0x8F);
 const ORANGE: Color32 = Color32::from_rgb(0xFF, 0xB5, 0x47);
 
 /// Pause between two animations in seconds (random within this range).
-const PAUSE: (f64, f64) = (30.0, 60.0);
+const PAUSE: (f64, f64) = (15.0, 30.0);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Pose {
@@ -285,7 +285,7 @@ fn speech_bubble(ui: &egui::Ui, cat: Rect, text: &str) {
 mod tests {
     use egui::Color32;
 
-    use super::{Act, INK, Mascot, Pose, rasterize, render};
+    use super::{Act, INK, Mascot, PAUSE, Pose, rasterize, render};
 
     fn pixels(pose: Pose, px: u32) -> Vec<Color32> {
         render(pose, px).unwrap().pixels
@@ -315,14 +315,14 @@ mod tests {
         let (pose, wait) = m.update(0.0, true);
         let wait = wait.unwrap();
         assert_eq!(pose, Pose::Idle);
-        assert!((30.0..=60.0).contains(&wait), "{wait}");
+        assert!((PAUSE.0..=PAUSE.1).contains(&wait), "{wait}");
         let (pose, _) = m.update(wait, true);
         let (act, start) = m.act.unwrap();
         assert_eq!(pose, act.frames()[0].0);
         let length: f64 = act.frames().iter().map(|(_, ms)| f64::from(*ms) / 1000.0).sum();
         let (pose, wait) = m.update(start + length + 0.01, true);
         assert_eq!(pose, Pose::Idle);
-        assert!((30.0..=60.0).contains(&wait.unwrap()));
+        assert!((PAUSE.0..=PAUSE.1).contains(&wait.unwrap()));
         m.update(m.next.unwrap(), true);
         assert!(m.act.unwrap().0 != act, "the same act twice");
     }

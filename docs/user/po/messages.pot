@@ -52,7 +52,7 @@ msgstr ""
 msgid "Filter bar"
 msgstr ""
 
-#: src/SUMMARY.md
+#: src/SUMMARY.md src/chat-assistant.md
 msgid "Translating"
 msgstr ""
 
@@ -78,6 +78,10 @@ msgstr ""
 
 #: src/SUMMARY.md src/machine-translation.md
 msgid "Machine translation with DeepL"
+msgstr ""
+
+#: src/SUMMARY.md src/chat-assistant.md
+msgid "Translating with a chat assistant"
 msgstr ""
 
 #: src/SUMMARY.md
@@ -2014,11 +2018,26 @@ msgstr ""
 
 #: src/machine-translation.md
 msgid ""
+"The header fields _Last-Translator_ and _Language-Team_ of gettext (PO) "
+"files: they hold your name and the name of your team, not a translation. "
+"Enter them yourself."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
 "Susi chooses the variant DeepL offers for a language: English becomes "
 "American English (British English for the other English regions), Portuguese "
 "European Portuguese, Chinese simplified Chinese, Chinese (Taiwan) and "
 "Chinese (Traditional) traditional Chinese. For German (Switzerland) Susi "
 "writes \"ss\" instead of \"ß\"."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"For gettext (PO) files, Susi also passes on the context of a text "
+"(`msgctxt`, for example `female`) and, for plural messages, the numbers a "
+"plural form is used for in the target language. Plural forms the target "
+"language does not have are left out."
 msgstr ""
 
 #: src/machine-translation.md
@@ -2042,6 +2061,119 @@ msgid ""
 "`-engine:tm,deepl` takes exact matches of the translation memory first. "
 "`susi-cli deepl login` stores the API key, `susi-cli deepl status` shows the "
 "characters used. Details: `susi-cli translate -h` and `susi-cli deepl -h`."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"If your company offers a chat assistant such as Microsoft 365 Copilot Chat, "
+"it can translate your texts without any setup: Susi writes a prompt with the "
+"texts, you paste it into the chat and paste the answer back into Susi. You "
+"need no API key and no administrator. The texts go to the chat assistant you "
+"use, under the rules your company has for it."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"Choose _Translation › Translate with chat assistant…_. For the rows the "
+"sheet shows in one language column, choose _Column › Translate with chat "
+"assistant…_ or use the context menu of the column header."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"Choose the options and click _Start_. They are the same as for "
+"[DeepL](machine-translation.md): _Replace existing translations_, _Take "
+"exact matches of the translation memory first_, _Only rows of the current "
+"view_, _Only current language_ (on by default), _Formality_ and _Send row "
+"comments as context_."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid "Click _1. Copy prompt_ and paste the prompt into the chat assistant."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"Copy the answer, best with the copy button of the code block in the answer, "
+"and paste it into the field below _2. Paste the answer of the chat "
+"assistant_."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"Click _3. Take over answer_. The translations are written at once, and Susi "
+"offers the next prompt until all texts are translated."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"Larger translations are split into several prompts. _Characters per prompt_ "
+"sets their size: lower it if the chat assistant cuts off long messages or "
+"answers."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"While you work in the chat, the dialog stays open; close it with _Close_. "
+"You can close it at any time: the translations taken over stay, the other "
+"texts remain untranslated."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid "What Susi checks"
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"Every text has a number. Susi matches the answer by these numbers, so their "
+"order does not matter, and it does no harm to paste the prompt along with "
+"the answer, or an answer twice."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"Placeholders and tags are protected like for DeepL, as `<x id='0'/>`. A "
+"translation with all of them gets the status _Auto translated_, one with a "
+"missing or doubled placeholder _Best guess_. A translation with a tag that "
+"was not in the prompt is not taken over; Susi asks for the text again in the "
+"next prompt."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"If the chat assistant cuts off its answer, Susi takes the complete "
+"translations and asks for the rest again."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"Like for DeepL, ICU messages with plural or select cases, texts without "
+"words, rows marked _Do not translate_, excluded rows, pictures, binary data "
+"and the header fields of gettext (PO) files are not sent. For gettext files "
+"the context (`msgctxt`) and, for plural messages, the numbers of each plural "
+"form go with the text."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"Chat assistants like to answer with `&lt;` instead of `<`. Susi reads such "
+"answers correctly."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid "Tips"
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"Start a new chat for every translation, so that earlier messages do not "
+"influence it."
+msgstr ""
+
+#: src/chat-assistant.md
+msgid ""
+"Check the results with the filter for _Auto translated_ and _Best guess_ and "
+"with the [validation](validation.md)."
 msgstr ""
 
 #: src/validation.md
@@ -3650,7 +3782,7 @@ msgstr ""
 
 #: src/options.md
 msgid ""
-"Every 30 to 60 seconds, the cat next to the toolbar blinks, winks, flicks "
+"Every 15 to 30 seconds, the cat next to the toolbar blinks, winks, flicks "
 "its ears or twitches its whiskers. Off: the cat sits still until you click "
 "it."
 msgstr ""

@@ -411,7 +411,7 @@ fn parse_tag(tag: &str) -> Option<(&str, usize, bool)> {
 }
 
 /// Decodes the entity at `rest[0] == '&'`; an ampersand without entity stays as it is.
-fn decode_entity(rest: &str) -> (String, usize) {
+pub(crate) fn decode_entity(rest: &str) -> (String, usize) {
     let Some(n) = entity_len(rest) else {
         return ("&".into(), 1);
     };

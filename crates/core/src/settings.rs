@@ -58,6 +58,28 @@ pub struct Settings {
     pub export_screenshots: String,
     /// Machine translation with DeepL (last choices; the API key is never stored here).
     pub deepl: DeeplSettings,
+    /// Translation with a chat assistant by copy and paste (last choices).
+    pub chat: ChatSettings,
+}
+
+/// Choices of the last translation with a chat assistant.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ChatSettings {
+    /// Characters of the texts per prompt (chat assistants limit the length of a message).
+    pub part_chars: usize,
+    /// `default`, `more` (formal) or `less` (informal).
+    pub formality: String,
+    /// Send the row comment as context.
+    pub use_comments: bool,
+    /// Take exact matches of the translation memory first.
+    pub tm_first: bool,
+}
+
+impl Default for ChatSettings {
+    fn default() -> Self {
+        Self { part_chars: 6000, formality: "default".into(), use_comments: true, tm_first: true }
+    }
 }
 
 /// Choices of the last translation with DeepL, also the defaults of `susi-cli translate -engine:deepl`.
@@ -102,6 +124,7 @@ impl Default for Settings {
             export_label_language: String::new(),
             export_screenshots: "auto".into(),
             deepl: DeeplSettings::default(),
+            chat: ChatSettings::default(),
         }
     }
 }

@@ -46,6 +46,10 @@ pub enum Action {
     /// Opens the dialog "Translate with DeepL" for the visible rows of a language column (`None`:
     /// the current language).
     DeeplColumn(Option<String>),
+    /// Opens the dialog "Translate with chat assistant" (copy and paste).
+    ChatTranslate,
+    /// The same for the visible rows of a language column (`None`: the current language).
+    ChatColumn(Option<String>),
     SaveToTm,
     TranslateDuplicates,
     FillPseudo,
@@ -215,6 +219,8 @@ impl SusiApp {
             Action::DeeplTranslate => crate::deepl_ui::open_dialog(self),
             Action::DeeplCells => crate::deepl_ui::translate_selection(self),
             Action::DeeplColumn(lang) => crate::deepl_ui::open_column_dialog(self, lang),
+            Action::ChatTranslate => crate::chat_ui::open_dialog(self),
+            Action::ChatColumn(lang) => crate::chat_ui::open_column_dialog(self, lang),
             Action::SaveToTm => self.save_to_tm(),
             Action::TranslateDuplicates => self.translate_duplicates(),
             Action::FillPseudo => self.pseudo_dialog(),

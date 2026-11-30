@@ -22,6 +22,7 @@
 - [Copying and clearing translations](copy-and-clear.md)
 - [Translation memory](translation-memory.md)
 - [Machine translation with DeepL](machine-translation.md)
+- [Translating with a chat assistant](chat-assistant.md)
 
 # Checking translations
 

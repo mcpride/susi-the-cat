@@ -11,8 +11,11 @@
 //!   project), [`translate::run`] (ask DeepL, without the project) and [`translate::apply`]
 //!   (write the results into the project). Translations get the status *Auto translated*, those
 //!   whose placeholders or line breaks did not come back exactly *Best guess*.
+//! * [`chat`]: the same plan translated by a chat assistant (Microsoft 365 Copilot Chat, …)
+//!   through copy and paste of prompts and answers, without an API.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
+pub mod chat;
 pub mod client;
 pub mod key;
 pub mod langs;

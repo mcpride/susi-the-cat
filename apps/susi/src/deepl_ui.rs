@@ -73,47 +73,120 @@ pub struct DeeplUi {
 }
 
 /// The options that decide which cells are sent: overwrite, only view, only language, comments.
-type Selection = (bool, bool, bool, bool);
+type PreviewKey = (bool, bool, bool, bool);
 
-/// Options of the dialog "Translate with DeepL".
-pub struct DeeplDialog {
+/// Which cells are translated and how: the common part of the dialogs "Translate with DeepL" and
+/// "Translate with chat assistant".
+pub struct Selection {
     pub overwrite: bool,
     pub only_view: bool,
-    /// Only the language [`DeeplDialog::lang`] (on by default).
+    /// Only the language [`Selection::lang`] (on by default).
     pub only_lang: bool,
     /// The current language, or the column the dialog was opened for.
     pub lang: String,
     pub tm_first: bool,
     pub formality: Formality,
-    pub glossary: String,
     pub use_comments: bool,
-    /// Cells and characters of a selection, computed again when the selection changes.
-    preview: Option<(Selection, usize, usize)>,
+    /// Cells and characters, computed again when the selection changes.
+    preview: Option<(PreviewKey, usize, usize)>,
 }
 
-impl DeeplDialog {
-    /// The dialog for the current language with the choices of the last translation.
-    pub fn new(app: &SusiApp) -> Self {
-        let s = &app.settings.deepl;
+impl Selection {
+    /// For the current language with the remembered choices.
+    pub fn new(app: &SusiApp, tm_first: bool, formality: &str, use_comments: bool) -> Self {
         let lang = app.lang.clone().unwrap_or_default();
         Self {
             overwrite: false,
             only_view: false,
             only_lang: !lang.is_empty(),
             lang,
-            tm_first: s.tm_first,
-            formality: Formality::from_keyword(&s.formality).unwrap_or_default(),
-            glossary: s.glossary.clone(),
-            use_comments: s.use_comments,
+            tm_first,
+            formality: Formality::from_keyword(formality).unwrap_or_default(),
+            use_comments,
             preview: None,
         }
     }
 
-    fn options(&self, app: &SusiApp) -> (Options, Option<Vec<RowRef>>) {
+    /// For the visible rows of the language column `lang`.
+    pub fn for_column(mut self, lang: String) -> Self {
+        self.lang = lang;
+        self.only_lang = true;
+        self.only_view = true;
+        self
+    }
+
+    pub(crate) fn options(&self, app: &SusiApp, glossary: Option<String>) -> (Options, Option<Vec<RowRef>>) {
         let langs = if self.only_lang && !self.lang.is_empty() { vec![self.lang.clone()] } else { Vec::new() };
-        let glossary = Some(self.glossary.trim().to_string()).filter(|g| !g.is_empty());
         let opts = Options { langs, overwrite: self.overwrite, formality: self.formality, glossary, use_comments: self.use_comments };
         (opts, self.only_view.then(|| app.rows.clone()))
+    }
+
+    /// The options; `extra` adds rows to the grid below the formality (label, widget, `end_row`).
+    pub(crate) fn show(&mut self, app: &SusiApp, ui: &mut egui::Ui, comments: &str, extra: impl FnOnce(&mut egui::Ui)) {
+        ui.checkbox(&mut self.overwrite, t("Replace existing translations"));
+        ui.checkbox(&mut self.tm_first, t("Take exact matches of the translation memory first"));
+        ui.checkbox(&mut self.only_view, tf!("Only rows of the current view ({count})", count = app.rows.len()));
+        let label = SusiApp::lang_label(&self.lang);
+        let only = if app.lang.as_deref() == Some(self.lang.as_str()) {
+            tf!("Only current language ({lang})", lang = label)
+        } else {
+            tf!("Only the language {lang}", lang = label)
+        };
+        ui.add_enabled(!self.lang.is_empty(), egui::Checkbox::new(&mut self.only_lang, only));
+        egui::Grid::new("translate-options").num_columns(2).show(ui, |ui| {
+            ui.label(t("Formality:"));
+            egui::ComboBox::from_id_salt("translate-formality").width(260.0).selected_text(self.formality.label()).show_ui(ui, |ui| {
+                for f in Formality::ALL {
+                    ui.selectable_value(&mut self.formality, f, f.label());
+                }
+            });
+            ui.end_row();
+            extra(ui);
+        });
+        ui.checkbox(&mut self.use_comments, comments);
+    }
+
+    /// Cells and characters that would be sent.
+    pub(crate) fn preview(&mut self, app: &SusiApp) -> (usize, usize) {
+        let key = (self.overwrite, self.only_view, self.only_lang, self.use_comments);
+        match self.preview {
+            Some((k, cells, characters)) if k == key => (cells, characters),
+            _ => {
+                let (opts, rows) = self.options(app, None);
+                let plan = app.project.as_ref().map(|p| translate::plan(p, &opts, rows.as_deref())).unwrap_or_default();
+                self.preview = Some((key, plan.cells(), plan.characters()));
+                (plan.cells(), plan.characters())
+            }
+        }
+    }
+
+    /// The cells to translate: after the exact matches of the translation memory if chosen.
+    pub(crate) fn plan(&self, app: &mut SusiApp, opts: &Options, rows: Option<&[RowRef]>) -> Option<Plan> {
+        app.commit_cell_edit();
+        let cells = if self.tm_first { tm_first(app, opts, rows) } else { None };
+        let p = app.project.as_ref()?;
+        Some(match &cells {
+            Some(c) => translate::plan_cells(p, opts, c),
+            None => translate::plan(p, opts, rows),
+        })
+    }
+}
+
+/// Options of the dialog "Translate with DeepL".
+pub struct DeeplDialog {
+    pub sel: Selection,
+    pub glossary: String,
+}
+
+impl DeeplDialog {
+    /// The dialog for the current language with the choices of the last translation.
+    pub fn new(app: &SusiApp) -> Self {
+        let s = &app.settings.deepl;
+        Self { sel: Selection::new(app, s.tm_first, &s.formality, s.use_comments), glossary: s.glossary.clone() }
+    }
+
+    fn options(&self, app: &SusiApp) -> (Options, Option<Vec<RowRef>>) {
+        self.sel.options(app, Some(self.glossary.trim().to_string()).filter(|g| !g.is_empty()))
     }
 }
 
@@ -217,9 +290,7 @@ pub fn open_column_dialog(app: &mut SusiApp, lang: Option<String>) {
         return;
     };
     let mut d = DeeplDialog::new(app);
-    d.lang = lang;
-    d.only_lang = true;
-    d.only_view = true;
+    d.sel = d.sel.for_column(lang);
     app.dialog = Some(Dialog::Deepl(d));
 }
 
@@ -229,38 +300,14 @@ pub fn translate_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut DeeplDialo
         "DeepL translates the cells and sets them to \"Auto translated\", or to \"Best guess\" if placeholders, tags or line breaks did not come back exactly. The texts are sent to DeepL and use the characters of your DeepL plan.",
     ));
     ui.separator();
-    ui.checkbox(&mut d.overwrite, t("Replace existing translations"));
-    ui.checkbox(&mut d.tm_first, t("Take exact matches of the translation memory first"));
-    ui.checkbox(&mut d.only_view, tf!("Only rows of the current view ({count})", count = app.rows.len()));
-    let label = SusiApp::lang_label(&d.lang);
-    let only = if app.lang.as_deref() == Some(d.lang.as_str()) {
-        tf!("Only current language ({lang})", lang = label)
-    } else {
-        tf!("Only the language {lang}", lang = label)
-    };
-    ui.add_enabled(!d.lang.is_empty(), egui::Checkbox::new(&mut d.only_lang, only));
-    egui::Grid::new("deepl-options").num_columns(2).show(ui, |ui| {
-        ui.label(t("Formality:"));
-        egui::ComboBox::from_id_salt("deepl-formality").width(260.0).selected_text(d.formality.label()).show_ui(ui, |ui| {
-            for f in Formality::ALL {
-                ui.selectable_value(&mut d.formality, f, f.label());
-            }
-        });
-        ui.end_row();
+    let glossary = &mut d.glossary;
+    d.sel.show(app, ui, t("Send row comments as context (not billed)"), |ui| {
         ui.label(t("Glossary ID:"));
-        ui.add(egui::TextEdit::singleline(&mut d.glossary).desired_width(260.0).hint_text(t("(none)")));
+        ui.add(egui::TextEdit::singleline(glossary).desired_width(260.0).hint_text(t("(none)")));
         ui.end_row();
     });
-    ui.checkbox(&mut d.use_comments, t("Send row comments as context (not billed)"));
-    let key = (d.overwrite, d.only_view, d.only_lang, d.use_comments);
-    if d.preview.is_none_or(|(k, ..)| k != key) {
-        let (opts, rows) = d.options(app);
-        let plan = app.project.as_ref().map(|p| translate::plan(p, &opts, rows.as_deref())).unwrap_or_default();
-        d.preview = Some((key, plan.cells(), plan.characters()));
-    }
-    if let Some((_, cells, characters)) = d.preview {
-        ui.label(tf!("At most {cells} cells with {characters} characters are sent to DeepL.", cells = cells, characters = characters));
-    }
+    let (cells, characters) = d.sel.preview(app);
+    ui.label(tf!("At most {cells} cells with {characters} characters are sent to DeepL.", cells = cells, characters = characters));
     if busy(app) {
         ui.colored_label(Color32::from_rgb(210, 120, 20), t("Please wait until the current DeepL request has finished."));
     }
@@ -281,10 +328,10 @@ pub fn translate_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut DeeplDialo
 /// Keeps the choices for the next translation (and `susi-cli translate -engine:deepl`).
 fn remember(app: &mut SusiApp, d: &DeeplDialog) {
     let s = DeeplSettings {
-        formality: d.formality.keyword().into(),
+        formality: d.sel.formality.keyword().into(),
         glossary: d.glossary.trim().into(),
-        use_comments: d.use_comments,
-        tm_first: d.tm_first,
+        use_comments: d.sel.use_comments,
+        tm_first: d.sel.tm_first,
         endpoint: app.settings.deepl.endpoint.clone(),
     };
     if app.settings.deepl != s {
@@ -312,18 +359,11 @@ fn tm_first(app: &mut SusiApp, opts: &Options, rows: Option<&[RowRef]>) -> Optio
 
 /// Starts the translation of the dialog's cells.
 pub(crate) fn start(app: &mut SusiApp, d: &DeeplDialog) {
-    app.commit_cell_edit();
     remember(app, d);
     let (opts, rows) = d.options(app);
-    let cells = if d.tm_first { tm_first(app, &opts, rows.as_deref()) } else { None };
-    let Some(p) = app.project.as_ref() else {
-        return;
-    };
-    let plan = match &cells {
-        Some(c) => translate::plan_cells(p, &opts, c),
-        None => translate::plan(p, &opts, rows.as_deref()),
-    };
-    run_plan(app, plan, opts);
+    if let Some(plan) = d.sel.plan(app, &opts, rows.as_deref()) {
+        run_plan(app, plan, opts);
+    }
 }
 
 /// Translates the selected cells (selected rows, current language) at once, replacing their

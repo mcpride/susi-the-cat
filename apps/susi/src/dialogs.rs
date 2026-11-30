@@ -18,6 +18,7 @@ use susi_core::validate;
 
 use crate::actions::Action;
 use crate::app::SusiApp;
+use crate::chat_ui::ChatDialog;
 use crate::deepl_ui::{self, DeeplDialog, KeyState};
 use crate::workflow_ui::{self, FetchDialog, PublishDialog, SaveDialog, TokenDialog};
 
@@ -152,6 +153,7 @@ pub enum Dialog {
     Import(ImportDialog),
     TmTranslate(TmDialog),
     Deepl(DeeplDialog),
+    Chat(Box<ChatDialog>),
     Pseudo(PseudoDialog),
     Copy(CopyDialog),
     ClearColumn(ClearColumnDialog),
@@ -196,6 +198,7 @@ pub fn show(app: &mut SusiApp, ctx: &egui::Context) {
             Dialog::Import(i) => import(app, ui, i),
             Dialog::TmTranslate(t) => tm_translate(app, ui, t),
             Dialog::Deepl(d) => deepl_ui::translate_dialog(app, ui, d),
+            Dialog::Chat(c) => crate::chat_ui::dialog(app, ui, c),
             Dialog::Pseudo(p) => pseudo(app, ui, p),
             Dialog::Copy(c) => copy_cells(app, ui, c),
             Dialog::ClearColumn(c) => clear_column(app, ui, c),
@@ -209,7 +212,10 @@ pub fn show(app: &mut SusiApp, ctx: &egui::Context) {
             Dialog::Excluded(e) => excluded(app, ui, e),
         };
     });
-    if modal.should_close() {
+    // While prompts are exchanged with a chat assistant, the user switches between the windows: a
+    // click beside the dialog or Escape must not end the exchange.
+    let keep_open = matches!(&d, Dialog::Chat(c) if c.started());
+    if modal.should_close() && !keep_open {
         close = true;
     }
     if !close && app.dialog.is_none() {

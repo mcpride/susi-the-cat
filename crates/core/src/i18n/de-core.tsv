@@ -147,7 +147,7 @@ write method	All	Alle
 	environment variable {env}	Umgebungsvariable {env}
 	credential manager	Anmeldeinformationsverwaltung
 	That is not a DeepL API key (Account > API Keys in your DeepL account).	Das ist kein DeepL-API-Schlüssel (Konto > API-Schlüssel in Ihrem DeepL-Konto).
-	Default formality	Standard (DeepL entscheidet)
+	Default formality	Keine Vorgabe
 	More formal (e.g. German "Sie")	Förmlicher (im Deutschen „Sie“)
 	Less formal (e.g. German "du")	Informeller (im Deutschen „du“)
 	{translated} translated, {guess} as best guess, {failed} failed ({characters} characters billed)	{translated} übersetzt, {guess} als Vermutung, {failed} fehlgeschlagen ({characters} Zeichen berechnet)
@@ -157,3 +157,4 @@ write method	All	Alle
 	DeepL does not support these languages: {langs}	DeepL unterstützt diese Sprachen nicht: {langs}
 	The translation with DeepL was cancelled.	Die Übersetzung mit DeepL wurde abgebrochen.
 	ICU messages with plural or select cases are not sent to DeepL.	ICU-Nachrichten mit Plural- oder Auswahlfällen werden nicht an DeepL gesendet.
+	The answer contains no translations (objects with "id" and "text"). Copy the whole answer of the chat assistant, best with the copy button of its code block.	Die Antwort enthält keine Übersetzungen (Objekte mit "id" und "text"). Kopieren Sie die ganze Antwort des Chat-Assistenten, am besten mit der Kopier-Schaltfläche seines Codeblocks.

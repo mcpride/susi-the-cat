@@ -434,6 +434,7 @@ fn render_all_views_and_dialogs(ui_language: &str) {
         Dialog::Confirm { then: Action::Exit },
         Dialog::TmTranslate(TmDialog { overwrite: false, fuzzy: true, only_view: false, only_lang: false }),
         Dialog::Deepl(DeeplDialog::new(&app)),
+        Dialog::Chat(Box::new(crate::chat_ui::ChatDialog::new(&app))),
         Dialog::Settings(Box::new(SettingsDialog {
             deepl: KeyState::known(Some(("0123…cdef:fx".into(), KeySource::Environment))),
             ..SettingsDialog::new(&app.settings, SettingsTab::TranslationProviders)
@@ -997,9 +998,9 @@ fn deepl_translation_in_the_background() {
     run(&ctx, &mut app, 2);
     assert_eq!(crate::help::topic(&app), "machine-translation");
     let Some(Dialog::Deepl(mut d)) = app.dialog.take() else { panic!("the DeepL dialog should be open") };
-    assert!(d.only_lang && !d.only_view && d.lang == lang);
-    d.overwrite = true;
-    d.tm_first = false;
+    assert!(d.sel.only_lang && !d.sel.only_view && d.sel.lang == lang);
+    d.sel.overwrite = true;
+    d.sel.tm_first = false;
     crate::deepl_ui::start(&mut app, &d);
     assert_eq!(wait(&mut app), 1);
 
@@ -1007,7 +1008,7 @@ fn deepl_translation_in_the_background() {
     app.actions.push(Action::DeeplColumn(Some(other.clone())));
     run(&ctx, &mut app, 2);
     let Some(Dialog::Deepl(d)) = app.dialog.take() else { panic!("the DeepL dialog should be open") };
-    assert!(d.only_lang && d.only_view && d.lang == other);
+    assert!(d.sel.only_lang && d.sel.only_view && d.sel.lang == other);
 
     // Row menu, context menu: the selected cells at once, also those with a translation.
     let row = app.rows[0].clone();
@@ -1062,4 +1063,65 @@ fn editor_buttons_are_as_wide_as_their_text() {
     let width = update.nodes.iter().find(|(_, n)| n.label() == Some("Suggest a translation")).and_then(|(_, n)| n.bounds()).map(|b| b.width());
     // A third of the 1400 px wide editor would be about 460 px.
     assert!(width.is_some_and(|w| w < 250.0), "button width {width:?}");
+}
+
+/// Translating with a chat assistant: options, prompt, pasted answer; the dialog stays open while
+/// prompts are exchanged, even after a click beside it.
+#[test]
+fn chat_assistant_by_copy_and_paste() {
+    use crate::chat_ui;
+    use susi_core::status::TranslationStatus;
+    let tmp = std::env::temp_dir().join(format!("susi-gui-chat-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    let ctx = egui::Context::default();
+    let mut app = app_with_fixture(&ctx, &tmp, "en");
+    let lang = app.project.as_ref().unwrap().target_languages()[1].clone();
+    app.lang = Some(lang.clone());
+    app.refresh_rows();
+
+    app.actions.push(Action::ChatTranslate);
+    run(&ctx, &mut app, 2);
+    assert_eq!(crate::help::topic(&app), "chat-assistant");
+    let Some(Dialog::Chat(mut d)) = app.dialog.take() else { panic!("the chat dialog should be open") };
+    assert!(d.sel.only_lang && d.sel.lang == lang && !d.started());
+    d.sel.overwrite = true;
+    d.sel.tm_first = false;
+    chat_ui::start(&mut app, &mut d);
+    assert!(d.started());
+
+    // The assistant "translates" every text of the first prompt.
+    let prompt = d.prompt().expect("a prompt");
+    let items: Vec<String> = susi_deepl::chat::parse_answer(&prompt)
+        .into_iter()
+        .map(|(id, text)| serde_json::json!({ "id": id, "text": format!("CHAT {text}") }).to_string())
+        .collect();
+    assert!(!items.is_empty());
+    d.paste(&format!("```json\n[{}]\n```", items.join(",")));
+    chat_ui::take(&mut app, &mut d);
+    assert!(app.dirty);
+    let p = app.project.as_ref().unwrap();
+    let translated = p.rows().iter().filter(|r| p.row(r).unwrap().text(&lang).is_some_and(|t| t.starts_with("CHAT "))).count();
+    assert!(translated > 0);
+    assert!(p.rows().iter().any(|r| p.row(r).unwrap().tstatus(&lang) == TranslationStatus::AutoTranslated));
+    assert!(app.log.iter().any(|e| e.message.starts_with("Answer taken over:")), "{:?}", app.log.iter().map(|e| &e.message).collect::<Vec<_>>());
+
+    // A click beside the started dialog does not close it (the same click closes other dialogs).
+    let click_beside = |app: &mut SusiApp| {
+        run(&ctx, app, 2);
+        let click =
+            |pressed| egui::Event::PointerButton { pos: egui::pos2(5.0, 850.0), button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        for events in [vec![egui::Event::PointerMoved(egui::pos2(5.0, 850.0)), click(true)], vec![click(false)], vec![]] {
+            let input =
+                egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))), events, ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| app.frame(ui));
+            out.textures_delta.clear();
+        }
+    };
+    app.dialog = Some(Dialog::Chat(d));
+    click_beside(&mut app);
+    assert!(matches!(&app.dialog, Some(Dialog::Chat(c)) if c.started()), "the exchange goes on");
+    app.dialog = Some(Dialog::About);
+    click_beside(&mut app);
+    assert!(app.dialog.is_none(), "a click beside closes other dialogs");
+    let _ = std::fs::remove_dir_all(&tmp);
 }
