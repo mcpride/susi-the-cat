@@ -17,8 +17,9 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use serde::Serialize;
+use susi_core::formats::po;
 use susi_core::i18n::{t, trn};
-use susi_core::model::{Project, RowRef, SourceKind};
+use susi_core::model::{Item, NodeRef, Project, Row, RowRef, SourceKind};
 use susi_core::status::TranslationStatus;
 use susi_core::{icu, tf};
 
@@ -109,13 +110,14 @@ struct Job {
     unit: usize,
 }
 
-/// A text sent to DeepL (shared by the cells with the same original, languages and context).
+/// A text sent to DeepL or a chat assistant (shared by the cells with the same original,
+/// languages and context).
 #[derive(Debug, Clone)]
-struct Unit {
-    source: String,
-    target: String,
-    context: Option<String>,
-    prepared: Prepared,
+pub(crate) struct Unit {
+    pub(crate) source: String,
+    pub(crate) target: String,
+    pub(crate) context: Option<String>,
+    pub(crate) prepared: Prepared,
     chars: usize,
 }
 
@@ -123,7 +125,7 @@ struct Unit {
 #[derive(Debug, Clone, Default)]
 pub struct Plan {
     jobs: Vec<Job>,
-    units: Vec<Unit>,
+    pub(crate) units: Vec<Unit>,
     /// ICU messages with plural or select arguments.
     pub skipped_icu: usize,
     /// Texts of placeholders, digits and punctuation only.
@@ -167,12 +169,66 @@ pub fn plan(p: &Project, opts: &Options, rows: Option<&[RowRef]>) -> Plan {
     plan_cells(p, opts, &cells)
 }
 
+/// Row ids and originals of the containers of PO rows, read once per container.
+type Siblings = HashMap<(usize, Vec<usize>), HashMap<String, String>>;
+
+/// The rows next to `r` (same container): id → original.
+fn siblings<'a>(p: &Project, r: &RowRef, cache: &'a mut Siblings) -> &'a HashMap<String, String> {
+    let path = r.path[..r.path.len().saturating_sub(1)].to_vec();
+    cache.entry((r.source, path)).or_insert_with_key(|(source, path)| {
+        let node = NodeRef { source: *source, path: path.clone() };
+        let items = p.items_at(&node).map(Vec::as_slice).unwrap_or_default();
+        items
+            .iter()
+            .filter_map(|i| match i {
+                Item::Row(row) => Some((row.id().to_string(), row.original().to_string())),
+                _ => None,
+            })
+            .collect()
+    })
+}
+
+/// What a gettext row needs besides its text, for the translation into `lang`: its context
+/// (`msgctxt`) and, for a plural message, which form the row holds and for which numbers.
+/// `None`: not to be translated by machine, i.e. a header field (the translator's name, the team
+/// name) or a plural row `lang` does not use.
+fn po_context(p: &Project, r: &RowRef, row: &Row, lang: &str, plural_rows: usize, cache: &mut Siblings) -> Option<Vec<String>> {
+    let id = row.id();
+    if po::is_header_row(id) {
+        return None;
+    }
+    let mut parts = Vec::new();
+    let (mut base, mut msgid) = (id, row.original().to_string());
+    if let Some((b, i)) = po::split_plural_row_id(id) {
+        let rows = siblings(p, r, cache);
+        let other = po::plural_row_id(b, usize::from(i == 0));
+        if let Some(first) = rows.get(&po::plural_row_id(b, 0)).filter(|_| rows.contains_key(&other)) {
+            (base, msgid) = (b, first.clone());
+            const SAMPLES: usize = 6;
+            let numbers = po::plural_row_numbers(lang, i, plural_rows, SAMPLES);
+            if numbers.is_empty() {
+                return None;
+            }
+            let mut list = numbers.iter().map(u64::to_string).collect::<Vec<_>>().join(", ");
+            if numbers.len() == SAMPLES {
+                list += ", …";
+            }
+            parts.push(format!("plural form msgstr[{i}] of a gettext message, used for n = {list}"));
+        }
+    }
+    if let Some(ctx) = base.strip_suffix(msgid.as_str()).and_then(|c| c.strip_suffix('|')).filter(|c| !c.is_empty()) {
+        parts.insert(0, format!("gettext context (msgctxt): {ctx}"));
+    }
+    Some(parts)
+}
+
 /// Collects the given cells (row, language) in the languages of `opts`, e.g. those the translation
 /// memory had no match for.
 pub fn plan_cells(p: &Project, opts: &Options, cells: &[(RowRef, String)]) -> Plan {
     let langs = target_langs(p, opts);
     let mut plan = Plan::default();
     let mut seen: HashMap<(String, String, Option<String>, String, bool), usize> = HashMap::new();
+    let mut po_rows = Siblings::new();
     for (r, lang) in cells {
         let (Some(row), Some(src)) = (p.row(r), p.sources.get(r.source)) else {
             continue;
@@ -192,7 +248,17 @@ pub fn plan_cells(p: &Project, opts: &Options, cells: &[(RowRef, String)]) -> Pl
             continue;
         }
         let hotkeys = uses_hotkeys(src.kind());
-        let context = opts.use_comments.then(|| row.note().trim().to_string()).filter(|n| !n.is_empty());
+        let mut context = Vec::new();
+        if src.kind() == SourceKind::Po {
+            match po_context(p, r, row, lang, src.po_options().plural_rows, &mut po_rows) {
+                Some(parts) => context = parts,
+                None => continue,
+            }
+        }
+        if opts.use_comments && !row.note().trim().is_empty() {
+            context.push(row.note().trim().to_string());
+        }
+        let context = (!context.is_empty()).then(|| context.join("; "));
         let key = (source.to_string(), lang.clone(), context.clone(), row.original().to_string(), hotkeys);
         let unit = match seen.get(&key) {
             Some(&u) => u,
@@ -230,7 +296,7 @@ impl Progress {
 
 /// Result of a text.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-enum UnitResult {
+pub(crate) enum UnitResult {
     /// Not sent (language not supported, cancelled, stopped after an error).
     #[default]
     Pending,
@@ -239,10 +305,10 @@ enum UnitResult {
     Failed,
 }
 
-/// DeepL's answers for a [`Plan`].
+/// DeepL's (or a chat assistant's) answers for a [`Plan`].
 #[derive(Debug, Clone, Default)]
 pub struct Outcome {
-    results: Vec<UnitResult>,
+    pub(crate) results: Vec<UnitResult>,
     pub billed_characters: u64,
     /// Project languages DeepL does not translate into or from.
     pub unsupported: Vec<String>,

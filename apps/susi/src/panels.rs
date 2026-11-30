@@ -145,6 +145,7 @@ fn menu_bar(app: &mut SusiApp, ui: &mut egui::Ui) {
         ui.menu_button(t("Translation"), |ui| {
             cmd(ui, &mut acts, t("Translate with translation memory…"), Action::TmTranslate);
             cmd(ui, &mut acts, t("Translate with DeepL…"), Action::DeeplTranslate);
+            cmd(ui, &mut acts, t("Translate with chat assistant…"), Action::ChatTranslate);
             cmd(ui, &mut acts, t("Save to translation memory"), Action::SaveToTm);
             cmd(ui, &mut acts, t("Translate duplicate strings"), Action::TranslateDuplicates);
             ui.separator();
@@ -298,6 +299,7 @@ pub fn column_items(ui: &mut egui::Ui, acts: &mut Vec<Action>, langs: &[String],
     ui.menu_button(t("Status"), |ui| status_buttons(ui, acts, |s| Action::SetStatusIn(Scope::View, target.clone(), s)));
     copy_from_menu(ui, acts, langs, lang, |from| Action::CopyInColumn { from, lang: target.clone() });
     cmd(ui, acts, t("Translate with DeepL…"), Action::DeeplColumn(target.clone()));
+    cmd(ui, acts, t("Translate with chat assistant…"), Action::ChatColumn(target.clone()));
     cmd(ui, acts, t("Clear translation"), Action::ClearColumn(target.clone()));
 }
 

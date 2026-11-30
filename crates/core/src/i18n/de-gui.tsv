@@ -463,3 +463,24 @@
 	API key and endpoint…	API-Schlüssel und Endpunkt…
 	Tools › Options… › Translation providers	Extras › Einstellungen… › Übersetzungsanbieter
 	Only the language {lang}	Nur die Sprache {lang}
+
+# Chat assistant (copy and paste)
+	Translate with chat assistant…	Mit Chat-Assistent übersetzen…
+	Translate with chat assistant	Mit Chat-Assistent übersetzen
+	Susi writes a prompt with the texts. Paste it into a chat assistant such as Microsoft 365 Copilot Chat and paste its answer back here. The translations get the status "Auto translated", or "Best guess" if placeholders, tags or line breaks did not come back exactly.	Susi schreibt einen Prompt mit den Texten. Fügen Sie ihn in einen Chat-Assistenten wie Microsoft 365 Copilot Chat ein und fügen Sie dessen Antwort hier wieder ein. Die Übersetzungen erhalten den Status „Automatisch übersetzt“, oder „Vermutung“, wenn Platzhalter, Tags oder Zeilenumbrüche nicht genau zurückkamen.
+	Send row comments as context	Zeilenkommentare als Kontext senden
+	Characters per prompt:	Zeichen je Prompt:
+	At most {cells} cells with {characters} characters are translated.	Höchstens {cells} Zellen mit {characters} Zeichen werden übersetzt.
+	Start	Starten
+	Nothing to translate with the chat assistant.	Nichts mit dem Chat-Assistenten zu übersetzen.
+	Chat assistant: {texts} texts in {parts} prompts	Chat-Assistent: {texts} Texte in {parts} Prompts
+	{done} of {total} texts translated	{done} von {total} Texten übersetzt
+	Prompt {part} of {parts}: {count} texts	Prompt {part} von {parts}: {count} Texte
+	1. Copy prompt	1. Prompt kopieren
+	Copied: paste it into the chat assistant and copy its answer.	Kopiert: Fügen Sie ihn in den Chat-Assistenten ein und kopieren Sie seine Antwort.
+	2. Paste the answer of the chat assistant:	2. Antwort des Chat-Assistenten einfügen:
+	Answer (Ctrl+V)	Antwort (Strg+V)
+	3. Take over answer	3. Antwort übernehmen
+	All texts are translated.	Alle Texte sind übersetzt.
+	Another project was opened in the meantime: the answer was not taken over.	Zwischenzeitlich wurde ein anderes Projekt geöffnet: Die Antwort wurde nicht übernommen.
+	Answer taken over: {translated} cells translated, {guess} as best guess; {unusable} unusable texts, {unknown} unknown ids, {open} texts still open	Antwort übernommen: {translated} Zellen übersetzt, {guess} als Vermutung; {unusable} unbrauchbare Texte, {unknown} unbekannte IDs, {open} Texte noch offen

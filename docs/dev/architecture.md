@@ -111,7 +111,7 @@ flowchart TB
 |-----------------|-----------------|--------------------------------------------------------------------------------------------------|
 | `crates/core`   | `susi-core`     | Project model, `.slp` persistence, file formats (scan/build), TM, exchange, validation, statistics, pseudo translation, filters, settings, UI localization |
 | `crates/workflow` | `susi-workflow` | Git workflow for translators: fetch, save to a personal branch, merge/pull requests            |
-| `crates/deepl`  | `susi-deepl`    | Machine translation with the DeepL API: protected placeholders and markup, key in the credential manager |
+| `crates/deepl`  | `susi-deepl`    | Machine translation with the DeepL API: protected placeholders and markup, key in the credential manager; copy and paste bridge to chat assistants |
 | `crates/mcp`    | `susi-mcp`      | MCP server (rmcp) exposing a project session as tools                                            |
 | `apps/susi`     | `susi`          | Desktop GUI (egui immediate mode)                                                                |
 | `apps/susi-cli` | `susi-cli`      | Command line front end; also hosts the MCP server (`mcp` task)                                   |
@@ -356,7 +356,8 @@ lives in one struct, `SusiApp` (`app.rs`); the UI is re-rendered from that state
 | `dialogs.rs`     | Modal dialogs: languages, add source, source/row properties, export, import, TM, pseudo, options |
 | `actions.rs`     | `Action` enum and `run_actions`: the only place that mutates the project         |
 | `workflow_ui.rs` | Git workflow state display, background jobs and the workflow dialogs           |
-| `deepl_ui.rs`    | DeepL: dialog *Translate with DeepL* (also for a column), translating the selected cells, group *DeepL* of the options (key looked up in a background thread, endpoint), background job with progress and cancel in the status bar, suggestion in the editor |
+| `deepl_ui.rs`    | DeepL: dialog *Translate with DeepL* (also for a column), translating the selected cells, group *DeepL* of the options (key looked up in a background thread, endpoint), background job with progress and cancel in the status bar, suggestion in the editor; `Selection`, the options shared with the chat dialog |
+| `chat_ui.rs`     | Dialog *Translate with chat assistant*: options, then prompt to copy and answer to paste per part; stays open on clicks beside it while prompts are exchanged |
 | `shots.rs`       | Screenshots: bottom tab with marked areas, paste and drag & drop, screenshot manager |
 | `data_ui.rs`     | Pictures and binary data: editor tab with previews or hex dump, load/link/save files, cell texts |
 | `watch.rs`       | Watch of the open `.slp`: a background thread polls modification time and size, the UI compares content hashes and asks to reload (*Project changed*) |
@@ -616,6 +617,7 @@ keys ending in `:fx` use `api-free.deepl.com`, others `api.deepl.com`). GUI, CLI
 | `langs.rs`     | Project language → DeepL code from the live language list (`en` → `en-US`, `pt` → `pt-PT`, `zh.tra` → `zh-Hant`, `es-MX` → `es-419`, `de-CH` → `de`); `ß` → `ss` for `de-CH`/`de-LI` |
 | `markup.rs`    | Texts as XML for `tag_handling=xml`: placeholders, escapes, entities and single tags become `<x id="N"/>`, tag pairs `<g id="N">…</g>`; white space and `&` hotkeys (RESX, Qt) are removed and re-applied; the answer is checked (every id once, same number of line breaks) |
 | `translate.rs` | `plan` → `run` → `apply` (below); `suggest` for a single text                   |
+| `chat.rs`      | Copy and paste instead of `run`: `Bridge` splits a `Plan` into prompts per language pair (JSON list, tags with single quotes), reads pasted answers object by object (HTML-decoded, only the prompt's tags are tags; ids unique in the bridge, the last occurrence counts) and returns an `Outcome` with the new translations for `apply` |
 
 ```mermaid
 sequenceDiagram

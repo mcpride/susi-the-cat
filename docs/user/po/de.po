@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Susi the CAT – User guide\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-11-30 10:53+0100\n"
+"PO-Revision-Date: 2026-11-30 14:21+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -51,7 +51,7 @@ msgstr "Übersetzungstabelle"
 msgid "Filter bar"
 msgstr "Filterleiste"
 
-#: src/SUMMARY.md
+#: src/SUMMARY.md src/chat-assistant.md
 msgid "Translating"
 msgstr "Übersetzen"
 
@@ -78,6 +78,10 @@ msgstr "Translation Memory"
 #: src/SUMMARY.md src/machine-translation.md
 msgid "Machine translation with DeepL"
 msgstr "Maschinelle Übersetzung mit DeepL"
+
+#: src/SUMMARY.md src/chat-assistant.md
+msgid "Translating with a chat assistant"
+msgstr "Mit einem Chat-Assistenten übersetzen"
 
 #: src/SUMMARY.md
 msgid "Checking translations"
@@ -2013,12 +2017,27 @@ msgstr "Pseudo-Sprachen und Sprachen, die DeepL nicht unterstützt (die Ausgabe 
 
 #: src/machine-translation.md
 msgid ""
+"The header fields _Last-Translator_ and _Language-Team_ of gettext (PO) "
+"files: they hold your name and the name of your team, not a translation. "
+"Enter them yourself."
+msgstr "Die Kopffelder _Last-Translator_ und _Language-Team_ von gettext-Dateien (PO): Sie enthalten Ihren Namen und den Namen Ihres Teams, keine Übersetzung. Tragen Sie sie selbst ein."
+
+#: src/machine-translation.md
+msgid ""
 "Susi chooses the variant DeepL offers for a language: English becomes "
 "American English (British English for the other English regions), Portuguese "
 "European Portuguese, Chinese simplified Chinese, Chinese (Taiwan) and "
 "Chinese (Traditional) traditional Chinese. For German (Switzerland) Susi "
 "writes \"ss\" instead of \"ß\"."
 msgstr "Susi wählt die Variante, die DeepL für eine Sprache anbietet: Englisch wird amerikanisches Englisch (britisches Englisch für die anderen englischen Regionen), Portugiesisch europäisches Portugiesisch, Chinesisch vereinfachtes Chinesisch, Chinesisch (Taiwan) und Chinesisch (traditionell) traditionelles Chinesisch. Für Deutsch (Schweiz) schreibt Susi „ss“ statt „ß“."
+
+#: src/machine-translation.md
+msgid ""
+"For gettext (PO) files, Susi also passes on the context of a text "
+"(`msgctxt`, for example `female`) and, for plural messages, the numbers a "
+"plural form is used for in the target language. Plural forms the target "
+"language does not have are left out."
+msgstr "Bei gettext-Dateien (PO) gibt Susi außerdem den Kontext eines Texts mit (`msgctxt`, zum Beispiel `female`) und bei Pluralmeldungen die Zahlen, für die eine Pluralform in der Zielsprache verwendet wird. Pluralformen, die die Zielsprache nicht hat, entfallen."
 
 #: src/machine-translation.md
 msgid "Suggestion in the text editor"
@@ -2042,6 +2061,119 @@ msgid ""
 "`susi-cli deepl login` stores the API key, `susi-cli deepl status` shows the "
 "characters used. Details: `susi-cli translate -h` and `susi-cli deepl -h`."
 msgstr "`susi-cli translate -engine:deepl -lang:de app.slp` übersetzt mit DeepL; `-engine:tm,deepl` übernimmt zuerst exakte Treffer aus dem Translation Memory. `susi-cli deepl login` speichert den API-Schlüssel, `susi-cli deepl status` zeigt die verbrauchten Zeichen. Einzelheiten: `susi-cli translate -h` und `susi-cli deepl -h`."
+
+#: src/chat-assistant.md
+msgid ""
+"If your company offers a chat assistant such as Microsoft 365 Copilot Chat, "
+"it can translate your texts without any setup: Susi writes a prompt with the "
+"texts, you paste it into the chat and paste the answer back into Susi. You "
+"need no API key and no administrator. The texts go to the chat assistant you "
+"use, under the rules your company has for it."
+msgstr "Bietet Ihre Firma einen Chat-Assistenten wie Microsoft 365 Copilot Chat an, kann er Ihre Texte ohne jede Einrichtung übersetzen: Susi schreibt einen Prompt mit den Texten, Sie fügen ihn in den Chat ein und die Antwort wieder in Susi. Sie brauchen weder einen API-Schlüssel noch einen Administrator. Die Texte gehen an den Chat-Assistenten, den Sie verwenden, nach den Regeln, die Ihre Firma dafür hat."
+
+#: src/chat-assistant.md
+msgid ""
+"Choose _Translation › Translate with chat assistant…_. For the rows the "
+"sheet shows in one language column, choose _Column › Translate with chat "
+"assistant…_ or use the context menu of the column header."
+msgstr "Wählen Sie _Übersetzung › Mit Chat-Assistent übersetzen…_. Für die Zeilen, die die Tabelle in einer Sprachspalte zeigt, wählen Sie _Spalte › Mit Chat-Assistent übersetzen…_ oder das Kontextmenü des Spaltenkopfs."
+
+#: src/chat-assistant.md
+msgid ""
+"Choose the options and click _Start_. They are the same as for "
+"[DeepL](machine-translation.md): _Replace existing translations_, _Take "
+"exact matches of the translation memory first_, _Only rows of the current "
+"view_, _Only current language_ (on by default), _Formality_ and _Send row "
+"comments as context_."
+msgstr "Wählen Sie die Optionen und klicken Sie auf _Starten_. Es sind dieselben wie bei [DeepL](machine-translation.md): _Vorhandene Übersetzungen ersetzen_, _Zuerst exakte Treffer aus dem Translation Memory übernehmen_, _Nur Zeilen der aktuellen Ansicht_, _Nur aktuelle Sprache_ (standardmäßig eingeschaltet), _Anrede_ und _Zeilenkommentare als Kontext senden_."
+
+#: src/chat-assistant.md
+msgid "Click _1. Copy prompt_ and paste the prompt into the chat assistant."
+msgstr "Klicken Sie auf _1. Prompt kopieren_ und fügen Sie den Prompt in den Chat-Assistenten ein."
+
+#: src/chat-assistant.md
+msgid ""
+"Copy the answer, best with the copy button of the code block in the answer, "
+"and paste it into the field below _2. Paste the answer of the chat "
+"assistant_."
+msgstr "Kopieren Sie die Antwort, am besten mit der Kopier-Schaltfläche des Codeblocks in der Antwort, und fügen Sie sie in das Feld unter _2. Antwort des Chat-Assistenten einfügen_ ein."
+
+#: src/chat-assistant.md
+msgid ""
+"Click _3. Take over answer_. The translations are written at once, and Susi "
+"offers the next prompt until all texts are translated."
+msgstr "Klicken Sie auf _3. Antwort übernehmen_. Die Übersetzungen werden sofort geschrieben, und Susi bietet den nächsten Prompt an, bis alle Texte übersetzt sind."
+
+#: src/chat-assistant.md
+msgid ""
+"Larger translations are split into several prompts. _Characters per prompt_ "
+"sets their size: lower it if the chat assistant cuts off long messages or "
+"answers."
+msgstr "Größere Übersetzungen teilt Susi auf mehrere Prompts auf. _Zeichen je Prompt_ legt ihre Größe fest: Verkleinern Sie den Wert, wenn der Chat-Assistent lange Nachrichten oder Antworten abschneidet."
+
+#: src/chat-assistant.md
+msgid ""
+"While you work in the chat, the dialog stays open; close it with _Close_. "
+"You can close it at any time: the translations taken over stay, the other "
+"texts remain untranslated."
+msgstr "Während Sie im Chat arbeiten, bleibt der Dialog offen; schließen Sie ihn mit _Schließen_. Sie können ihn jederzeit schließen: Die übernommenen Übersetzungen bleiben, die übrigen Texte bleiben unübersetzt."
+
+#: src/chat-assistant.md
+msgid "What Susi checks"
+msgstr "Was Susi prüft"
+
+#: src/chat-assistant.md
+msgid ""
+"Every text has a number. Susi matches the answer by these numbers, so their "
+"order does not matter, and it does no harm to paste the prompt along with "
+"the answer, or an answer twice."
+msgstr "Jeder Text hat eine Nummer. Susi ordnet die Antwort über diese Nummern zu: Die Reihenfolge spielt keine Rolle, und es schadet nicht, den Prompt mit der Antwort einzufügen oder eine Antwort zweimal."
+
+#: src/chat-assistant.md
+msgid ""
+"Placeholders and tags are protected like for DeepL, as `<x id='0'/>`. A "
+"translation with all of them gets the status _Auto translated_, one with a "
+"missing or doubled placeholder _Best guess_. A translation with a tag that "
+"was not in the prompt is not taken over; Susi asks for the text again in the "
+"next prompt."
+msgstr "Platzhalter und Tags sind wie bei DeepL geschützt, als `<x id='0'/>`. Eine Übersetzung mit allen davon erhält den Status _Automatisch übersetzt_, eine mit fehlendem oder doppeltem Platzhalter _Vermutung_. Eine Übersetzung mit einem Tag, das nicht im Prompt stand, wird nicht übernommen; Susi fragt den Text im nächsten Prompt erneut an."
+
+#: src/chat-assistant.md
+msgid ""
+"If the chat assistant cuts off its answer, Susi takes the complete "
+"translations and asks for the rest again."
+msgstr "Schneidet der Chat-Assistent seine Antwort ab, übernimmt Susi die vollständigen Übersetzungen und fragt den Rest erneut an."
+
+#: src/chat-assistant.md
+msgid ""
+"Like for DeepL, ICU messages with plural or select cases, texts without "
+"words, rows marked _Do not translate_, excluded rows, pictures, binary data "
+"and the header fields of gettext (PO) files are not sent. For gettext files "
+"the context (`msgctxt`) and, for plural messages, the numbers of each plural "
+"form go with the text."
+msgstr "Wie bei DeepL werden ICU-Nachrichten mit Plural- oder Auswahlfällen, Texte ohne Wörter, Zeilen mit _Nicht übersetzen_, ausgeschlossene Zeilen, Bilder, Binärdaten und die Kopffelder von gettext-Dateien (PO) nicht gesendet. Bei gettext-Dateien gehen der Kontext (`msgctxt`) und bei Pluralmeldungen die Zahlen jeder Pluralform mit dem Text mit."
+
+#: src/chat-assistant.md
+msgid ""
+"Chat assistants like to answer with `&lt;` instead of `<`. Susi reads such "
+"answers correctly."
+msgstr "Chat-Assistenten antworten gern mit `&lt;` statt `<`. Susi liest solche Antworten richtig."
+
+#: src/chat-assistant.md
+msgid "Tips"
+msgstr "Tipps"
+
+#: src/chat-assistant.md
+msgid ""
+"Start a new chat for every translation, so that earlier messages do not "
+"influence it."
+msgstr "Beginnen Sie für jede Übersetzung einen neuen Chat, damit frühere Nachrichten sie nicht beeinflussen."
+
+#: src/chat-assistant.md
+msgid ""
+"Check the results with the filter for _Auto translated_ and _Best guess_ and "
+"with the [validation](validation.md)."
+msgstr "Prüfen Sie die Ergebnisse mit dem Filter für _Automatisch übersetzt_ und _Vermutung_ und mit der [Prüfung](validation.md)."
 
 #: src/validation.md
 msgid ""
@@ -3649,10 +3781,10 @@ msgstr "_Katze oben rechts animieren_"
 
 #: src/options.md
 msgid ""
-"Every 30 to 60 seconds, the cat next to the toolbar blinks, winks, flicks "
+"Every 15 to 30 seconds, the cat next to the toolbar blinks, winks, flicks "
 "its ears or twitches its whiskers. Off: the cat sits still until you click "
 "it."
-msgstr "Alle 30 bis 60 Sekunden blinzelt oder zwinkert die Katze neben der Werkzeugleiste, wackelt mit den Ohren oder zuckt mit den Schnurrhaaren. Aus: Die Katze sitzt still, bis Sie sie anklicken."
+msgstr "Alle 15 bis 30 Sekunden blinzelt oder zwinkert die Katze neben der Werkzeugleiste, wackelt mit den Ohren oder zuckt mit den Schnurrhaaren. Aus: Die Katze sitzt still, bis Sie sie anklicken."
 
 #: src/options.md
 msgid ""

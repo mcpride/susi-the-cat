@@ -160,6 +160,27 @@ pub fn plural_row_id(base: &str, i: usize) -> String {
     format!("{base}[{i}]")
 }
 
+/// Base id and form of a plural row id (`%d file[1]` → (`%d file`, 1)). A message whose `msgid`
+/// itself ends like `[1]` looks the same: check that the other forms exist.
+pub fn split_plural_row_id(id: &str) -> Option<(&str, usize)> {
+    let (base, i) = id.strip_suffix(']')?.rsplit_once('[')?;
+    Some((base, i.parse().ok()?))
+}
+
+/// Whether `id` is the row of a translatable header field (`#Last-Translator`, `#Language-Team`).
+pub fn is_header_row(id: &str) -> bool {
+    HEADER_FIELDS.iter().any(|(field, _)| id == header_row_id(field))
+}
+
+/// Numbers `n` (ascending, at most `max`) whose plural form `lang` takes from row `i` of a plural
+/// message with `plural_rows` rows, as the build assigns them (row `i` holds form `i`, the last
+/// row all remaining forms). Empty: `lang` does not use the row.
+pub fn plural_row_numbers(lang: &str, i: usize, plural_rows: usize, max: usize) -> Vec<u64> {
+    let (forms, expr) = plural_forms(lang);
+    let rows = plural_rows.clamp(1, PoOptions::MAX_PLURAL_ROWS);
+    (0..=1000u64).filter(|&n| plural_index(expr, n).unwrap_or(0).min(forms - 1).min(rows - 1) == i).take(max).collect()
+}
+
 /// Row id of a translatable header field.
 pub fn header_row_id(field: &str) -> String {
     format!("#{field}")
@@ -841,6 +862,22 @@ mod tests {
         let entries = parse_str(&text).unwrap();
         assert_eq!(entries.iter().filter(|e| e.is_message()).count(), 5);
         assert!(!entries[0].is_fuzzy());
+    }
+
+    #[test]
+    fn plural_rows_and_their_numbers() {
+        assert_eq!(split_plural_row_id("ctx|%d file[2]"), Some(("ctx|%d file", 2)));
+        assert_eq!(split_plural_row_id("%d file"), None);
+        assert!(is_header_row("#Language-Team") && is_header_row("#Last-Translator") && !is_header_row("Language-Team"));
+        // Spanish has two forms: rows 2.. of a message with three rows are not used.
+        assert_eq!(plural_row_numbers("es", 0, 3, 6), vec![1]);
+        assert_eq!(plural_row_numbers("es", 1, 3, 6), vec![0, 2, 3, 4, 5, 6]);
+        assert!(plural_row_numbers("es", 2, 3, 6).is_empty());
+        assert_eq!(plural_row_numbers("pl", 1, 3, 6), vec![2, 3, 4, 22, 23, 24]);
+        assert_eq!(plural_row_numbers("pl", 2, 3, 3), vec![0, 5, 6]);
+        // With fewer rows than forms, the last row takes all remaining forms.
+        assert_eq!(plural_row_numbers("ar", 2, 3, 4), vec![2, 3, 4, 5]);
+        assert_eq!(plural_row_numbers("ja", 0, 3, 3), vec![0, 1, 2]);
     }
 
     #[test]

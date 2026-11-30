@@ -86,11 +86,17 @@ to *Translated*.
   says how many there are.
 - Texts without words: only placeholders, numbers or punctuation.
 - Pseudo languages, and languages DeepL does not support (the output names them).
+- The header fields *Last-Translator* and *Language-Team* of gettext (PO) files: they hold your
+  name and the name of your team, not a translation. Enter them yourself.
 
 Susi chooses the variant DeepL offers for a language: English becomes American English (British
 English for the other English regions), Portuguese European Portuguese, Chinese simplified
 Chinese, Chinese (Taiwan) and Chinese (Traditional) traditional Chinese. For German (Switzerland)
 Susi writes "ss" instead of "ß".
+
+For gettext (PO) files, Susi also passes on the context of a text (`msgctxt`, for example
+`female`) and, for plural messages, the numbers a plural form is used for in the target language.
+Plural forms the target language does not have are left out.
 
 ## Suggestion in the text editor
 
