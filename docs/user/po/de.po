@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Susi the CAT – User guide\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-11-29 14:44+0100\n"
+"PO-Revision-Date: 2026-11-30 10:53+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -74,6 +74,10 @@ msgstr "Übersetzungen übernehmen und löschen"
 #: src/SUMMARY.md src/translation-memory.md
 msgid "Translation memory"
 msgstr "Translation Memory"
+
+#: src/SUMMARY.md src/machine-translation.md
+msgid "Machine translation with DeepL"
+msgstr "Maschinelle Übersetzung mit DeepL"
 
 #: src/SUMMARY.md
 msgid "Checking translations"
@@ -667,6 +671,14 @@ msgid "Translate with the translation memory"
 msgstr "Mit dem Translation Memory übersetzen"
 
 #: src/main-window.md
+msgid "🌐 DeepL"
+msgstr "🌐 DeepL"
+
+#: src/main-window.md
+msgid "Translate with [DeepL](machine-translation.md)"
+msgstr "Mit [DeepL](machine-translation.md) übersetzen"
+
+#: src/main-window.md
 msgid "📊"
 msgstr "📊"
 
@@ -705,8 +717,10 @@ msgstr "Am Ende: die Datei des ausgewählten Texts, sonst die Projektdatei."
 #: src/main-window.md
 msgid ""
 "With the git workflow, the status bar also shows its state, see [Git "
-"workflow](git-workflow.md)."
-msgstr "Mit dem Git-Workflow zeigt die Statusleiste auch dessen Zustand, siehe [Git-Workflow](git-workflow.md)."
+"workflow](git-workflow.md). While DeepL translates, it shows how many texts "
+"are done and a button _Cancel_, see [Machine translation with "
+"DeepL](machine-translation.md)."
+msgstr "Mit dem Git-Workflow zeigt die Statusleiste auch dessen Zustand, siehe [Git-Workflow](git-workflow.md). Während DeepL übersetzt, zeigt sie, wie viele Texte fertig sind, und eine Schaltfläche _Abbrechen_, siehe [Maschinelle Übersetzung mit DeepL](machine-translation.md)."
 
 #: src/project-tree.md
 msgid "The project tree on the left shows the structure of the project:"
@@ -1252,8 +1266,9 @@ msgstr "Manche Zeilen dürfen nicht übersetzt werden, zum Beispiel technische N
 msgid "Mark"
 msgstr "Kennzeichen"
 
-#: src/translating.md src/statuses.md src/translation-memory.md src/sources.md
-#: src/pseudo-translation.md src/exchange.md src/options.md
+#: src/translating.md src/statuses.md src/translation-memory.md
+#: src/machine-translation.md src/sources.md src/pseudo-translation.md
+#: src/exchange.md src/options.md
 msgid "Meaning"
 msgstr "Bedeutung"
 
@@ -1367,6 +1382,13 @@ msgid ""
 msgstr "Der Reiter _Texteditor_ unten zeigt alles zum ausgewählten Text der aktuellen Sprache. Er öffnet sich mit der Schaltfläche ✏ über der Tabelle oder mit einem Doppelklick auf einen mehrzeiligen Text."
 
 #: src/text-editor.md
+msgid ""
+"The text fields share the height of the area at the bottom: to make them "
+"taller, drag the upper edge of the area with the mouse. Longer texts make a "
+"field grow; then the tab scrolls."
+msgstr "Die Textfelder teilen sich die Höhe des Ausgabebereichs: Um sie höher zu machen, ziehen Sie den oberen Rand des Bereichs mit der Maus. Längere Texte lassen ein Feld wachsen; dann scrollt der Reiter."
+
+#: src/text-editor.md
 msgid "Left: original and translation"
 msgstr "Links: Original und Übersetzung"
 
@@ -1430,6 +1452,13 @@ msgid ""
 "similarity in percent. _Apply_ takes over a suggestion. See [Translation "
 "memory](translation-memory.md)."
 msgstr "_Translation Memory_: Übersetzungen gleicher oder ähnlicher Texte mit ihrer Ähnlichkeit in Prozent. _Übernehmen_ übernimmt einen Vorschlag. Siehe [Translation Memory](translation-memory.md)."
+
+#: src/text-editor.md
+msgid ""
+"_DeepL_: _Suggest a translation_ asks DeepL for a translation of the text, "
+"_Apply_ takes it over. See [Machine translation with "
+"DeepL](machine-translation.md)."
+msgstr "_DeepL_: _Übersetzung vorschlagen_ fragt DeepL nach einer Übersetzung des Texts, _Übernehmen_ übernimmt sie. Siehe [Maschinelle Übersetzung mit DeepL](machine-translation.md)."
 
 #: src/text-editor.md
 msgid ""
@@ -1524,6 +1553,12 @@ msgid ""
 "The translation memory sets _Auto translated_ for exact matches and _Best "
 "guess_ for similar texts."
 msgstr "Das Translation Memory setzt _Automatisch übersetzt_ bei exakten Treffern und _Vermutung_ bei ähnlichen Texten."
+
+#: src/statuses.md
+msgid ""
+"[DeepL](machine-translation.md) sets _Auto translated_, or _Best guess_ if a "
+"placeholder, a tag or a line break did not come back exactly."
+msgstr "[DeepL](machine-translation.md) setzt _Automatisch übersetzt_, oder _Vermutung_, wenn ein Platzhalter, ein Tag oder ein Zeilenumbruch nicht genau zurückkam."
 
 #: src/statuses.md
 msgid "The row status tells what a scan found out about the text:"
@@ -1663,7 +1698,7 @@ msgid ""
 "takes over a suggestion as the translation."
 msgstr "Der [Texteditor](text-editor.md) zeigt Vorschläge aus dem Translation Memory für den ausgewählten Text, mit ihrer Ähnlichkeit in Prozent. _Übernehmen_ übernimmt einen Vorschlag als Übersetzung."
 
-#: src/translation-memory.md
+#: src/translation-memory.md src/machine-translation.md
 msgid "Translating many texts at once"
 msgstr "Viele Texte auf einmal übersetzen"
 
@@ -1673,11 +1708,11 @@ msgid ""
 "translations for many rows:"
 msgstr "_Übersetzung › Mit Translation Memory übersetzen…_ (Werkzeugleiste: 🗄 TM) füllt Übersetzungen für viele Zeilen aus:"
 
-#: src/translation-memory.md src/exchange.md
+#: src/translation-memory.md src/machine-translation.md src/exchange.md
 msgid "Option"
 msgstr "Option"
 
-#: src/translation-memory.md
+#: src/translation-memory.md src/machine-translation.md
 msgid "_Replace existing translations_"
 msgstr "_Vorhandene Übersetzungen ersetzen_"
 
@@ -1695,15 +1730,15 @@ msgstr "_Unscharfe Treffer ab … % als „Vermutung“ übernehmen_"
 msgid "Also takes over similar texts, with the status _Best guess_."
 msgstr "Übernimmt auch ähnliche Texte, mit dem Status _Vermutung_."
 
-#: src/translation-memory.md src/exchange.md
+#: src/translation-memory.md src/machine-translation.md src/exchange.md
 msgid "_Only rows of the current view_"
 msgstr "_Nur Zeilen der aktuellen Ansicht_"
 
-#: src/translation-memory.md
+#: src/translation-memory.md src/machine-translation.md
 msgid "Only the rows the sheet shows now."
 msgstr "Nur die Zeilen, die die Tabelle gerade zeigt."
 
-#: src/translation-memory.md
+#: src/translation-memory.md src/machine-translation.md
 msgid "_Only current language_"
 msgstr "_Nur aktuelle Sprache_"
 
@@ -1754,6 +1789,259 @@ msgid ""
 "In _Tools › Options…_ you choose the file of the translation memory (TMX "
 "format) and the minimum similarity for suggestions (_Minimum fuzzy match_)."
 msgstr "Unter _Extras › Einstellungen…_ wählen Sie die Datei des Translation Memory (Format TMX) und die Mindestähnlichkeit für Vorschläge (_Mindestwert unscharfe Treffer_)."
+
+#: src/machine-translation.md
+msgid ""
+"Susi can have texts translated by [DeepL](https://www.deepl.com/pro-api). "
+"This saves typing for a first version: DeepL fills in the cells, you check "
+"and correct them. You need an API key of DeepL API Free or DeepL API Pro. "
+"The texts are sent to DeepL and count towards the characters of your DeepL "
+"plan."
+msgstr "Susi kann Texte von [DeepL](https://www.deepl.com/pro-api) übersetzen lassen. Das spart Tipparbeit für eine erste Fassung: DeepL füllt die Zellen aus, Sie prüfen und korrigieren sie. Sie brauchen dafür einen API-Schlüssel von DeepL API Free oder DeepL API Pro. Die Texte werden an DeepL gesendet und zählen zu den Zeichen Ihres DeepL-Tarifs."
+
+#: src/machine-translation.md
+msgid "Storing the API key"
+msgstr "Den API-Schlüssel speichern"
+
+#: src/machine-translation.md
+msgid ""
+"Create an API key in your DeepL account (_API Keys_). A key of DeepL API "
+"Free ends in `:fx`."
+msgstr "Erstellen Sie in Ihrem DeepL-Konto einen API-Schlüssel (_API-Schlüssel_). Ein Schlüssel von DeepL API Free endet auf `:fx`."
+
+#: src/machine-translation.md
+msgid ""
+"In Susi, choose _Tools › Options…_, tab _Translation providers_. In the "
+"group _DeepL_, paste the key into _New key_ and click _Check and store_."
+msgstr "Wählen Sie in Susi _Extras › Einstellungen…_, Reiter _Übersetzungsanbieter_. Fügen Sie in der Gruppe _DeepL_ den Schlüssel in _Neuer Schlüssel_ ein und klicken Sie auf _Prüfen und speichern_."
+
+#: src/machine-translation.md
+msgid ""
+"Susi checks the key with DeepL and stores it in the credential manager of "
+"the operating system (on Windows the Windows Credential Manager, through "
+"git). The key is not stored in the project or in the settings, so it never "
+"ends up in a repository. _Show characters used_ shows how many characters of "
+"the current billing period are used, _Remove stored key_ removes the key "
+"again."
+msgstr "Susi prüft den Schlüssel bei DeepL und speichert ihn in der Anmeldeinformationsverwaltung des Betriebssystems (unter Windows in der Windows-Anmeldeinformationsverwaltung, über git). Der Schlüssel wird weder im Projekt noch in den Einstellungen gespeichert und landet so nie in einem Repository. _Verbrauchte Zeichen anzeigen_ zeigt, wie viele Zeichen im laufenden Abrechnungszeitraum verbraucht sind, _Gespeicherten Schlüssel entfernen_ entfernt den Schlüssel wieder."
+
+#: src/machine-translation.md
+msgid ""
+"Storing the key needs git (Git for Windows) with a credential helper. "
+"Without git, or on a build server, set the environment variable "
+"`DEEPL_AUTH_KEY` to the key instead. If it is set, Susi uses it instead of a "
+"stored key."
+msgstr "Zum Speichern des Schlüssels braucht Susi git (Git for Windows) mit einem Credential-Helper. Ohne git oder auf einem Build-Server setzen Sie stattdessen die Umgebungsvariable `DEEPL_AUTH_KEY` auf den Schlüssel. Ist sie gesetzt, verwendet Susi sie statt eines gespeicherten Schlüssels."
+
+#: src/machine-translation.md
+msgid "Another server"
+msgstr "Ein anderer Server"
+
+#: src/machine-translation.md
+msgid ""
+"Without an _Endpoint_, Susi sends the texts to the server of DeepL that fits "
+"the key: `api-free.deepl.com` for keys ending in `:fx`, otherwise "
+"`api.deepl.com`. Enter another server, for example a regional endpoint of "
+"DeepL or a proxy of your company, as _Endpoint_. If no key is stored, Susi "
+"then sends the texts to it without a key: this suits a proxy that adds the "
+"key, or a server compatible with DeepL that needs none. The servers of DeepL "
+"itself always need a key."
+msgstr "Ohne _Endpunkt_ sendet Susi die Texte an den Server von DeepL, der zum Schlüssel passt: `api-free.deepl.com` für Schlüssel mit der Endung `:fx`, sonst `api.deepl.com`. Tragen Sie einen anderen Server, zum Beispiel einen regionalen Endpunkt von DeepL oder einen Proxy Ihrer Firma, als _Endpunkt_ ein. Ist kein Schlüssel gespeichert, sendet Susi die Texte dann ohne Schlüssel dorthin: Das passt zu einem Proxy, der den Schlüssel ergänzt, oder zu einem mit DeepL kompatiblen Server, der keinen braucht. Die Server von DeepL selbst brauchen immer einen Schlüssel."
+
+#: src/machine-translation.md
+msgid ""
+"_Translation › Translate with DeepL…_ (toolbar: 🌐 DeepL) translates the "
+"empty cells:"
+msgstr "_Übersetzung › Mit DeepL übersetzen…_ (Werkzeugleiste: 🌐 DeepL) übersetzt die leeren Zellen:"
+
+#: src/machine-translation.md
+msgid ""
+"Also translates cells that already have a translation. Without it, only "
+"empty cells are filled."
+msgstr "Übersetzt auch Zellen, die schon eine Übersetzung haben. Ohne diese Option werden nur leere Zellen gefüllt."
+
+#: src/machine-translation.md
+msgid "_Take exact matches of the translation memory first_"
+msgstr "_Zuerst exakte Treffer aus dem Translation Memory übernehmen_"
+
+#: src/machine-translation.md
+msgid ""
+"Takes over equal texts from the [translation memory](translation-memory.md) "
+"first. Only the rest is sent to DeepL: this saves characters and keeps your "
+"own wording."
+msgstr "Übernimmt zuerst gleiche Texte aus dem [Translation Memory](translation-memory.md). Nur der Rest wird an DeepL gesendet: Das spart Zeichen und erhält Ihre eigenen Formulierungen."
+
+#: src/machine-translation.md
+msgid "Only the current language instead of all languages. On by default."
+msgstr "Nur die aktuelle Sprache statt aller Sprachen. Standardmäßig eingeschaltet."
+
+#: src/machine-translation.md
+msgid "_Formality_"
+msgstr "_Anrede_"
+
+#: src/machine-translation.md
+msgid ""
+"Formal or informal address, for example \"Sie\" or \"du\" in German, for the "
+"languages DeepL supports it for. Other languages are translated as usual."
+msgstr "Förmliche oder informelle Anrede, im Deutschen zum Beispiel „Sie“ oder „du“, für die Sprachen, für die DeepL das unterstützt. Andere Sprachen werden wie gewohnt übersetzt."
+
+#: src/machine-translation.md
+msgid "_Glossary ID_"
+msgstr "_Glossar-ID_"
+
+#: src/machine-translation.md
+msgid ""
+"ID of a glossary in your DeepL account (optional): DeepL then uses its terms."
+msgstr "ID eines Glossars in Ihrem DeepL-Konto (optional): DeepL verwendet dann dessen Begriffe."
+
+#: src/machine-translation.md
+msgid "_Send row comments as context_"
+msgstr "_Zeilenkommentare als Kontext senden_"
+
+#: src/machine-translation.md
+msgid ""
+"The row comment helps DeepL to understand a short text such as \"Open\", for "
+"example \"Button that opens a file\". The comment is not translated and not "
+"charged."
+msgstr "Der Zeilenkommentar hilft DeepL, einen kurzen Text wie „Open“ zu verstehen, zum Beispiel „Button that opens a file“. Der Kommentar wird nicht übersetzt und nicht berechnet."
+
+#: src/machine-translation.md
+msgid ""
+"The dialog shows how many cells and characters are sent at most. An equal "
+"text is sent only once per language."
+msgstr "Der Dialog zeigt, wie viele Zellen und Zeichen höchstens gesendet werden. Ein gleicher Text wird je Sprache nur einmal gesendet."
+
+#: src/machine-translation.md
+msgid ""
+"The translation runs in the background. The status bar shows how far it is; "
+"_Cancel_ stops it after the current request. You can keep working meanwhile: "
+"cells you change during the translation stay as you changed them. Rows "
+"marked _Do not translate_, excluded rows, pictures and binary data are "
+"skipped."
+msgstr "Die Übersetzung läuft im Hintergrund. Die Statusleiste zeigt, wie weit sie ist; _Abbrechen_ hält sie nach der laufenden Anfrage an. Sie können währenddessen weiterarbeiten: Zellen, die Sie während der Übersetzung ändern, bleiben so, wie Sie sie geändert haben. Zeilen mit _Nicht übersetzen_, ausgeschlossene Zeilen, Bilder und Binärdaten werden übersprungen."
+
+#: src/machine-translation.md
+msgid "Translating selected cells or a column"
+msgstr "Ausgewählte Zellen oder eine Spalte übersetzen"
+
+#: src/machine-translation.md
+msgid ""
+"_Row › Translate with DeepL_, also in the context menu of a cell: translates "
+"the selected cells of the current language at once. Like _Copy from_, it "
+"replaces translations that are already there. It uses the formality, "
+"glossary and row comment choices of the last translation with the dialog."
+msgstr "_Zeile › Mit DeepL übersetzen_, auch im Kontextmenü einer Zelle: übersetzt die ausgewählten Zellen der aktuellen Sprache sofort. Wie _Übernehmen_ ersetzt es Übersetzungen, die schon da sind. Es verwendet die Anrede, das Glossar und die Auswahl zu Zeilenkommentaren der letzten Übersetzung mit dem Dialog."
+
+#: src/machine-translation.md
+msgid ""
+"_Column › Translate with DeepL…_, also in the context menu of a column "
+"header: opens the dialog for the rows the sheet shows in this column."
+msgstr "_Spalte › Mit DeepL übersetzen…_, auch im Kontextmenü eines Spaltenkopfs: öffnet den Dialog für die Zeilen, die die Tabelle in dieser Spalte zeigt."
+
+#: src/machine-translation.md
+msgid "What DeepL does not change"
+msgstr "Was DeepL nicht verändert"
+
+#: src/machine-translation.md
+msgid "Susi protects the parts of a text that must not be translated:"
+msgstr "Susi schützt die Teile eines Texts, die nicht übersetzt werden dürfen:"
+
+#: src/machine-translation.md
+msgid "placeholders such as `{0}`, `{name}`, `{{count}}`, `%s`, `%1$d` or `%1`,"
+msgstr "Platzhalter wie `{0}`, `{name}`, `{{count}}`, `%s`, `%1$d` oder `%1`,"
+
+#: src/machine-translation.md
+msgid ""
+"tags such as `<b>…</b>` or `<br/>`; DeepL may move them to the right place "
+"in the sentence,"
+msgstr "Tags wie `<b>…</b>` oder `<br/>`; DeepL darf sie an die passende Stelle im Satz verschieben,"
+
+#: src/machine-translation.md
+msgid "spaces at the beginning and at the end, and line breaks,"
+msgstr "Leerzeichen am Anfang und am Ende sowie Zeilenumbrüche,"
+
+#: src/machine-translation.md
+msgid ""
+"hotkeys (`&File`) in Windows and Qt texts: Susi sets the `&` before the same "
+"letter of the translation if it occurs, otherwise before the first letter. "
+"Check whether the hotkeys of a menu are still unique."
+msgstr "Tastenkürzel (`&File`) in Windows- und Qt-Texten: Susi setzt das `&` vor denselben Buchstaben der Übersetzung, wenn er vorkommt, sonst vor den ersten Buchstaben. Prüfen Sie, ob die Tastenkürzel eines Menüs noch eindeutig sind."
+
+#: src/machine-translation.md
+msgid "Statuses of the results"
+msgstr "Status der Ergebnisse"
+
+#: src/machine-translation.md
+msgid ""
+"_Auto translated_: the translation has all placeholders, tags and line "
+"breaks of the original."
+msgstr "_Automatisch übersetzt_: Die Übersetzung hat alle Platzhalter, Tags und Zeilenumbrüche des Originals."
+
+#: src/machine-translation.md
+msgid ""
+"_Best guess_: a placeholder, a tag or a line break is missing or appears "
+"twice. Check these texts first; the [validation](validation.md) shows what "
+"is wrong."
+msgstr "_Vermutung_: Ein Platzhalter, ein Tag oder ein Zeilenumbruch fehlt oder kommt doppelt vor. Prüfen Sie diese Texte zuerst; die [Prüfung](validation.md) zeigt, was nicht stimmt."
+
+#: src/machine-translation.md
+msgid ""
+"Find the results with the filter for _Auto translated_ and _Best guess_, "
+"check them and set them to _Translated_."
+msgstr "Finden Sie die Ergebnisse mit dem Filter für _Automatisch übersetzt_ und _Vermutung_, prüfen Sie sie und setzen Sie sie auf _Übersetzt_."
+
+#: src/machine-translation.md
+msgid "Texts that are not sent"
+msgstr "Texte, die nicht gesendet werden"
+
+#: src/machine-translation.md
+msgid ""
+"ICU messages with plural or select cases, such as `{count, plural, one {# "
+"file} other {# files}}` in Flutter ARB files: DeepL would translate their "
+"keywords. Translate them yourself; the output says how many there are."
+msgstr "ICU-Nachrichten mit Plural- oder Auswahlfällen wie `{count, plural, one {# file} other {# files}}` in Flutter-ARB-Dateien: DeepL würde ihre Schlüsselwörter übersetzen. Übersetzen Sie sie selbst; die Ausgabe nennt, wie viele es sind."
+
+#: src/machine-translation.md
+msgid "Texts without words: only placeholders, numbers or punctuation."
+msgstr "Texte ohne Wörter: nur Platzhalter, Zahlen oder Satzzeichen."
+
+#: src/machine-translation.md
+msgid ""
+"Pseudo languages, and languages DeepL does not support (the output names "
+"them)."
+msgstr "Pseudo-Sprachen und Sprachen, die DeepL nicht unterstützt (die Ausgabe nennt sie)."
+
+#: src/machine-translation.md
+msgid ""
+"Susi chooses the variant DeepL offers for a language: English becomes "
+"American English (British English for the other English regions), Portuguese "
+"European Portuguese, Chinese simplified Chinese, Chinese (Taiwan) and "
+"Chinese (Traditional) traditional Chinese. For German (Switzerland) Susi "
+"writes \"ss\" instead of \"ß\"."
+msgstr "Susi wählt die Variante, die DeepL für eine Sprache anbietet: Englisch wird amerikanisches Englisch (britisches Englisch für die anderen englischen Regionen), Portugiesisch europäisches Portugiesisch, Chinesisch vereinfachtes Chinesisch, Chinesisch (Taiwan) und Chinesisch (traditionell) traditionelles Chinesisch. Für Deutsch (Schweiz) schreibt Susi „ss“ statt „ß“."
+
+#: src/machine-translation.md
+msgid "Suggestion in the text editor"
+msgstr "Vorschlag im Texteditor"
+
+#: src/machine-translation.md
+msgid ""
+"In the [text editor](text-editor.md), _Suggest a translation_ in the section "
+"_DeepL_ translates the selected text only. _Apply_ takes over the suggestion "
+"as the translation."
+msgstr "Im [Texteditor](text-editor.md) übersetzt _Übersetzung vorschlagen_ im Abschnitt _DeepL_ nur den ausgewählten Text. _Übernehmen_ übernimmt den Vorschlag als Übersetzung."
+
+#: src/machine-translation.md
+msgid "On the command line"
+msgstr "Auf der Kommandozeile"
+
+#: src/machine-translation.md
+msgid ""
+"`susi-cli translate -engine:deepl -lang:de app.slp` translates with DeepL; "
+"`-engine:tm,deepl` takes exact matches of the translation memory first. "
+"`susi-cli deepl login` stores the API key, `susi-cli deepl status` shows the "
+"characters used. Details: `susi-cli translate -h` and `susi-cli deepl -h`."
+msgstr "`susi-cli translate -engine:deepl -lang:de app.slp` übersetzt mit DeepL; `-engine:tm,deepl` übernimmt zuerst exakte Treffer aus dem Translation Memory. `susi-cli deepl login` speichert den API-Schlüssel, `susi-cli deepl status` zeigt die verbrauchten Zeichen. Einzelheiten: `susi-cli translate -h` und `susi-cli deepl -h`."
 
 #: src/validation.md
 msgid ""
@@ -3292,6 +3580,10 @@ msgid ""
 msgstr "_Extras › Einstellungen…_ enthält die persönlichen Einstellungen. Sie gelten für alle Projekte."
 
 #: src/options.md
+msgid "General"
+msgstr "Allgemein"
+
+#: src/options.md
 msgid "_Translation memory (TMX)_"
 msgstr "_Translation Memory (TMX)_"
 
@@ -3367,6 +3659,52 @@ msgid ""
 "The columns and the dark theme can also be switched in the menu _View_, the "
 "user interface language in _Tools › User interface language_."
 msgstr "Die Spalten und das dunkle Design lassen sich auch im Menü _Ansicht_ umschalten, die Sprache der Benutzeroberfläche unter _Extras › Sprache der Benutzeroberfläche_."
+
+#: src/options.md
+msgid "Translation providers"
+msgstr "Übersetzungsanbieter"
+
+#: src/options.md
+msgid ""
+"The group _DeepL_ holds the API key and the endpoint for [machine "
+"translation with DeepL](machine-translation.md):"
+msgstr "Die Gruppe _DeepL_ enthält den API-Schlüssel und den Endpunkt für die [maschinelle Übersetzung mit DeepL](machine-translation.md):"
+
+#: src/options.md
+msgid "_New key_, _Check and store_"
+msgstr "_Neuer Schlüssel_, _Prüfen und speichern_"
+
+#: src/options.md
+msgid ""
+"Susi checks the key with DeepL and stores it in the credential manager of "
+"the operating system, not in the settings."
+msgstr "Susi prüft den Schlüssel bei DeepL und speichert ihn in der Anmeldeinformationsverwaltung des Betriebssystems, nicht in den Einstellungen."
+
+#: src/options.md
+msgid "_Endpoint_"
+msgstr "_Endpunkt_"
+
+#: src/options.md
+msgid ""
+"Empty: the server of DeepL that fits the key. Otherwise another server, for "
+"example a regional endpoint or a proxy."
+msgstr "Leer: der Server von DeepL, der zum Schlüssel passt. Sonst ein anderer Server, zum Beispiel ein regionaler Endpunkt oder ein Proxy."
+
+#: src/options.md
+msgid "_Show characters used_"
+msgstr "_Verbrauchte Zeichen anzeigen_"
+
+#: src/options.md
+msgid "How many characters of the current billing period are used."
+msgstr "Wie viele Zeichen im laufenden Abrechnungszeitraum verbraucht sind."
+
+#: src/options.md
+msgid "_Remove stored key_"
+msgstr "_Gespeicherten Schlüssel entfernen_"
+
+#: src/options.md
+msgid "Removes the key from the credential manager."
+msgstr "Entfernt den Schlüssel aus der Anmeldeinformationsverwaltung."
 
 #: src/options.md
 msgid "Where Susi keeps its settings"

@@ -32,9 +32,11 @@ pub fn show(app: &mut SusiApp, ui: &mut Ui) {
         BottomTab::Search => search(app, ui),
         BottomTab::Statistics => statistics(app, ui),
         BottomTab::Comments => comments(app, ui),
-        // The editor (texts, TM suggestions, picture previews) can be taller than the panel.
+        // The editor (texts, TM suggestions, picture previews) can be taller than the panel. Its
+        // text fields share the visible height, which is unbounded inside the scroll area.
         BottomTab::Editor => {
-            egui::ScrollArea::vertical().id_salt("editor").auto_shrink(false).show(ui, |ui| editor(app, ui));
+            let height = ui.available_height();
+            egui::ScrollArea::vertical().id_salt("editor").auto_shrink(false).show(ui, |ui| editor(app, ui, height));
         }
         BottomTab::Screenshots => crate::shots::tab(app, ui),
     }
@@ -287,7 +289,22 @@ fn editor_buf(app: &SusiApp) -> Option<EditorBuf> {
     })
 }
 
-fn editor(app: &mut SusiApp, ui: &mut Ui) {
+/// Height of each of the two text fields of an editor column, so that a column fills `height`
+/// (the visible height of the tab) together with its two headings (`line` high, `gap` apart) and,
+/// with `counter`, the character counter below; at least two lines of text.
+fn field_height(height: f32, line: f32, gap: f32, counter: bool) -> f32 {
+    let (lines, gaps) = if counter { (3.0, 4.0) } else { (2.0, 3.0) };
+    // A little room for rounding, so that no scroll bar appears.
+    let free = height - lines * line - gaps * gap - 2.0;
+    (free / 2.0).floor().max(2.0 * line + 8.0)
+}
+
+/// A multi-line text field of the editor, `height` high (taller for longer texts).
+fn editor_field(text: &mut String, height: f32) -> egui::TextEdit<'_> {
+    egui::TextEdit::multiline(text).desired_rows(1).desired_width(f32::INFINITY).min_size(egui::vec2(0.0, height))
+}
+
+pub(crate) fn editor(app: &mut SusiApp, ui: &mut Ui, height: f32) {
     let Some(mut b) = editor_buf(app) else {
         ui.label(t("No row or language selected."));
         return;
@@ -301,26 +318,25 @@ fn editor(app: &mut SusiApp, ui: &mut Ui) {
     let mut changed_comment = false;
     let mut take: Option<String> = None;
     let suggestions = suggestions(app, &b);
+    let field = field_height(height, ui.text_style_height(&egui::TextStyle::Body), ui.spacing().item_spacing.y, b.max_chars > 0);
     ui.columns(3, |cols| {
         cols[0].label(
             RichText::new(susi_core::tf!("Original [{lang}]", lang = app.project.as_ref().map(|p| p.original_lang(&b.row).to_string()).unwrap_or_default()))
                 .strong(),
         );
         let mut orig = b.original.clone();
-        cols[0].add(egui::TextEdit::multiline(&mut orig).desired_rows(3).desired_width(f32::INFINITY).interactive(false));
+        cols[0].add(editor_field(&mut orig, field).interactive(false));
         cols[0].label(RichText::new(susi_core::tf!("Translation – {lang}", lang = SusiApp::lang_label(&b.lang))).strong());
-        let edit = egui::TextEdit::multiline(&mut b.text).desired_rows(3).desired_width(f32::INFINITY);
-        changed_text = cols[0].add_enabled(!b.locked, edit).changed();
+        changed_text = cols[0].add_enabled(!b.locked, editor_field(&mut b.text, field)).changed();
         if b.max_chars > 0 {
             let n = b.text.chars().count();
             let color = if n > b.max_chars { Color32::RED } else { cols[0].visuals().weak_text_color() };
             cols[0].label(RichText::new(susi_core::tf!("{n} / {max} characters", n = n, max = b.max_chars)).color(color));
         }
         cols[1].label(RichText::new(t("Row comment")).strong());
-        changed_note = cols[1].add(egui::TextEdit::multiline(&mut b.note).desired_rows(3).desired_width(f32::INFINITY)).changed();
+        changed_note = cols[1].add(editor_field(&mut b.note, field)).changed();
         cols[1].label(RichText::new(t("Translation comment")).strong());
-        changed_comment =
-            cols[1].add_enabled(b.has_translation, egui::TextEdit::multiline(&mut b.comment).desired_rows(3).desired_width(f32::INFINITY)).changed();
+        changed_comment = cols[1].add_enabled(b.has_translation, editor_field(&mut b.comment, field)).changed();
         editor_side(app, &mut cols[2], &b, &suggestions, &mut take);
     });
     if changed_text {
@@ -394,6 +410,9 @@ fn editor_side(app: &mut SusiApp, ui: &mut Ui, b: &EditorBuf, suggestions: &[TmM
             });
         }
     }
+    if !b.locked {
+        crate::deepl_ui::suggestion(app, ui, &b.row, &b.lang, &b.original, take);
+    }
 }
 
 /// TM suggestions for the edited cell (cached per row, language and original text).
@@ -412,4 +431,20 @@ fn suggestions(app: &mut SusiApp, b: &EditorBuf) -> Vec<TmMatch> {
     };
     app.suggestions = Some((key, v.clone()));
     v
+}
+
+#[cfg(test)]
+mod tests {
+    use super::field_height;
+
+    #[test]
+    fn text_fields_share_the_height_of_the_tab() {
+        let (line, gap) = (16.0, 4.0);
+        // Two fields, two headings and three gaps fill the height (with 2 px to spare).
+        let h = field_height(300.0, line, gap, false);
+        assert!(2.0 * h + 2.0 * line + 3.0 * gap <= 300.0 - 2.0 && 2.0 * h + 2.0 * line + 3.0 * gap > 300.0 - 4.0, "{h}");
+        assert!(field_height(600.0, line, gap, false) > h + 140.0, "proportional to the panel");
+        assert!(field_height(300.0, line, gap, true) < h, "room for the character counter");
+        assert_eq!(field_height(50.0, line, gap, false), 2.0 * line + 8.0, "at least two lines");
+    }
 }

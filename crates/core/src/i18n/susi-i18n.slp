@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261103155355" version="4.0.374" date="20261129141623" scan="37" scanned="20261129141623">
+<document created="20261103155355" version="4.0.374" date="20261130102345" scan="40" scanned="20261130102345">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261127154011">
+  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261130101928">
     <outputfile dir="." localized="&lt;iso&gt;-core.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-core.tsv" state="0" created="20261103155355">
       <row id="Not translated" created="20261103155355" note="Status" notereadonly="1">
@@ -481,9 +481,93 @@
         <native>Translation read from its changed linked file: {row} ({lang})</native>
         <lang id="de" date="20261120233557" status="3">Übersetzung aus der geänderten verknüpften Datei gelesen: {row} ({lang})</lang>
       </row>
+      <row id="No DeepL API key: store one (Tools &gt; Options… &gt; Translation providers, susi-cli deepl login) or set the environment variable {env}." state="0" created="20261130102018" note="DeepL (machine translation)" notereadonly="1">
+        <native>No DeepL API key: store one (Tools &gt; Options… &gt; Translation providers, susi-cli deepl login) or set the environment variable {env}.</native>
+        <lang id="de" date="20261130102018" status="3">Kein DeepL-API-Schlüssel: Speichern Sie einen (Extras &gt; Einstellungen… &gt; Übersetzungsanbieter, susi-cli deepl login) oder setzen Sie die Umgebungsvariable {env}.</lang>
+      </row>
+      <row id="The endpoint must be a URL starting with https:// (or http://)." state="0" created="20261130102018" note="DeepL (machine translation)" notereadonly="1">
+        <native>The endpoint must be a URL starting with https:// (or http://).</native>
+        <lang id="de" date="20261130102018" status="3">Der Endpunkt muss eine URL sein, die mit https:// (oder http://) beginnt.</lang>
+      </row>
+      <row id="DeepL rejected the API key (403): {message}" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>DeepL rejected the API key (403): {message}</native>
+        <lang id="de" date="20261129174541" status="3">DeepL hat den API-Schlüssel abgelehnt (403): {message}</lang>
+      </row>
+      <row id="The DeepL character quota of this billing period is used up (456)." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>The DeepL character quota of this billing period is used up (456).</native>
+        <lang id="de" date="20261129174541" status="3">Das DeepL-Zeichenkontingent dieses Abrechnungszeitraums ist aufgebraucht (456).</lang>
+      </row>
+      <row id="DeepL error {status}: {message}" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>DeepL error {status}: {message}</native>
+        <lang id="de" date="20261129174541" status="3">DeepL-Fehler {status}: {message}</lang>
+      </row>
+      <row id="Connection to DeepL failed: {error}" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Connection to DeepL failed: {error}</native>
+        <lang id="de" date="20261129174541" status="3">Verbindung zu DeepL fehlgeschlagen: {error}</lang>
+      </row>
+      <row id="Unexpected answer of DeepL: {error}" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Unexpected answer of DeepL: {error}</native>
+        <lang id="de" date="20261129174541" status="3">Unerwartete Antwort von DeepL: {error}</lang>
+      </row>
+      <row id="{plan}: {used} of {limit} characters used in this billing period" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>{plan}: {used} of {limit} characters used in this billing period</native>
+        <lang id="de" date="20261129174541" status="3">{plan}: {used} von {limit} Zeichen in diesem Abrechnungszeitraum verbraucht</lang>
+      </row>
+      <row id="environment variable {env}" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>environment variable {env}</native>
+        <lang id="de" date="20261129174541" status="3">Umgebungsvariable {env}</lang>
+      </row>
+      <row id="credential manager" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>credential manager</native>
+        <lang id="de" date="20261129174541" status="3">Anmeldeinformationsverwaltung</lang>
+      </row>
+      <row id="That is not a DeepL API key (Account &gt; API Keys in your DeepL account)." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>That is not a DeepL API key (Account &gt; API Keys in your DeepL account).</native>
+        <lang id="de" date="20261129174541" status="3">Das ist kein DeepL-API-Schlüssel (Konto &gt; API-Schlüssel in Ihrem DeepL-Konto).</lang>
+      </row>
+      <row id="Default formality" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Default formality</native>
+        <lang id="de" date="20261129174541" status="3">Standard (DeepL entscheidet)</lang>
+      </row>
+      <row id="More formal (e.g. German &quot;Sie&quot;)" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>More formal (e.g. German "Sie")</native>
+        <lang id="de" date="20261129174541" status="3">Förmlicher (im Deutschen „Sie“)</lang>
+      </row>
+      <row id="Less formal (e.g. German &quot;du&quot;)" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Less formal (e.g. German "du")</native>
+        <lang id="de" date="20261129174541" status="3">Informeller (im Deutschen „du“)</lang>
+      </row>
+      <row id="{translated} translated, {guess} as best guess, {failed} failed ({characters} characters billed)" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>{translated} translated, {guess} as best guess, {failed} failed ({characters} characters billed)</native>
+        <lang id="de" date="20261129174541" status="3">{translated} übersetzt, {guess} als Vermutung, {failed} fehlgeschlagen ({characters} Zeichen berechnet)</lang>
+      </row>
+      <row id="@plural|{n} ICU message with plural or select cases was not sent to DeepL (translate it yourself)|{n} ICU messages with plural or select cases were not sent to DeepL (translate them yourself)" state="0" created="20261129174541" note="DeepL (machine translation)#lContext: @plural" notereadonly="1">
+        <native>{n} ICU message with plural or select cases was not sent to DeepL (translate it yourself)|{n} ICU messages with plural or select cases were not sent to DeepL (translate them yourself)</native>
+        <lang id="de" date="20261129174541" status="3">{n} ICU-Nachricht mit Plural- oder Auswahlfällen wurde nicht an DeepL gesendet (bitte selbst übersetzen)|{n} ICU-Nachrichten mit Plural- oder Auswahlfällen wurden nicht an DeepL gesendet (bitte selbst übersetzen)</lang>
+      </row>
+      <row id="@plural|{n} text without words was skipped (placeholders, numbers or punctuation only)|{n} texts without words were skipped (placeholders, numbers or punctuation only)" state="0" created="20261129174541" note="DeepL (machine translation)#lContext: @plural" notereadonly="1">
+        <native>{n} text without words was skipped (placeholders, numbers or punctuation only)|{n} texts without words were skipped (placeholders, numbers or punctuation only)</native>
+        <lang id="de" date="20261129174541" status="3">{n} Text ohne Wörter wurde übersprungen (nur Platzhalter, Zahlen oder Satzzeichen)|{n} Texte ohne Wörter wurden übersprungen (nur Platzhalter, Zahlen oder Satzzeichen)</lang>
+      </row>
+      <row id="@plural|{n} cell was changed meanwhile and is left as it is|{n} cells were changed meanwhile and are left as they are" state="0" created="20261129174541" note="DeepL (machine translation)#lContext: @plural" notereadonly="1">
+        <native>{n} cell was changed meanwhile and is left as it is|{n} cells were changed meanwhile and are left as they are</native>
+        <lang id="de" date="20261129174541" status="3">{n} Zelle wurde zwischenzeitlich geändert und bleibt, wie sie ist|{n} Zellen wurden zwischenzeitlich geändert und bleiben, wie sie sind</lang>
+      </row>
+      <row id="DeepL does not support these languages: {langs}" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>DeepL does not support these languages: {langs}</native>
+        <lang id="de" date="20261129174541" status="3">DeepL unterstützt diese Sprachen nicht: {langs}</lang>
+      </row>
+      <row id="The translation with DeepL was cancelled." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>The translation with DeepL was cancelled.</native>
+        <lang id="de" date="20261129174541" status="3">Die Übersetzung mit DeepL wurde abgebrochen.</lang>
+      </row>
+      <row id="ICU messages with plural or select cases are not sent to DeepL." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>ICU messages with plural or select cases are not sent to DeepL.</native>
+        <lang id="de" date="20261129174541" status="3">ICU-Nachrichten mit Plural- oder Auswahlfällen werden nicht an DeepL gesendet.</lang>
+      </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-cli.tsv" original="en" date="20261127162647">
+  <source class="TTsvSource" name="de-cli.tsv" original="en" date="20261130102331">
     <outputfile dir="." localized="&lt;iso&gt;-cli.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-cli.tsv" state="0" created="20261103155355">
       <row id="susi-cli {version} – Susi the CAT (SlMake compatible)" created="20261103162607" note="Help: general" notereadonly="1">
@@ -534,9 +618,9 @@
         <native>Scan the project</native>
         <lang id="de" date="20261103155355" status="3">Projekt scannen</lang>
       </row>
-      <row id="Translate with the translation memory" created="20261103155355" note="Help: general" notereadonly="1">
-        <native>Translate with the translation memory</native>
-        <lang id="de" date="20261103155355" status="3">Mit dem Translation Memory übersetzen</lang>
+      <row id="Translate with the translation memory or DeepL" state="0" created="20261129174541" note="Help: general" notereadonly="1">
+        <native>Translate with the translation memory or DeepL</native>
+        <lang id="de" date="20261129174541" status="3">Mit dem Translation Memory oder DeepL übersetzen</lang>
       </row>
       <row id="Validate translations" created="20261103155355" note="Help: general" notereadonly="1">
         <native>Validate translations</native>
@@ -702,9 +786,9 @@
         <native>Scans the sources (new, changed and unused strings).</native>
         <lang id="de" date="20261103155355" status="3">Scannt die Quellen (neue, geänderte und unbenutzte Zeichenfolgen).</lang>
       </row>
-      <row id="Translates untranslated rows from the translation memory (TMX).\nExact matches get the status &quot;Auto translated&quot;, fuzzy ones &quot;Best guess&quot;." created="20261103155355" note="Help: tasks" notereadonly="1">
-        <native>Translates untranslated rows from the translation memory (TMX).#lExact matches get the status "Auto translated", fuzzy ones "Best guess".</native>
-        <lang id="de" date="20261103155355" status="3">Übersetzt nicht übersetzte Zeilen aus dem Translation Memory (TMX).#lExakte Treffer erhalten den Status "Automatisch übersetzt", unscharfe "Vorschlag".</lang>
+      <row id="Translates untranslated rows from the translation memory (TMX) or with DeepL.\nExact TM matches get the status &quot;Auto translated&quot;, fuzzy ones &quot;Best guess&quot;.\nDeepL translations get &quot;Auto translated&quot;, or &quot;Best guess&quot; if placeholders, tags or\nline breaks did not come back exactly. ICU plural and select messages are not sent." state="0" created="20261129174541" note="Help: tasks" notereadonly="1">
+        <native>Translates untranslated rows from the translation memory (TMX) or with DeepL.#lExact TM matches get the status "Auto translated", fuzzy ones "Best guess".#lDeepL translations get "Auto translated", or "Best guess" if placeholders, tags or#lline breaks did not come back exactly. ICU plural and select messages are not sent.</native>
+        <lang id="de" date="20261129174541" status="3">Übersetzt nicht übersetzte Zeilen aus dem Translation Memory (TMX) oder mit DeepL.#lExakte TM-Treffer erhalten den Status "Automatisch übersetzt", unscharfe "Vermutung".#lDeepL-Übersetzungen erhalten "Automatisch übersetzt", oder "Vermutung", wenn Platzhalter,#lTags oder Zeilenumbrüche nicht genau zurückkamen. ICU-Plural- und -Auswahlnachrichten#lwerden nicht gesendet.</lang>
       </row>
       <row id="TMX file (default: settings, %APPDATA%\\susi\\susi-tm.tmx)" created="20261103155355" note="Help: tasks" notereadonly="1">
         <native>TMX file (default: settings, %APPDATA%\susi\susi-tm.tmx)</native>
@@ -714,9 +798,21 @@
         <native>Use fuzzy matches from N % (50..100).</native>
         <lang id="de" date="20261103155355" status="3">Unscharfe Treffer ab N % (50..100) verwenden.</lang>
       </row>
-      <row id="Only &quot;tm&quot; is supported." created="20261103155355" note="Help: tasks" notereadonly="1">
-        <native>Only "tm" is supported.</native>
-        <lang id="de" date="20261103155355" status="3">Nur "tm" wird unterstützt.</lang>
+      <row id="tm (default), deepl, or tm,deepl: the translation memory first, DeepL\nfor the rest. DeepL needs an API key (see: susi-cli deepl -h)." state="0" created="20261129174541" note="Help: tasks" notereadonly="1">
+        <native>tm (default), deepl, or tm,deepl: the translation memory first, DeepL#lfor the rest. DeepL needs an API key (see: susi-cli deepl -h).</native>
+        <lang id="de" date="20261129174541" status="3">tm (Standard), deepl oder tm,deepl: zuerst das Translation Memory, DeepL#lfür den Rest. DeepL braucht einen API-Schlüssel (siehe: susi-cli deepl -h).</lang>
+      </row>
+      <row id="DeepL: default, more (formal) or less (informal).\nDefault: the last choice in the Susi GUI." state="0" created="20261129174541" note="Help: tasks" notereadonly="1">
+        <native>DeepL: default, more (formal) or less (informal).#lDefault: the last choice in the Susi GUI.</native>
+        <lang id="de" date="20261129174541" status="3">DeepL: default, more (förmlich) oder less (informell).#lStandard: die letzte Auswahl in der Susi-Oberfläche.</lang>
+      </row>
+      <row id="DeepL: id of a DeepL glossary." state="0" created="20261129174541" note="Help: tasks" notereadonly="1">
+        <native>DeepL: id of a DeepL glossary.</native>
+        <lang id="de" date="20261129174541" status="3">DeepL: ID eines DeepL-Glossars.</lang>
+      </row>
+      <row id="DeepL: send row comments as context (true/false).\nDefault: the last choice in the Susi GUI." state="0" created="20261129174541" note="Help: tasks" notereadonly="1">
+        <native>DeepL: send row comments as context (true/false).#lDefault: the last choice in the Susi GUI.</native>
+        <lang id="de" date="20261129174541" status="3">DeepL: Zeilenkommentare als Kontext senden (true/false).#lStandard: die letzte Auswahl in der Susi-Oberfläche.</lang>
       </row>
       <row id="Validates translations (placeholders, tags, spaces, line breaks, punctuation, length, ...).\nErrors and warnings determine the result code (see -w)." created="20261103155355" note="Help: tasks" notereadonly="1">
         <native>Validates translations (placeholders, tags, spaces, line breaks, punctuation, length, ...).#lErrors and warnings determine the result code (see -w).</native>
@@ -918,9 +1014,9 @@
         <native>{n} row of the import file was not found in the project|{n} rows of the import file were not found in the project</native>
         <lang id="de" date="20261103155355" status="3">{n} Zeile der Importdatei wurde im Projekt nicht gefunden|{n} Zeilen der Importdatei wurden im Projekt nicht gefunden</lang>
       </row>
-      <row id="Translation engine '{engine}' is not supported (translation memory only: -engine:tm)" created="20261103155355" note="Messages" notereadonly="1">
-        <native>Translation engine '{engine}' is not supported (translation memory only: -engine:tm)</native>
-        <lang id="de" date="20261103155355" status="3">Übersetzungsmaschine '{engine}' wird nicht unterstützt (nur Translation Memory: -engine:tm)</lang>
+      <row id="Translation engine '{engine}' is not supported (possible: tm, deepl)" state="0" created="20261129174541" note="Messages" notereadonly="1">
+        <native>Translation engine '{engine}' is not supported (possible: tm, deepl)</native>
+        <lang id="de" date="20261129174541" status="3">Übersetzungsmaschine '{engine}' wird nicht unterstützt (möglich: tm, deepl)</lang>
       </row>
       <row id="Translation memory {path} is empty" created="20261103155355" note="Messages" notereadonly="1">
         <native>Translation memory {path} is empty</native>
@@ -1222,9 +1318,77 @@
         <native>Pictures and binary data: {pictures} pictures, {binary} binary rows, {linked} linked files</native>
         <lang id="de" date="20261120233557" status="3">Bilder und Binärdaten: {pictures} Bilder, {binary} Binärzeilen, {linked} verknüpfte Dateien</lang>
       </row>
+      <row id="DeepL API key, characters used and languages" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>DeepL API key, characters used and languages</native>
+        <lang id="de" date="20261129174541" status="3">DeepL-API-Schlüssel, verbrauchte Zeichen und Sprachen</lang>
+      </row>
+      <row id="DeepL API key and account. The key is taken from the environment variable\nDEEPL_AUTH_KEY, otherwise from git's credential helper (Windows Credential Manager);\nit is never written to a file. Free keys (ending in :fx) use api-free.deepl.com; another\nserver is set in the options of the GUI (Translation providers) or with SUSI_DEEPL_URL." state="0" created="20261130102345" note="DeepL (machine translation)" notereadonly="1">
+        <native>DeepL API key and account. The key is taken from the environment variable#lDEEPL_AUTH_KEY, otherwise from git's credential helper (Windows Credential Manager);#lit is never written to a file. Free keys (ending in :fx) use api-free.deepl.com; another#lserver is set in the options of the GUI (Translation providers) or with SUSI_DEEPL_URL.</native>
+        <lang id="de" date="20261130102345" status="3">DeepL-API-Schlüssel und Konto. Der Schlüssel kommt aus der Umgebungsvariablen#lDEEPL_AUTH_KEY, sonst aus dem Credential-Helper von git (Windows-Anmeldeinformationsverwaltung);#ler wird nie in eine Datei geschrieben. Free-Schlüssel (Endung :fx) verwenden api-free.deepl.com; einen#landeren Server legen Sie in den Einstellungen der Oberfläche (Übersetzungsanbieter) oder mit SUSI_DEEPL_URL fest.</lang>
+      </row>
+      <row id="Shows the key in use and the characters used (default)." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Shows the key in use and the characters used (default).</native>
+        <lang id="de" date="20261129174541" status="3">Zeigt den verwendeten Schlüssel und die verbrauchten Zeichen (Standard).</lang>
+      </row>
+      <row id="Asks for a key, checks it with DeepL and stores it in the\ncredential manager." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Asks for a key, checks it with DeepL and stores it in the#lcredential manager.</native>
+        <lang id="de" date="20261129174541" status="3">Fragt nach einem Schlüssel, prüft ihn bei DeepL und speichert ihn in der#lAnmeldeinformationsverwaltung.</lang>
+      </row>
+      <row id="Removes the stored key." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Removes the stored key.</native>
+        <lang id="de" date="20261129174541" status="3">Entfernt den gespeicherten Schlüssel.</lang>
+      </row>
+      <row id="Lists the languages DeepL translates from and into." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Lists the languages DeepL translates from and into.</native>
+        <lang id="de" date="20261129174541" status="3">Listet die Sprachen auf, aus denen und in die DeepL übersetzt.</lang>
+      </row>
+      <row id="Unknown DeepL action '{action}' (possible: {actions})" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Unknown DeepL action '{action}' (possible: {actions})</native>
+        <lang id="de" date="20261129174541" status="3">Unbekannte DeepL-Aktion '{action}' (möglich: {actions})</lang>
+      </row>
+      <row id="DeepL API key (input is visible; end with Enter):" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>DeepL API key (input is visible; end with Enter):</native>
+        <lang id="de" date="20261129174541" status="3">DeepL-API-Schlüssel (Eingabe ist sichtbar; mit Enter abschließen):</lang>
+      </row>
+      <row id="DeepL API key stored in the credential manager." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>DeepL API key stored in the credential manager.</native>
+        <lang id="de" date="20261129174541" status="3">DeepL-API-Schlüssel in der Anmeldeinformationsverwaltung gespeichert.</lang>
+      </row>
+      <row id="The stored DeepL API key was removed." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>The stored DeepL API key was removed.</native>
+        <lang id="de" date="20261129174541" status="3">Der gespeicherte DeepL-API-Schlüssel wurde entfernt.</lang>
+      </row>
+      <row id="The environment variable {env} is still set and is used." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>The environment variable {env} is still set and is used.</native>
+        <lang id="de" date="20261129174541" status="3">Die Umgebungsvariable {env} ist weiterhin gesetzt und wird verwendet.</lang>
+      </row>
+      <row id="DeepL API key: {key} ({source})" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>DeepL API key: {key} ({source})</native>
+        <lang id="de" date="20261129174541" status="3">DeepL-API-Schlüssel: {key} ({source})</lang>
+      </row>
+      <row id="Source languages:" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Source languages:</native>
+        <lang id="de" date="20261129174541" status="3">Ausgangssprachen:</lang>
+      </row>
+      <row id="Target languages:" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Target languages:</native>
+        <lang id="de" date="20261129174541" status="3">Zielsprachen:</lang>
+      </row>
+      <row id="DeepL: {cells} cells, {texts} texts, {characters} characters" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>DeepL: {cells} cells, {texts} texts, {characters} characters</native>
+        <lang id="de" date="20261129174541" status="3">DeepL: {cells} Zellen, {texts} Texte, {characters} Zeichen</lang>
+      </row>
+      <row id="DeepL: {details}" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>DeepL: {details}</native>
+        <lang id="de" date="20261129174541" status="3">DeepL: {details}</lang>
+      </row>
+      <row id="No DeepL API key: requests are sent to the endpoint without a key." state="0" created="20261130102018" note="DeepL (machine translation)" notereadonly="1">
+        <native>No DeepL API key: requests are sent to the endpoint without a key.</native>
+        <lang id="de" date="20261130102018" status="3">Kein DeepL-API-Schlüssel: Anfragen gehen ohne Schlüssel an den Endpunkt.</lang>
+      </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261129141559">
+  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261130101928">
     <outputfile dir="." localized="&lt;iso&gt;-gui.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-gui.tsv" state="0" created="20261103155355">
       <row id="Information" created="20261103155355" note="Application, log" notereadonly="1">
@@ -2866,6 +3030,126 @@
       <row id="Takes effect on the next scan; rows no longer scanned become unused." created="20261120233557" note="Custom data (pictures, binary data)" notereadonly="1">
         <native>Takes effect on the next scan; rows no longer scanned become unused.</native>
         <lang id="de" date="20261120233557" status="3">Wirkt beim nächsten Scan; nicht mehr gescannte Zeilen werden unbenutzt.</lang>
+      </row>
+      <row id="Translate with DeepL…" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Translate with DeepL…</native>
+        <lang id="de" date="20261129174541" status="3">Mit DeepL übersetzen…</lang>
+      </row>
+      <row id="Translate with DeepL" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Translate with DeepL</native>
+        <lang id="de" date="20261129174541" status="3">Mit DeepL übersetzen</lang>
+      </row>
+      <row id="DeepL translates the cells and sets them to &quot;Auto translated&quot;, or to &quot;Best guess&quot; if placeholders, tags or line breaks did not come back exactly. The texts are sent to DeepL and use the characters of your DeepL plan." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>DeepL translates the cells and sets them to "Auto translated", or to "Best guess" if placeholders, tags or line breaks did not come back exactly. The texts are sent to DeepL and use the characters of your DeepL plan.</native>
+        <lang id="de" date="20261129174541" status="3">DeepL übersetzt die Zellen und setzt sie auf „Automatisch übersetzt“, oder auf „Vermutung“, wenn Platzhalter, Tags oder Zeilenumbrüche nicht genau zurückkamen. Die Texte werden an DeepL gesendet und verbrauchen die Zeichen Ihres DeepL-Tarifs.</lang>
+      </row>
+      <row id="Take exact matches of the translation memory first" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Take exact matches of the translation memory first</native>
+        <lang id="de" date="20261129174541" status="3">Zuerst exakte Treffer aus dem Translation Memory übernehmen</lang>
+      </row>
+      <row id="Formality:" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Formality:</native>
+        <lang id="de" date="20261129174541" status="3">Anrede:</lang>
+      </row>
+      <row id="Glossary ID:" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Glossary ID:</native>
+        <lang id="de" date="20261129174541" status="3">Glossar-ID:</lang>
+      </row>
+      <row id="Send row comments as context (not billed)" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Send row comments as context (not billed)</native>
+        <lang id="de" date="20261129174541" status="3">Zeilenkommentare als Kontext senden (wird nicht berechnet)</lang>
+      </row>
+      <row id="At most {cells} cells with {characters} characters are sent to DeepL." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>At most {cells} cells with {characters} characters are sent to DeepL.</native>
+        <lang id="de" date="20261129174541" status="3">Höchstens {cells} Zellen mit {characters} Zeichen werden an DeepL gesendet.</lang>
+      </row>
+      <row id="Please wait until the current DeepL request has finished." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Please wait until the current DeepL request has finished.</native>
+        <lang id="de" date="20261129174541" status="3">Bitte warten Sie, bis die laufende DeepL-Anfrage beendet ist.</lang>
+      </row>
+      <row id="The DeepL request ended unexpectedly." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>The DeepL request ended unexpectedly.</native>
+        <lang id="de" date="20261129174541" status="3">Die DeepL-Anfrage wurde unerwartet beendet.</lang>
+      </row>
+      <row id="Another project was opened in the meantime: the translations of DeepL were discarded." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Another project was opened in the meantime: the translations of DeepL were discarded.</native>
+        <lang id="de" date="20261129174541" status="3">Zwischenzeitlich wurde ein anderes Projekt geöffnet: Die Übersetzungen von DeepL wurden verworfen.</lang>
+      </row>
+      <row id="DeepL: {done} of {total} texts" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>DeepL: {done} of {total} texts</native>
+        <lang id="de" date="20261129174541" status="3">DeepL: {done} von {total} Texten</lang>
+      </row>
+      <row id="cancelling…" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>cancelling…</native>
+        <lang id="de" date="20261129174541" status="3">wird abgebrochen…</lang>
+      </row>
+      <row id="Asking DeepL…" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Asking DeepL…</native>
+        <lang id="de" date="20261129174541" status="3">DeepL wird gefragt…</lang>
+      </row>
+      <row id="Create an API key in your DeepL account (DeepL API Free or Pro, &quot;API Keys&quot;) and paste it here. Susi checks it with DeepL and stores it in the credential manager of the operating system, not in the project or the settings." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Create an API key in your DeepL account (DeepL API Free or Pro, "API Keys") and paste it here. Susi checks it with DeepL and stores it in the credential manager of the operating system, not in the project or the settings.</native>
+        <lang id="de" date="20261129174541" status="3">Erstellen Sie in Ihrem DeepL-Konto (DeepL API Free oder Pro, „API-Schlüssel“) einen API-Schlüssel und fügen Sie ihn hier ein. Susi prüft ihn bei DeepL und speichert ihn in der Anmeldeinformationsverwaltung des Betriebssystems, nicht im Projekt und nicht in den Einstellungen.</lang>
+      </row>
+      <row id="No DeepL API key is stored yet." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>No DeepL API key is stored yet.</native>
+        <lang id="de" date="20261129174541" status="3">Es ist noch kein DeepL-API-Schlüssel gespeichert.</lang>
+      </row>
+      <row id="The environment variable {env} takes precedence over a stored key." state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>The environment variable {env} takes precedence over a stored key.</native>
+        <lang id="de" date="20261129174541" status="3">Die Umgebungsvariable {env} hat Vorrang vor einem gespeicherten Schlüssel.</lang>
+      </row>
+      <row id="New key:" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>New key:</native>
+        <lang id="de" date="20261129174541" status="3">Neuer Schlüssel:</lang>
+      </row>
+      <row id="Show characters used" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Show characters used</native>
+        <lang id="de" date="20261129174541" status="3">Verbrauchte Zeichen anzeigen</lang>
+      </row>
+      <row id="Remove stored key" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Remove stored key</native>
+        <lang id="de" date="20261129174541" status="3">Gespeicherten Schlüssel entfernen</lang>
+      </row>
+      <row id="Check and store" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Check and store</native>
+        <lang id="de" date="20261129174541" status="3">Prüfen und speichern</lang>
+      </row>
+      <row id="Suggest a translation" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Suggest a translation</native>
+        <lang id="de" date="20261129174541" status="3">Übersetzung vorschlagen</lang>
+      </row>
+      <row id="Sends the original to DeepL" state="0" created="20261129174541" note="DeepL (machine translation)" notereadonly="1">
+        <native>Sends the original to DeepL</native>
+        <lang id="de" date="20261129174541" status="3">Sendet das Original an DeepL</lang>
+      </row>
+      <row id="General" state="0" created="20261130102018" note="DeepL (machine translation)" notereadonly="1">
+        <native>General</native>
+        <lang id="de" date="20261130102018" status="3">Allgemein</lang>
+      </row>
+      <row id="Translation providers" state="0" created="20261130102018" note="DeepL (machine translation)" notereadonly="1">
+        <native>Translation providers</native>
+        <lang id="de" date="20261130102018" status="3">Übersetzungsanbieter</lang>
+      </row>
+      <row id="Endpoint:" state="0" created="20261130102018" note="DeepL (machine translation)" notereadonly="1">
+        <native>Endpoint:</native>
+        <lang id="de" date="20261130102018" status="3">Endpunkt:</lang>
+      </row>
+      <row id="Automatic: api.deepl.com, for Free keys (ending in :fx) api-free.deepl.com. Another server, e.g. a regional endpoint or a proxy, is also used without a key. The environment variable {env} takes precedence." state="0" created="20261130102018" note="DeepL (machine translation)" notereadonly="1">
+        <native>Automatic: api.deepl.com, for Free keys (ending in :fx) api-free.deepl.com. Another server, e.g. a regional endpoint or a proxy, is also used without a key. The environment variable {env} takes precedence.</native>
+        <lang id="de" date="20261130102018" status="3">Automatisch: api.deepl.com, für Free-Schlüssel (Endung :fx) api-free.deepl.com. Ein anderer Server, z. B. ein regionaler Endpunkt oder ein Proxy, wird auch ohne Schlüssel verwendet. Die Umgebungsvariable {env} hat Vorrang.</lang>
+      </row>
+      <row id="API key and endpoint…" state="0" created="20261130102018" note="DeepL (machine translation)" notereadonly="1">
+        <native>API key and endpoint…</native>
+        <lang id="de" date="20261130102018" status="3">API-Schlüssel und Endpunkt…</lang>
+      </row>
+      <row id="Tools › Options… › Translation providers" state="0" created="20261130102018" note="DeepL (machine translation)" notereadonly="1">
+        <native>Tools › Options… › Translation providers</native>
+        <lang id="de" date="20261130102018" status="3">Extras › Einstellungen… › Übersetzungsanbieter</lang>
+      </row>
+      <row id="Only the language {lang}" state="0" created="20261130102018" note="DeepL (machine translation)" notereadonly="1">
+        <native>Only the language {lang}</native>
+        <lang id="de" date="20261130102018" status="3">Nur die Sprache {lang}</lang>
       </row>
     </node>
   </source>

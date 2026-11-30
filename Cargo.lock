@@ -3943,6 +3943,7 @@ dependencies = [
  "rfd",
  "serde_json",
  "susi-core",
+ "susi-deepl",
  "susi-workflow",
  "winresource",
 ]
@@ -3953,6 +3954,7 @@ version = "0.20.1"
 dependencies = [
  "serde_json",
  "susi-core",
+ "susi-deepl",
  "susi-mcp",
  "susi-workflow",
  "tempfile",
@@ -3981,6 +3983,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "susi-deepl"
+version = "0.20.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "susi-core",
+ "susi-workflow",
+ "tempfile",
+ "ureq",
+]
+
+[[package]]
 name = "susi-mcp"
 version = "0.20.1"
 dependencies = [
@@ -3990,6 +4004,7 @@ dependencies = [
  "serde",
  "serde_json",
  "susi-core",
+ "susi-deepl",
  "susi-workflow",
  "tempfile",
  "thiserror 2.0.21",

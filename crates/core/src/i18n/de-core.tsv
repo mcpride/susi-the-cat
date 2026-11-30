@@ -134,3 +134,26 @@ write method	All	Alle
 	The translated picture ({translation}) differs from the original ({original}).	Das übersetzte Bild ({translation}) weicht vom Original ab ({original}).
 	Linked file {file} not found	Verknüpfte Datei {file} nicht gefunden
 	Translation read from its changed linked file: {row} ({lang})	Übersetzung aus der geänderten verknüpften Datei gelesen: {row} ({lang})
+
+# DeepL (machine translation)
+	No DeepL API key: store one (Tools > Options… > Translation providers, susi-cli deepl login) or set the environment variable {env}.	Kein DeepL-API-Schlüssel: Speichern Sie einen (Extras > Einstellungen… > Übersetzungsanbieter, susi-cli deepl login) oder setzen Sie die Umgebungsvariable {env}.
+	The endpoint must be a URL starting with https:// (or http://).	Der Endpunkt muss eine URL sein, die mit https:// (oder http://) beginnt.
+	DeepL rejected the API key (403): {message}	DeepL hat den API-Schlüssel abgelehnt (403): {message}
+	The DeepL character quota of this billing period is used up (456).	Das DeepL-Zeichenkontingent dieses Abrechnungszeitraums ist aufgebraucht (456).
+	DeepL error {status}: {message}	DeepL-Fehler {status}: {message}
+	Connection to DeepL failed: {error}	Verbindung zu DeepL fehlgeschlagen: {error}
+	Unexpected answer of DeepL: {error}	Unerwartete Antwort von DeepL: {error}
+	{plan}: {used} of {limit} characters used in this billing period	{plan}: {used} von {limit} Zeichen in diesem Abrechnungszeitraum verbraucht
+	environment variable {env}	Umgebungsvariable {env}
+	credential manager	Anmeldeinformationsverwaltung
+	That is not a DeepL API key (Account > API Keys in your DeepL account).	Das ist kein DeepL-API-Schlüssel (Konto > API-Schlüssel in Ihrem DeepL-Konto).
+	Default formality	Standard (DeepL entscheidet)
+	More formal (e.g. German "Sie")	Förmlicher (im Deutschen „Sie“)
+	Less formal (e.g. German "du")	Informeller (im Deutschen „du“)
+	{translated} translated, {guess} as best guess, {failed} failed ({characters} characters billed)	{translated} übersetzt, {guess} als Vermutung, {failed} fehlgeschlagen ({characters} Zeichen berechnet)
+@plural	{n} ICU message with plural or select cases was not sent to DeepL (translate it yourself)|{n} ICU messages with plural or select cases were not sent to DeepL (translate them yourself)	{n} ICU-Nachricht mit Plural- oder Auswahlfällen wurde nicht an DeepL gesendet (bitte selbst übersetzen)|{n} ICU-Nachrichten mit Plural- oder Auswahlfällen wurden nicht an DeepL gesendet (bitte selbst übersetzen)
+@plural	{n} text without words was skipped (placeholders, numbers or punctuation only)|{n} texts without words were skipped (placeholders, numbers or punctuation only)	{n} Text ohne Wörter wurde übersprungen (nur Platzhalter, Zahlen oder Satzzeichen)|{n} Texte ohne Wörter wurden übersprungen (nur Platzhalter, Zahlen oder Satzzeichen)
+@plural	{n} cell was changed meanwhile and is left as it is|{n} cells were changed meanwhile and are left as they are	{n} Zelle wurde zwischenzeitlich geändert und bleibt, wie sie ist|{n} Zellen wurden zwischenzeitlich geändert und bleiben, wie sie sind
+	DeepL does not support these languages: {langs}	DeepL unterstützt diese Sprachen nicht: {langs}
+	The translation with DeepL was cancelled.	Die Übersetzung mit DeepL wurde abgebrochen.
+	ICU messages with plural or select cases are not sent to DeepL.	ICU-Nachrichten mit Plural- oder Auswahlfällen werden nicht an DeepL gesendet.

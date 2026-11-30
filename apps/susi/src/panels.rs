@@ -144,6 +144,7 @@ fn menu_bar(app: &mut SusiApp, ui: &mut egui::Ui) {
         row_menu(app, ui, &mut acts);
         ui.menu_button(t("Translation"), |ui| {
             cmd(ui, &mut acts, t("Translate with translation memory…"), Action::TmTranslate);
+            cmd(ui, &mut acts, t("Translate with DeepL…"), Action::DeeplTranslate);
             cmd(ui, &mut acts, t("Save to translation memory"), Action::SaveToTm);
             cmd(ui, &mut acts, t("Translate duplicate strings"), Action::TranslateDuplicates);
             ui.separator();
@@ -296,6 +297,7 @@ pub fn column_items(ui: &mut egui::Ui, acts: &mut Vec<Action>, langs: &[String],
     let target = lang.map(str::to_string);
     ui.menu_button(t("Status"), |ui| status_buttons(ui, acts, |s| Action::SetStatusIn(Scope::View, target.clone(), s)));
     copy_from_menu(ui, acts, langs, lang, |from| Action::CopyInColumn { from, lang: target.clone() });
+    cmd(ui, acts, t("Translate with DeepL…"), Action::DeeplColumn(target.clone()));
     cmd(ui, acts, t("Clear translation"), Action::ClearColumn(target.clone()));
 }
 
@@ -346,6 +348,9 @@ pub struct RowMenu {
 pub fn row_menu_items(ui: &mut egui::Ui, acts: &mut Vec<Action>, langs: &[String], lang: Option<&str>, m: RowMenu) {
     ui.menu_button(t("Status"), |ui| status_buttons(ui, acts, Action::SetStatus));
     copy_from_menu(ui, acts, langs, lang, Action::CopyIntoCell);
+    if !(m.data_row && !m.several) {
+        cmd(ui, acts, t("Translate with DeepL"), Action::DeeplCells);
+    }
     cmd(ui, acts, if m.several { t("Clear translations…") } else { t("Clear translation") }, Action::ClearTranslation);
     if m.data_row && !m.several {
         ui.menu_button(t("Picture or binary data"), |ui| {
@@ -405,6 +410,7 @@ fn toolbar(app: &mut SusiApp, ui: &mut egui::Ui) {
         ui.separator();
         tool(ui, &mut acts, &format!("✔ {}", t("Validate")), t("Validate translations"), Action::Validate { missing: false });
         tool(ui, &mut acts, "🗄 TM", t("Translate with translation memory"), Action::TmTranslate);
+        tool(ui, &mut acts, "🌐 DeepL", t("Translate with DeepL"), Action::DeeplTranslate);
         tool(ui, &mut acts, "📊", t("Statistics"), Action::Statistics);
         crate::workflow_ui::toolbar(app, ui, &mut acts);
     });
@@ -427,6 +433,7 @@ fn language_combo(app: &mut SusiApp, ui: &mut egui::Ui) {
 fn status_bar(app: &mut SusiApp, ui: &mut egui::Ui) {
     let mut acts = Vec::new();
     ui.horizontal(|ui| {
+        crate::deepl_ui::status_bar(app, ui);
         crate::workflow_ui::status_bar(app, ui, &mut acts);
         let pos = app.selected_index().map(|i| i + 1).unwrap_or(0);
         ui.label(format!("{pos} / {}", app.rows.len()));

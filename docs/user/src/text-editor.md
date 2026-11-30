@@ -3,6 +3,9 @@
 The tab *Text editor* at the bottom shows everything about the selected text of the current
 language. It opens with the ✏ button above the sheet or with a double-click on a multi-line text.
 
+The text fields share the height of the area at the bottom: to make them taller, drag the upper
+edge of the area with the mouse. Longer texts make a field grow; then the tab scrolls.
+
 ## Left: original and translation
 
 - *Original* shows the text in the original language. It cannot be changed here.
@@ -24,6 +27,8 @@ language. It opens with the ✏ button above the sheet or with a double-click on
 - Below: row status, context, source file and whether the row may be translated.
 - *Translation memory*: translations of equal or similar texts with their similarity in percent.
   *Apply* takes over a suggestion. See [Translation memory](translation-memory.md).
+- *DeepL*: *Suggest a translation* asks DeepL for a translation of the text, *Apply* takes it
+  over. See [Machine translation with DeepL](machine-translation.md).
 
 For pictures and other binary data, the tab shows the pictures instead, see
 [Pictures and binary data](pictures.md).

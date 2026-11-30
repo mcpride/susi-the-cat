@@ -38,7 +38,7 @@ pub fn general(version: &str) -> String {
         ("removepseudo", t("Remove pseudo translation")),
         ("report", t("Create a project report (.html, .txt, .json)")),
         ("scan", t("Scan the project")),
-        ("translate", t("Translate with the translation memory")),
+        ("translate", t("Translate with the translation memory or DeepL")),
         ("validate", t("Validate translations")),
     ];
     let susi_tasks = [
@@ -48,6 +48,7 @@ pub fn general(version: &str) -> String {
         ("workflow", t("Git workflow: get, save and publish translations")),
         ("screenshot", t("Manage screenshots of rows (context for translators)")),
         ("copy", t("Copy the original or another language")),
+        ("deepl", t("DeepL API key, characters used and languages")),
     ];
     let options = [
         ("-q", t("Quiet mode. Only errors are shown.")),
@@ -246,13 +247,32 @@ pub fn task(name: &str) -> String {
         "scan" => page("susi-cli scan [options] project.slp", t("Scans the sources (new, changed and unused strings)."), &filter_opts(), &[]),
         "translate" => page(
             "susi-cli translate [options] project.slp",
-            t("Translates untranslated rows from the translation memory (TMX).\nExact matches get the status \"Auto translated\", fuzzy ones \"Best guess\"."),
+            t(
+                "Translates untranslated rows from the translation memory (TMX) or with DeepL.\nExact TM matches get the status \"Auto translated\", fuzzy ones \"Best guess\".\nDeepL translations get \"Auto translated\", or \"Best guess\" if placeholders, tags or\nline breaks did not come back exactly. ICU plural and select messages are not sent.",
+            ),
             &(lang_opt()
+                + &item(
+                    "-engine:S",
+                    t("tm (default), deepl, or tm,deepl: the translation memory first, DeepL\nfor the rest. DeepL needs an API key (see: susi-cli deepl -h)."),
+                )
                 + &item("-tm:file", t("TMX file (default: settings, %APPDATA%\\susi\\susi-tm.tmx)"))
                 + &item("-fuzzy:N", t("Use fuzzy matches from N % (50..100)."))
-                + &overwrite_opt()
-                + &item("-engine:S", t("Only \"tm\" is supported."))),
-            &[],
+                + &item("-formality:S", t("DeepL: default, more (formal) or less (informal).\nDefault: the last choice in the Susi GUI."))
+                + &item("-glossary:ID", t("DeepL: id of a DeepL glossary."))
+                + &item("-context:B", t("DeepL: send row comments as context (true/false).\nDefault: the last choice in the Susi GUI."))
+                + &overwrite_opt()),
+            &["susi-cli translate -engine:tm,deepl -lang:de,fr app.slp", "susi-cli translate -engine:deepl -formality:less -lang:de app.slp"],
+        ),
+        "deepl" => page(
+            "susi-cli deepl [action...]",
+            t(
+                "DeepL API key and account. The key is taken from the environment variable\nDEEPL_AUTH_KEY, otherwise from git's credential helper (Windows Credential Manager);\nit is never written to a file. Free keys (ending in :fx) use api-free.deepl.com; another\nserver is set in the options of the GUI (Translation providers) or with SUSI_DEEPL_URL.",
+            ),
+            &(item("status", t("Shows the key in use and the characters used (default)."))
+                + &item("login", t("Asks for a key, checks it with DeepL and stores it in the\ncredential manager."))
+                + &item("logout", t("Removes the stored key."))
+                + &item("languages", t("Lists the languages DeepL translates from and into."))),
+            &["susi-cli deepl login", "susi-cli deepl status", "susi-cli translate -engine:deepl -lang:de app.slp"],
         ),
         "validate" => page(
             "susi-cli validate [options] project.slp",

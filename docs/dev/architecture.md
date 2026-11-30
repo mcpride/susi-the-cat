@@ -14,9 +14,10 @@ Contents:
 5. [Command line (`susi-cli`)](#5-command-line-susi-cli)
 6. [MCP server (`susi-mcp`)](#6-mcp-server-susi-mcp)
 7. [Git workflow (`susi-workflow`)](#7-git-workflow-susi-workflow)
-8. [Cross-cutting concerns](#8-cross-cutting-concerns)
-9. [Testing](#9-testing)
-10. [Build, CI and release](#10-build-ci-and-release)
+8. [Machine translation (`susi-deepl`)](#8-machine-translation-susi-deepl)
+9. [Cross-cutting concerns](#9-cross-cutting-concerns)
+10. [Testing](#10-testing)
+11. [Build, CI and release](#11-build-ci-and-release)
 
 ---
 
@@ -25,7 +26,8 @@ Contents:
 Susi is a set of local, offline-first programs that read and write Sisulizer-compatible project
 files (`.slp`) and the source and localized files those projects reference. There is no Susi
 server and no database: all state lives in files. Network access only happens for the optional git
-workflow (git remote and the GitLab/GitHub REST API).
+workflow (git remote and the GitLab/GitHub REST API) and the optional machine translation with
+the DeepL API.
 
 ```mermaid
 flowchart LR
@@ -51,6 +53,7 @@ flowchart LR
     gitbin["git CLI and<br/>credential helper"]
     remote[("Git remote")]
     forge["GitLab / GitHub<br/>REST API"]
+    deepl["DeepL API"]
 
     translator --> gui
     developer --> cli
@@ -58,6 +61,7 @@ flowchart LR
     apps --> fs
     apps -- "optional workflow" --> gitbin
     apps -- "HTTPS, optional workflow" --> forge
+    apps -- "HTTPS, optional machine translation" --> deepl
     gitbin -- "fetch / push" --> remote
 ```
 
@@ -83,17 +87,23 @@ flowchart TB
     subgraph crates_dir["crates/"]
         mcp["susi-mcp<br/>rmcp, tokio, schemars"]
         wf["susi-workflow<br/>toml, ureq + rustls"]
+        dl["susi-deepl<br/>ureq + rustls"]
         core["susi-core<br/>quick-xml, serde_json, calamine,<br/>rust_xlsxwriter, chrono, glob"]
     end
     xtask["xtask<br/>build automation: resvg, ico"]
 
     gui --> core
     gui --> wf
+    gui --> dl
     cli --> core
     cli --> wf
+    cli --> dl
     cli --> mcp
     mcp --> core
     mcp --> wf
+    mcp --> dl
+    dl --> wf
+    dl --> core
     wf --> core
 ```
 
@@ -101,6 +111,7 @@ flowchart TB
 |-----------------|-----------------|--------------------------------------------------------------------------------------------------|
 | `crates/core`   | `susi-core`     | Project model, `.slp` persistence, file formats (scan/build), TM, exchange, validation, statistics, pseudo translation, filters, settings, UI localization |
 | `crates/workflow` | `susi-workflow` | Git workflow for translators: fetch, save to a personal branch, merge/pull requests            |
+| `crates/deepl`  | `susi-deepl`    | Machine translation with the DeepL API: protected placeholders and markup, key in the credential manager |
 | `crates/mcp`    | `susi-mcp`      | MCP server (rmcp) exposing a project session as tools                                            |
 | `apps/susi`     | `susi`          | Desktop GUI (egui immediate mode)                                                                |
 | `apps/susi-cli` | `susi-cli`      | Command line front end; also hosts the MCP server (`mcp` task)                                   |
@@ -113,6 +124,8 @@ Dependency rules:
 - `susi-core` depends on no other workspace crate. Everything else builds on it.
 - `susi-workflow` only needs the project model from `susi-core` (to know which files belong to a
   project); it knows nothing about the GUI, CLI or MCP.
+- `susi-deepl` uses the project model of `susi-core` and only the credential helper access of
+  `susi-workflow` (`secret`, `git`); it knows nothing about the front ends either.
 - The front ends (`susi`, `susi-cli`, `susi-mcp`) orchestrate: they call `susi-core` operations and
   `susi-workflow` actions, but contain no format or git logic of their own.
 - `xtask` is a standalone build helper and is not linked into any shipped binary.
@@ -343,6 +356,7 @@ lives in one struct, `SusiApp` (`app.rs`); the UI is re-rendered from that state
 | `dialogs.rs`     | Modal dialogs: languages, add source, source/row properties, export, import, TM, pseudo, options |
 | `actions.rs`     | `Action` enum and `run_actions`: the only place that mutates the project         |
 | `workflow_ui.rs` | Git workflow state display, background jobs and the workflow dialogs           |
+| `deepl_ui.rs`    | DeepL: dialog *Translate with DeepL* (also for a column), translating the selected cells, group *DeepL* of the options (key looked up in a background thread, endpoint), background job with progress and cancel in the status bar, suggestion in the editor |
 | `shots.rs`       | Screenshots: bottom tab with marked areas, paste and drag & drop, screenshot manager |
 | `data_ui.rs`     | Pictures and binary data: editor tab with previews or hex dump, load/link/save files, cell texts |
 | `watch.rs`       | Watch of the open `.slp`: a background thread polls modification time and size, the UI compares content hashes and asks to reload (*Project changed*) |
@@ -366,7 +380,7 @@ flowchart TD
     start(["eframe calls SusiApp::ui"]) --> lang["Set UI language for this thread"]
     lang --> close["handle_close_request<br/>unsaved-changes guard"]
     close --> keys["handle_shortcuts<br/>push Actions"]
-    keys --> poll["workflow_ui::poll<br/>collect finished git job"]
+    keys --> poll["workflow_ui::poll, deepl_ui::poll<br/>collect finished git and DeepL jobs"]
     poll --> watch["watch::poll<br/>project file changed by another program?"]
     watch --> stale{"rows_stale?"}
     stale -- yes --> refresh["refresh_rows<br/>apply RowFilter and sort"]
@@ -413,6 +427,7 @@ can replace SlMake in existing build pipelines.
 | `tasks.rs`    | One function per task; `Output` message sink with SlMake semantics          |
 | `workflow.rs` | `workflow` task: `init`, `config`, `status`, `fetch`, `save`, `publish`, `login`, `logout` |
 | `screenshot.rs` | `screenshot` task: `list`, `add`, `link`, `unlink`, `remove`, `prune`, `refresh`, `import` |
+| `deepl.rs`    | `deepl` task: `status`, `login`, `logout`, `languages` (needs no project); `translate -engine:deepl` is in `tasks.rs` |
 
 ```mermaid
 flowchart TD
@@ -461,7 +476,7 @@ flowchart LR
     session --> wf
 ```
 
-- `server.rs` declares the 31 tools with `#[tool]` attributes and input structs deriving
+- `server.rs` declares the 33 tools with `#[tool]` attributes and input structs deriving
   `JsonSchema`; each tool locks the session and delegates.
 - `session.rs` returns `serde_json::Value` results and is unit-testable without a transport.
   `get_screenshot` is the only tool with image content (base64 PNG/JPEG plus a JSON text).
@@ -478,6 +493,7 @@ flowchart LR
 | Pictures, binary data | `get_picture`, `load_translation_file`                            |
 | Operations    | `scan`, `build`, `validate`, `statistics`, `fill_pseudo`                    |
 | TM / exchange | `tm_translate`, `tm_lookup`, `tm_save`, `export`, `import`                  |
+| Machine translation | `deepl_translate`, `deepl_usage`                                      |
 | Git workflow  | `workflow_status`, `workflow_fetch`, `workflow_save`, `workflow_publish`    |
 
 ---
@@ -588,9 +604,53 @@ the default branch. Nothing a translator did is lost silently.
 
 ---
 
-## 8. Cross-cutting concerns
+## 8. Machine translation (`susi-deepl`)
 
-### 8.1 File fidelity
+`susi-deepl` translates project cells with the [DeepL API](https://developers.deepl.com/) (Free
+keys ending in `:fx` use `api-free.deepl.com`, others `api.deepl.com`). GUI, CLI and MCP share it.
+
+| Module         | Responsibility                                                                 |
+|----------------|--------------------------------------------------------------------------------|
+| `client.rs`    | `POST /v2/translate`, `GET /v2/usage`, `GET /v3/languages` (fallback `/v2/languages`); repeats requests on 429/5xx with doubling pauses (`Retry-After` respected); maps 403/456 to typed errors; server: `SUSI_DEEPL_URL`, the configured endpoint, otherwise by the key's plan; no `Authorization` header without key |
+| `key.rs`       | API key: `DEEPL_AUTH_KEY`, otherwise git's credential helper (user `susi-deepl`, host `api.deepl.com`, via `susi_workflow::secret`); `client(endpoint)` works without key only for a custom endpoint |
+| `langs.rs`     | Project language → DeepL code from the live language list (`en` → `en-US`, `pt` → `pt-PT`, `zh.tra` → `zh-Hant`, `es-MX` → `es-419`, `de-CH` → `de`); `ß` → `ss` for `de-CH`/`de-LI` |
+| `markup.rs`    | Texts as XML for `tag_handling=xml`: placeholders, escapes, entities and single tags become `<x id="N"/>`, tag pairs `<g id="N">…</g>`; white space and `&` hotkeys (RESX, Qt) are removed and re-applied; the answer is checked (every id once, same number of line breaks) |
+| `translate.rs` | `plan` → `run` → `apply` (below); `suggest` for a single text                   |
+
+```mermaid
+sequenceDiagram
+    participant UI as Front end (UI thread)
+    participant W as Worker thread
+    participant D as DeepL API
+    UI->>UI: plan(project, options, rows): cells, same original sent once, ICU plural/select skipped
+    UI->>W: spawn with the Plan (no access to the project)
+    W->>D: GET /v3/languages (once per client)
+    loop per (source, target, context): requests of up to 50 texts
+        W->>D: POST /v2/translate (tag_handling=xml, preserve_formatting, formality prefer_*)
+        D-->>W: translations, billed characters
+        W->>W: restore placeholders and tags; Progress.done += n; stop if Progress.cancel
+    end
+    W-->>UI: Outcome (mpsc channel)
+    UI->>UI: apply: write Auto translated / Best guess, skip cells changed meanwhile
+```
+
+- Rows marked *Do not translate*, excluded rows and pictures/binary data are skipped like in the
+  TM. With row comments as context, a commented row gets its own request (DeepL's `context`
+  parameter applies to a whole request and is not billed).
+- Errors after which no request can succeed (no key, 403, 456, connection) stop the run; if
+  translations were already received, they are applied and the error is listed. Other errors
+  (e.g. a glossary without the language pair) stop only that language.
+- `susi-cli translate -engine:tm,deepl` and the GUI option *Take exact matches of the translation
+  memory first* pass the cells the TM had no match for (`TranslateReport::missed`) to
+  `plan_cells`.
+- Tests use a local HTTP stand-in (`crates/deepl/tests/deepl.rs`; `SUSI_DEEPL_URL` for the CLI
+  executable) and never reach DeepL.
+
+---
+
+## 9. Cross-cutting concerns
+
+### 9.1 File fidelity
 
 Compatibility with existing Sisulizer projects is the central constraint:
 
@@ -610,7 +670,7 @@ Compatibility with existing Sisulizer projects is the central constraint:
   fixture `testdata/projects/custom-data/`. Linked files are compared by content, so checkouts do
   not change the project.
 
-### 8.2 User interface localization
+### 9.2 User interface localization
 
 - Texts in the code are English and serve as lookup keys: `t("...")`, `tf!("... {x}", x = ..)`,
   `trn(n, one, other)`, `tr_ctx(context, ...)`.
@@ -620,7 +680,7 @@ Compatibility with existing Sisulizer projects is the central constraint:
   threads; the MCP server keeps English.
 - Susi maintains its own catalogs as a Susi project (`i18n/susi-i18n.slp` with TSV sources).
 
-### 8.3 Configuration and stored data
+### 9.3 Configuration and stored data
 
 | What                     | Location                                         | Written by                |
 |--------------------------|--------------------------------------------------|---------------------------|
@@ -630,11 +690,13 @@ Compatibility with existing Sisulizer projects is the central constraint:
 | Workflow configuration   | user, `.susi/workflow.toml`, `.git/susi/workflow.local.toml` | developer, `workflow init` |
 | Merge request cache      | `.git/susi/merge-requests.json`                  | `susi-workflow`           |
 | Forge token              | git credential helper (Windows Credential Manager) or `SUSI_FORGE_TOKEN` | *Sign in*, `workflow login` |
+| DeepL API key            | git credential helper (user `susi-deepl`, `https://api.deepl.com`) or `DEEPL_AUTH_KEY` | Options, tab *Translation providers*; `deepl login` |
+| DeepL endpoint, last choices | `settings.json` (`deepl`: `endpoint`, `formality`, `glossary`, `use_comments`, `tm_first`; never the key); `SUSI_DEEPL_URL` overrides the endpoint | GUI |
 | UI language override     | `SUSI_LANG`, CLI `-uilang:`                      | user                      |
 | Screenshots              | `<project>.files/screenshots.json` and `screenshots/` next to the `.slp` | GUI, CLI, MCP (with the project) |
 | Linked translation files | anywhere, `filename` relative to the `.slp` (pictures and binary data) | translator; read by GUI, CLI, MCP |
 
-### 8.4 Error handling and code rules
+### 9.4 Error handling and code rules
 
 - Library errors are typed with `thiserror` (`susi_core::Error`, `susi_workflow::Error`) and
   converted to messages at the front ends.
@@ -642,7 +704,7 @@ Compatibility with existing Sisulizer projects is the central constraint:
   `unreachable!`; `unsafe` code is forbidden workspace-wide.
 - Clippy denies high cognitive complexity, too many arguments and wildcard imports.
 
-### 8.5 Security
+### 9.5 Security
 
 - Configuration files hold only token *references*; values that look like tokens (`glpat-…`,
   `ghp_…`, `github_pat_…`) are rejected.
@@ -652,12 +714,16 @@ Compatibility with existing Sisulizer projects is the central constraint:
   company CAs work without extra configuration.
 - The workflow commits only files that belong to the project, never other changes in the working
   copy.
+- The DeepL API key is never written to a file of Susi; error messages and `Debug` output show it
+  shortened (`279a…42a0:fx`). A key is stored only after DeepL accepted it (`/v2/usage`).
+- Texts leave the machine only when the user starts a DeepL translation (or suggestion); the
+  original, its row comment (optional context) and nothing else of the project are sent.
 
-### 8.6 Concurrency
+### 9.6 Concurrency
 
 | Front end | Model                                                                                     |
 |-----------|-------------------------------------------------------------------------------------------|
-| GUI       | Single UI thread; at most one git worker thread, results returned through an `mpsc` channel; one thread polling the project file, which only wakes the UI (`request_repaint`) |
+| GUI       | Single UI thread; at most one git worker thread and one DeepL worker thread, results returned through `mpsc` channels; one thread polling the project file, which only wakes the UI (`request_repaint`) |
 | CLI       | Sequential tasks on the main thread                                                       |
 | MCP       | Multi-threaded tokio runtime; tool calls serialized by `Arc<Mutex<Session>>`              |
 
@@ -666,7 +732,7 @@ language.
 
 ---
 
-## 9. Testing
+## 10. Testing
 
 | Level             | Location                          | What it covers                                                        |
 |-------------------|-----------------------------------|-----------------------------------------------------------------------|
@@ -675,6 +741,7 @@ language.
 | Round trip        | `crates/core/tests/samples.rs`    | Load and save all `.slp` fixtures, byte-identical or stable           |
 | Custom data       | `crates/core/tests/custom_data.rs` | RESX pictures and binary data: scan and build compared with Sisulizer's results, linked files, excluded types |
 | Workflow          | `crates/workflow/tests/flow.rs`   | End to end with real git repositories (bare "server", developer and translator clones) and a fake `Forge` |
+| DeepL             | `crates/deepl/tests/deepl.rs`     | Translating projects against a local HTTP stand-in for the DeepL API (batches, retries, errors, options) |
 | MCP               | `crates/mcp/tests/mcp.rs`         | rmcp client against `SusiServer` over an in-memory duplex stream      |
 | CLI               | `apps/susi-cli/tests/cli.rs`      | Task chains and exit codes through `susi_cli::run_with`               |
 | GUI               | `apps/susi/src/tests.rs`          | Headless frames of the full UI against real projects                  |
@@ -684,7 +751,7 @@ runs rustfmt, clippy (`-D warnings`) and all tests.
 
 ---
 
-## 10. Build, CI and release
+## 11. Build, CI and release
 
 ```mermaid
 flowchart LR

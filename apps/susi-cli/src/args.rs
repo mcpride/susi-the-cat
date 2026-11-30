@@ -31,6 +31,7 @@ pub const TASKS: &[&str] = &[
     "workflow",
     "screenshot",
     "copy",
+    "deepl",
 ];
 
 /// SlMake tasks susi does not implement.
@@ -119,7 +120,7 @@ pub fn task_options(task: &str) -> &'static [&'static str] {
         "fillpseudo" | "removepseudo" => &["lang", "overwrite"],
         "report" => &["items", "lang", "since", "until", "datetype"],
         "scan" | "remove" => FILTER,
-        "translate" => &["lang", "engine", "first", "tm", "fuzzy", "overwrite"],
+        "translate" => &["lang", "engine", "first", "tm", "fuzzy", "overwrite", "formality", "glossary", "context"],
         "validate" => &["lang", "original", "all", "default", "name", "check", "since", "until", "datetype", "junit"],
         "savetotm" => &["lang", "tm", "status"],
         "mcp" => &["tm"],
@@ -266,8 +267,9 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
     let last_owner = inv.tasks.iter_mut().rev().find(|t| !t.files.is_empty());
     let project = match last_owner {
         Some(t) => {
-            let only_mcp_arg = t.name == "mcp" && !t.files.last().is_some_and(|f| f.to_ascii_lowercase().ends_with(".slp"));
-            if only_mcp_arg { None } else { t.files.pop() }
+            // `susi-cli mcp` and `susi-cli deepl login` need no project: their arguments are no project.
+            let no_project = matches!(t.name.as_str(), "mcp" | "deepl") && !t.files.last().is_some_and(|f| f.to_ascii_lowercase().ends_with(".slp"));
+            if no_project { None } else { t.files.pop() }
         }
         None => leading.pop(),
     };
@@ -316,6 +318,10 @@ mod tests {
         assert_eq!(i.tasks[0].name, "create");
         let i = p("mcp");
         assert!(i.project.is_none());
+        let i = p("deepl login");
+        assert_eq!((i.tasks[0].files.clone(), i.project), (vec!["login".to_string()], None));
+        assert_eq!(p("deepl status app.slp").project, Some(PathBuf::from("app.slp")));
+        assert_eq!(p("translate -engine:tm;deepl -form:less app.slp").tasks[0].value("formality"), Some("less"));
         assert!(parse(&["export".into(), "-bogus".into(), "a.slp".into()]).is_err());
         assert!(parse(&["exchange".into(), "a.slp".into()]).is_err());
         assert!(parse(&["export".into(), "-s:1".into(), "a.slp".into()]).is_err(), "ambiguous abbreviation");

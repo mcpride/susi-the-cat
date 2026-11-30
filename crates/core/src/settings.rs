@@ -56,6 +56,31 @@ pub struct Settings {
     /// Screenshots in exports (last choice in the export dialog): keyword of
     /// [`crate::exchange::ScreenshotExport`] (`auto`, `none`, `link`, `embed`).
     pub export_screenshots: String,
+    /// Machine translation with DeepL (last choices; the API key is never stored here).
+    pub deepl: DeeplSettings,
+}
+
+/// Choices of the last translation with DeepL, also the defaults of `susi-cli translate -engine:deepl`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeeplSettings {
+    /// `default`, `more` (formal) or `less` (informal).
+    pub formality: String,
+    /// Id of a DeepL glossary; empty = none.
+    pub glossary: String,
+    /// Send the row comment as context (not translated, not billed).
+    pub use_comments: bool,
+    /// Take exact matches of the translation memory first; DeepL translates the rest.
+    pub tm_first: bool,
+    /// Server of the DeepL API (a regional endpoint, a proxy); empty = `api.deepl.com`, or
+    /// `api-free.deepl.com` for Free keys. The environment variable `SUSI_DEEPL_URL` takes precedence.
+    pub endpoint: String,
+}
+
+impl Default for DeeplSettings {
+    fn default() -> Self {
+        Self { formality: "default".into(), glossary: String::new(), use_comments: true, tm_first: true, endpoint: String::new() }
+    }
 }
 
 impl Default for Settings {
@@ -76,6 +101,7 @@ impl Default for Settings {
             ui_language: "auto".into(),
             export_label_language: String::new(),
             export_screenshots: "auto".into(),
+            deepl: DeeplSettings::default(),
         }
     }
 }

@@ -10,8 +10,12 @@ use susi_core::ops::CopyTargets;
 
 use crate::actions::{Action, Scope};
 use crate::app::{BottomTab, SusiApp};
+use crate::deepl_ui::{DeeplDialog, KeyState};
 use crate::dialogs::{ClearColumnDialog, CopyDialog, Dialog, ExportDialog, ImportDialog, PseudoDialog, TmDialog};
+use crate::dialogs::{SettingsDialog, SettingsTab};
 use crate::workflow_ui::{FetchDialog, PublishDialog, SaveDialog, TokenDialog};
+use susi_core::settings::DeeplSettings;
+use susi_deepl::key::KeySource;
 
 fn run(ctx: &egui::Context, app: &mut SusiApp, frames: usize) {
     for _ in 0..frames {
@@ -429,6 +433,18 @@ fn render_all_views_and_dialogs(ui_language: &str) {
         Dialog::RemoveSource(0),
         Dialog::Confirm { then: Action::Exit },
         Dialog::TmTranslate(TmDialog { overwrite: false, fuzzy: true, only_view: false, only_lang: false }),
+        Dialog::Deepl(DeeplDialog::new(&app)),
+        Dialog::Settings(Box::new(SettingsDialog {
+            deepl: KeyState::known(Some(("0123…cdef:fx".into(), KeySource::Environment))),
+            ..SettingsDialog::new(&app.settings, SettingsTab::TranslationProviders)
+        })),
+        Dialog::Settings(Box::new(SettingsDialog {
+            deepl: KeyState::known(None),
+            ..SettingsDialog::new(
+                &Settings { deepl: DeeplSettings { endpoint: "no url".into(), ..Default::default() }, ..Settings::default() },
+                SettingsTab::TranslationProviders,
+            )
+        })),
         Dialog::Pseudo(PseudoDialog { lang: "qps".into(), options: app.settings.pseudo.clone(), overwrite: false }),
         Dialog::Copy(CopyDialog { from: None, lang: "de".into(), rows: app.rows.clone(), targets: CopyTargets { empty: 2, translated: 5 }, overwrite: true }),
         Dialog::Copy(CopyDialog {
@@ -440,7 +456,7 @@ fn render_all_views_and_dialogs(ui_language: &str) {
         }),
         Dialog::ClearColumn(ClearColumnDialog { lang: "de".into(), rows: app.rows.clone(), selection: false }),
         Dialog::ClearColumn(ClearColumnDialog { lang: "de".into(), rows: app.rows[..2].to_vec(), selection: true }),
-        Dialog::Settings(Box::new(app.settings.clone())),
+        Dialog::Settings(Box::new(SettingsDialog::new(&app.settings, SettingsTab::General))),
         Dialog::Export(ExportDialog {
             path: tmp.join("export.xlsx"),
             langs: vec![("de".into(), true)],
@@ -945,4 +961,105 @@ fn project_file_changed_by_another_program() {
     assert!(app.dialog.is_none(), "restored file reported");
     drop(app);
     let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// Translating with DeepL runs in the background; its errors reach the output, nothing is written.
+#[test]
+fn deepl_translation_in_the_background() {
+    let tmp = std::env::temp_dir().join(format!("susi-gui-deepl-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    let ctx = egui::Context::default();
+    let mut app = app_with_fixture(&ctx, &tmp, "en");
+    // No server listens there: the connection fails.
+    app.deepl.client = Some(std::sync::Arc::new(susi_deepl::Client::with_url("0123456789abcdef:fx", "http://127.0.0.1:1")));
+    let langs = app.project.as_ref().unwrap().target_languages();
+    let (lang, other) = (langs[1].clone(), langs[2].clone());
+    app.lang = Some(lang.clone());
+    app.refresh_rows();
+
+    let wait = |app: &mut SusiApp| {
+        assert!(app.deepl.job.is_some(), "the request runs in the background");
+        for _ in 0..1000 {
+            run(&ctx, app, 1);
+            if app.deepl.job.is_none() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(app.deepl.job.is_none(), "the request should have ended");
+        let failed = app.log.iter().filter(|e| e.message.contains("Connection to DeepL failed")).count();
+        app.log.clear();
+        failed
+    };
+
+    // Translation menu: only the current language by default.
+    app.actions.push(Action::DeeplTranslate);
+    run(&ctx, &mut app, 2);
+    assert_eq!(crate::help::topic(&app), "machine-translation");
+    let Some(Dialog::Deepl(mut d)) = app.dialog.take() else { panic!("the DeepL dialog should be open") };
+    assert!(d.only_lang && !d.only_view && d.lang == lang);
+    d.overwrite = true;
+    d.tm_first = false;
+    crate::deepl_ui::start(&mut app, &d);
+    assert_eq!(wait(&mut app), 1);
+
+    // Column menu: the visible rows of that column.
+    app.actions.push(Action::DeeplColumn(Some(other.clone())));
+    run(&ctx, &mut app, 2);
+    let Some(Dialog::Deepl(d)) = app.dialog.take() else { panic!("the DeepL dialog should be open") };
+    assert!(d.only_lang && d.only_view && d.lang == other);
+
+    // Row menu, context menu: the selected cells at once, also those with a translation.
+    let row = app.rows[0].clone();
+    app.select(row);
+    app.actions.push(Action::DeeplCells);
+    run(&ctx, &mut app, 1);
+    assert_eq!(wait(&mut app), 1);
+    assert!(!app.dirty, "nothing was translated");
+
+    // Key and endpoint are on the options tab "Translation providers".
+    app.actions.push(Action::ProviderSettings);
+    run(&ctx, &mut app, 2);
+    assert_eq!(crate::help::topic(&app), "machine-translation");
+    assert!(matches!(&app.dialog, Some(Dialog::Settings(s)) if s.tab == SettingsTab::TranslationProviders));
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// The text fields of the editor share the visible height of the tab: the editor fills it
+/// without scrolling, in a low and in a high bottom panel.
+#[test]
+fn editor_fills_the_height_of_the_tab() {
+    let ctx = egui::Context::default();
+    let mut app = app_with_fixture(&ctx, &std::env::temp_dir(), "en");
+    app.refresh_rows();
+    app.lang = app.project.as_ref().and_then(|p| p.target_languages().get(1).cloned());
+    app.select(app.rows[0].clone());
+    for height in [320.0, 640.0] {
+        let mut used = 0.0;
+        for _ in 0..2 {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))), ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| used = ui.scope(|ui| crate::bottom::editor(&mut app, ui, height)).response.rect.height());
+            out.textures_delta.clear();
+        }
+        assert!(used <= height && used > height - 8.0, "panel {height}: editor {used}");
+    }
+}
+
+/// The DeepL button of the editor is as wide as its text, like *Apply* of the TM suggestions
+/// (the editor's columns would stretch a button to their width).
+#[test]
+fn editor_buttons_are_as_wide_as_their_text() {
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let mut app = app_with_fixture(&ctx, &std::env::temp_dir(), "en");
+    app.refresh_rows();
+    app.lang = app.project.as_ref().and_then(|p| p.target_languages().get(1).cloned());
+    app.select(app.rows[0].clone());
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))), ..Default::default() };
+    let mut out = ctx.run_ui(input, |ui| crate::bottom::editor(&mut app, ui, 400.0));
+    out.textures_delta.clear();
+    let update = out.platform_output.accesskit_update.expect("accessibility tree");
+    let width = update.nodes.iter().find(|(_, n)| n.label() == Some("Suggest a translation")).and_then(|(_, n)| n.bounds()).map(|b| b.width());
+    // A third of the 1400 px wide editor would be about 460 px.
+    assert!(width.is_some_and(|w| w < 250.0), "button width {width:?}");
 }

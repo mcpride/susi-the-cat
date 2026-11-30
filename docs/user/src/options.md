@@ -2,6 +2,8 @@
 
 *Tools › Options…* contains the personal settings. They apply to all projects.
 
+## General
+
 | Setting | Meaning |
 |---|---|
 | *Translation memory (TMX)* | The file of the [translation memory](translation-memory.md). Empty: the default file in the settings folder of Susi. |
@@ -14,6 +16,18 @@
 
 The columns and the dark theme can also be switched in the menu *View*, the user interface
 language in *Tools › User interface language*.
+
+## Translation providers
+
+The group *DeepL* holds the API key and the endpoint for
+[machine translation with DeepL](machine-translation.md):
+
+| Setting | Meaning |
+|---|---|
+| *New key*, *Check and store* | Susi checks the key with DeepL and stores it in the credential manager of the operating system, not in the settings. |
+| *Endpoint* | Empty: the server of DeepL that fits the key. Otherwise another server, for example a regional endpoint or a proxy. |
+| *Show characters used* | How many characters of the current billing period are used. |
+| *Remove stored key* | Removes the key from the credential manager. |
 
 ## Where Susi keeps its settings
 

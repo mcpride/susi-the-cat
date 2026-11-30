@@ -65,6 +65,37 @@ fn credential_fill(git: &Git, url: &str, user: Option<&str>) -> Option<String> {
     out.lines().find_map(|l| l.strip_prefix("password=")).map(str::to_string).filter(|p| !p.is_empty())
 }
 
+/// The secret stored with git's credential helper for `user` at the server `url` (other services
+/// than the forge, e.g. the DeepL API key).
+pub fn fill(git: &Git, url: &str, user: &str) -> Option<String> {
+    credential_fill(git, url, Some(user))
+}
+
+/// Stores `secret` for `user` at `url` with git's credential helper and checks it can be read back;
+/// `env` names the environment variable to use instead when git has no credential helper.
+pub fn store_as(git: &Git, url: &str, user: &str, secret: &str, env: &str) -> Result<()> {
+    let secret = secret.trim();
+    if secret.is_empty() || secret.contains(['\n', '\r']) {
+        return Err(Error::Config(susi_core::i18n::t("Invalid access token").to_string()));
+    }
+    let mut req = credential_request(url, Some(user));
+    req.pop();
+    req.push_str(&format!("password={secret}\n\n"));
+    git.query_input(&["credential", "approve"], req.as_bytes())?;
+    if credential_fill(git, url, Some(user)).as_deref() != Some(secret) {
+        return Err(Error::Config(tf!(
+            "The token could not be stored: git has no credential helper (git config --global credential.helper manager) - alternatively set the environment variable {env}.",
+            env = env
+        )));
+    }
+    Ok(())
+}
+
+/// Removes the secret stored for `user` at `url`.
+pub fn forget_as(git: &Git, url: &str, user: &str) -> Result<()> {
+    git.query_input(&["credential", "reject"], credential_request(url, Some(user)).as_bytes()).map(|_| ())
+}
+
 /// Resolves a token reference for the server at `url`.
 pub fn resolve(r: &TokenRef, git: &Git, url: &str) -> Option<String> {
     let env = |name: &str| std::env::var(name).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
@@ -78,26 +109,12 @@ pub fn resolve(r: &TokenRef, git: &Git, url: &str) -> Option<String> {
 
 /// Stores the token with git's credential helper (user [`CREDENTIAL_USER`]) and checks it can be read back.
 pub fn store(git: &Git, url: &str, token: &str) -> Result<()> {
-    let token = token.trim();
-    if token.is_empty() || token.contains(['\n', '\r']) {
-        return Err(Error::Config(susi_core::i18n::t("Invalid access token").to_string()));
-    }
-    let mut req = credential_request(url, Some(CREDENTIAL_USER));
-    req.pop();
-    req.push_str(&format!("password={token}\n\n"));
-    git.query_input(&["credential", "approve"], req.as_bytes())?;
-    if credential_fill(git, url, Some(CREDENTIAL_USER)).as_deref() != Some(token) {
-        return Err(Error::Config(tf!(
-            "The token could not be stored: git has no credential helper (git config --global credential.helper manager) - alternatively set the environment variable {env}.",
-            env = ENV_TOKEN
-        )));
-    }
-    Ok(())
+    store_as(git, url, CREDENTIAL_USER, token, ENV_TOKEN)
 }
 
 /// Removes the stored token.
 pub fn forget(git: &Git, url: &str) -> Result<()> {
-    git.query_input(&["credential", "reject"], credential_request(url, Some(CREDENTIAL_USER)).as_bytes()).map(|_| ())
+    forget_as(git, url, CREDENTIAL_USER)
 }
 
 #[cfg(test)]

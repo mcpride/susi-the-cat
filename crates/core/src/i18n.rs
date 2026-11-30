@@ -404,7 +404,7 @@ mod tests {
     fn german_catalog_covers_all_sources() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
         let mut files = Vec::new();
-        for d in ["crates/core/src", "crates/mcp/src", "crates/workflow/src", "apps/susi/src", "apps/susi-cli/src"] {
+        for d in ["crates/core/src", "crates/deepl/src", "crates/mcp/src", "crates/workflow/src", "apps/susi/src", "apps/susi-cli/src"] {
             rust_files(&root.join(d), &mut files);
         }
         let mut used = BTreeSet::new();

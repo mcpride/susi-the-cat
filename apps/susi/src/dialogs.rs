@@ -18,6 +18,7 @@ use susi_core::validate;
 
 use crate::actions::Action;
 use crate::app::SusiApp;
+use crate::deepl_ui::{self, DeeplDialog, KeyState};
 use crate::workflow_ui::{self, FetchDialog, PublishDialog, SaveDialog, TokenDialog};
 
 pub struct SourcePropsDialog {
@@ -98,6 +99,28 @@ pub struct CopyDialog {
     pub overwrite: bool,
 }
 
+/// Tabs of the options.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SettingsTab {
+    #[default]
+    General,
+    /// Machine translation services (DeepL): API key, endpoint.
+    TranslationProviders,
+}
+
+/// The options: a copy of the settings (taken over with OK) and the state of the tabs.
+pub struct SettingsDialog {
+    pub settings: Settings,
+    pub tab: SettingsTab,
+    pub deepl: KeyState,
+}
+
+impl SettingsDialog {
+    pub fn new(settings: &Settings, tab: SettingsTab) -> Self {
+        Self { settings: settings.clone(), tab, deepl: KeyState::default() }
+    }
+}
+
 /// Confirmation before clearing the translations of the visible or the selected rows of a language column.
 pub struct ClearColumnDialog {
     pub lang: String,
@@ -128,10 +151,11 @@ pub enum Dialog {
     Export(ExportDialog),
     Import(ImportDialog),
     TmTranslate(TmDialog),
+    Deepl(DeeplDialog),
     Pseudo(PseudoDialog),
     Copy(CopyDialog),
     ClearColumn(ClearColumnDialog),
-    Settings(Box<Settings>),
+    Settings(Box<SettingsDialog>),
     About,
     WorkflowFetch(FetchDialog),
     WorkflowSave(SaveDialog),
@@ -171,6 +195,7 @@ pub fn show(app: &mut SusiApp, ctx: &egui::Context) {
             Dialog::Export(e) => export(app, ui, e),
             Dialog::Import(i) => import(app, ui, i),
             Dialog::TmTranslate(t) => tm_translate(app, ui, t),
+            Dialog::Deepl(d) => deepl_ui::translate_dialog(app, ui, d),
             Dialog::Pseudo(p) => pseudo(app, ui, p),
             Dialog::Copy(c) => copy_cells(app, ui, c),
             Dialog::ClearColumn(c) => clear_column(app, ui, c),
@@ -782,8 +807,39 @@ fn clear_column(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ClearColumnDialog)
     }
 }
 
-fn settings(app: &mut SusiApp, ui: &mut egui::Ui, s: &mut Settings) -> bool {
+fn settings(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut SettingsDialog) -> bool {
     ui.heading(t("Options"));
+    ui.horizontal(|ui| {
+        ui.selectable_value(&mut d.tab, SettingsTab::General, t("General"));
+        ui.selectable_value(&mut d.tab, SettingsTab::TranslationProviders, t("Translation providers"));
+    });
+    ui.separator();
+    match d.tab {
+        SettingsTab::General => general_settings(app, ui, &mut d.settings),
+        SettingsTab::TranslationProviders => deepl_ui::provider_group(app, ui, &mut d.settings.deepl, &mut d.deepl),
+    }
+    let endpoint = susi_deepl::client::normalize_endpoint(&d.settings.deepl.endpoint);
+    match ok_cancel(ui, "OK", endpoint.is_ok()) {
+        Some(true) => {
+            let s = &mut d.settings;
+            s.deepl.endpoint = endpoint.ok().flatten().unwrap_or_default();
+            if s.tm_path != app.settings.tm_path {
+                app.tm = None;
+            }
+            app.settings = s.clone();
+            app.apply_theme(ui.ctx());
+            if let Err(e) = app.settings.save() {
+                app.error(susi_core::tf!("Settings: {error}", error = e));
+            }
+            true
+        }
+        Some(false) => true,
+        None => false,
+    }
+}
+
+/// Tab *General* of the options.
+fn general_settings(app: &mut SusiApp, ui: &mut egui::Ui, s: &mut Settings) {
     let mut tm = s.tm_path.as_ref().map(|p| p.display().to_string()).unwrap_or_default();
     egui::Grid::new("settings").num_columns(2).show(ui, |ui| {
         ui.label(t("Translation memory (TMX):"));
@@ -816,21 +872,6 @@ fn settings(app: &mut SusiApp, ui: &mut egui::Ui, s: &mut Settings) -> bool {
     ui.checkbox(&mut s.show_date_column, t("Show \"Translated on\" column"));
     ui.checkbox(&mut s.dark_mode, t("Dark theme"));
     ui.checkbox(&mut s.animate_mascot, t("Animate the cat in the top right corner"));
-    match ok_cancel(ui, "OK", true) {
-        Some(true) => {
-            if s.tm_path != app.settings.tm_path {
-                app.tm = None;
-            }
-            app.settings = s.clone();
-            app.apply_theme(ui.ctx());
-            if let Err(e) = app.settings.save() {
-                app.error(susi_core::tf!("Settings: {error}", error = e));
-            }
-            true
-        }
-        Some(false) => true,
-        None => false,
-    }
 }
 
 /// Interface language preference: "auto" or a language code (languages shown by their native name).

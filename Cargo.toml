@@ -13,6 +13,7 @@ publish = false
 [workspace.dependencies]
 # internal
 susi-core = { path = "crates/core" }
+susi-deepl = { path = "crates/deepl" }
 susi-mcp = { path = "crates/mcp" }
 susi-workflow = { path = "crates/workflow" }
 

@@ -60,6 +60,7 @@ crates/core   susi-core: project model (.slp read/write), RESX/JSON/PO scan and 
 crates/mcp    susi-mcp: MCP server (rmcp, stdio)
 crates/workflow
               susi-workflow: git workflow for translators (GitLab merge requests, GitHub pull requests)
+crates/deepl  susi-deepl: machine translation with the DeepL API
 apps/susi     GUI (egui/eframe)
 apps/susi-cli CLI (SlMake compatible) + `mcp` task
 xtask         automation (cargo xtask …)
@@ -239,14 +240,15 @@ Operation follows Sisulizer:
   - The lists in Output, Validation, Search and Comments scroll horizontally like the grid, and
     their columns can be resized the same way (widths last until the program is closed).
   - Editor: original, translation, comments, properties and translation memory suggestions with
-    "Apply". For pictures and binary data: both pictures (or a hex dump) with *Load…*, *Link to
+    "Apply", and a DeepL suggestion on request (see [Machine translation](#machine-translation-deepl)).
+    For pictures and binary data: both pictures (or a hex dump) with *Load…*, *Link to
     file…*, *Remove file link* and *Save as…*, see [Images and binary data](#images-and-binary-data).
   - Screenshots: the screenshots of the selected row with its marked area, see
     [Screenshots](#screenshots).
 - **Dialogs**: Languages, Add source, Source properties (write method, output pattern, excluded
   data types of RESX sources),
-  Row properties, Export, Import, Translate with translation memory, Pseudo translation,
-  Screenshots, Options.
+  Row properties, Export, Import, Translate with translation memory, Translate with DeepL,
+  Pseudo translation, Screenshots, Options (tabs *General* and *Translation providers*).
 
 Unsaved changes are prompted for when closing, opening or creating a project.
 
@@ -342,7 +344,7 @@ susi-cli <tasks> project.slp [-q] [-a] [-w] [-e] [-h]
 | `create` (`build`, `make`) | `create` | Create localized files (default task) |
 | `export [file]` | `export` | Export to `.xlsx`, `.csv`, `.txt`, `.xlf`, `.tmx` |
 | `import [file]` | `import` | Import from the same formats |
-| `translate` | `translate` | Translate using the translation memory |
+| `translate` | `translate` | Translate using the translation memory or [DeepL](#machine-translation-deepl) (`-engine:tm`, `deepl` or `tm,deepl`) |
 | `savetotm` | – | Save translations to the TM |
 | `duplicate` | `duplicate` | Translate duplicate strings |
 | `copy` | – | Copy the original or another language (`-from:`) into the `-lang:` languages, e.g. `de-CH` from `de`; empty cells only unless `-overwrite` (GUI: *Copy from*) |
@@ -353,11 +355,12 @@ susi-cli <tasks> project.slp [-q] [-a] [-w] [-e] [-h]
 | `info` | – | Languages, sources, progress, pictures and binary data, screenshots |
 | `mcp` | – | Start the MCP server |
 | `screenshot [action]` | – | Manage [screenshots](#screenshots): `list`, `add`, `link`, `unlink`, `remove`, `prune`, `refresh`, `import` (manifest of UI tests) |
+| `deepl [action]` | – | DeepL API key and account: `status` (default), `login`, `logout`, `languages`; needs no project |
 
 Important options are `-lang:de;fr`, `-status:…`, `-include:` and `-exclude:` (sources),
 `-since:`, `-until:` and `-datetype:` (date filter, see
 [Reviewing recent changes](#reviewing-recent-changes)),
-`-overwrite`, `-from:` (copy), `-tm:[file]`, `-fuzzy:N`, `-screenshots:auto|none|link|embed` (export), `-nosave`
+`-overwrite`, `-from:` (copy), `-tm:[file]`, `-fuzzy:N`, `-engine:`, `-formality:` (translate), `-screenshots:auto|none|link|embed` (export), `-nosave`
 and `-forcesave`. Instead of `-opt:value`,
 `--opt=value` is accepted as well. `-uilang:en|de` selects the output language. `susi-cli <task> -h`
 prints help for a task.
@@ -424,8 +427,8 @@ susi-validate:
 ```
 
 SlMake options without an equivalent in susi (e.g. `-ignorecase`) are ignored with a notice.
-Unsupported tasks and translation engines (`-engine:` other than `tm`) abort with an error
-message.
+Unsupported tasks and translation engines (`-engine:` other than `tm` and `deepl`) abort with an
+error message.
 
 ---
 
@@ -439,7 +442,7 @@ Configuration, e.g. in VS Code `mcp.json` or in the Copilot CLI:
 
 Optionally a project is opened right away: `"args": ["mcp", "C:\\path\\app.slp"]`.
 
-Tools (31):
+Tools (33):
 
 - `open_project`, `create_project`, `save_project`, `project_info`
 - `list_rows` (filters including the date range `since`/`until`/`date_field` and
@@ -456,6 +459,8 @@ Tools (31):
 - `add_language`, `add_source`, `scan`, `build`
 - `validate`, `statistics`
 - `tm_translate`, `tm_lookup`, `tm_save`
+- `deepl_translate` (rows, languages, `overwrite`, `formality`, `glossary`, `use_comments`),
+  `deepl_usage` (see [Machine translation](#machine-translation-deepl))
 - `export`, `import`, `fill_pseudo`
 - `workflow_status`, `workflow_fetch`, `workflow_save`, `workflow_publish` (see [Git workflow](#git-workflow-gitlab-github))
 
@@ -468,6 +473,75 @@ A typical agent workflow:
 5. `save_project`
 
 A human then reviews the translations in the GUI and sets them to *Translated* or *Complete*.
+
+---
+
+## Machine translation (DeepL)
+
+Susi translates cells with the [DeepL API](https://developers.deepl.com/) (crate `susi-deepl`),
+in the GUI, on the command line (`translate -engine:deepl`) and over MCP (`deepl_translate`). In
+the GUI:
+
+- *Translation › Translate with DeepL…* (toolbar 🌐 DeepL): dialog for all rows or the rows of the
+  view, the current language (default) or all languages, with a preview of cells and characters.
+- *Column › Translate with DeepL…* and the context menu of a column header: the same dialog for
+  the visible rows of that column.
+- *Row › Translate with DeepL* and the context menu of a cell: translates the selected cells of
+  the current language at once, replacing existing translations (like *Copy from*), with the
+  formality, glossary and context choices of the last dialog.
+- Text editor: *Suggest a translation* for the edited cell, *Apply* takes it over.
+- *Tools › Options…*, tab *Translation providers*, group *DeepL*: API key and endpoint.
+
+**API key.** DeepL API Free (keys ending in `:fx`, server `api-free.deepl.com`) or Pro
+(`api.deepl.com`). The key is never written to a file of Susi. It comes from the environment
+variable `DEEPL_AUTH_KEY` (build servers) or from git's credential helper (Windows Credential
+Manager), where the options or `susi-cli deepl login` store it after DeepL has accepted it.
+`susi-cli deepl status` shows the key in use (shortened) and the characters used, `deepl logout`
+removes the stored key.
+
+**Endpoint.** The option *Endpoint* (`settings.json`: `deepl.endpoint`) or the environment
+variable `SUSI_DEEPL_URL` (takes precedence) selects another server, e.g. a regional endpoint or a
+proxy; a trailing `/v2` is removed. With such an endpoint and no key, requests are sent without
+`Authorization` header (a proxy that adds the key, a DeepL-compatible server); a 403 answer is
+then reported as a missing key. DeepL's own servers always need a key.
+
+**What is sent.** Only untranslated cells (with `-overwrite` / *Replace existing translations* all),
+skipping rows marked *Do not translate*, excluded rows, pictures, binary data and pseudo languages.
+An equal original is sent once per language, in requests of up to 50 texts. Optionally the row
+comment is sent as `context` (not billed; a commented row then gets its own request). With
+`-engine:tm,deepl` (GUI: *Take exact matches of the translation memory first*) exact TM matches
+are taken first and only the rest goes to DeepL.
+
+**Protection.** Texts are sent as XML (`tag_handling=xml`): placeholders (`{0}`, `{name}`,
+`{{x}}`, `%s`, `%1$d`, `%(name)s`, Qt `%1`/`%L1`/`%n`, `$NAME$`, `${x}`), escape sequences,
+entities and single tags become `<x id="N"/>`, tag pairs `<g id="N">…</g>`; leading/trailing white
+space is re-applied from the original. `&` hotkeys of RESX, Qt TS and other Sisulizer sources are
+removed and set again before the same letter of the translation (`&&` stays). ICU messages with
+`plural`/`select` arguments are not sent (DeepL would translate their keywords).
+
+**Results.** *Auto translated*; *Best guess* when a protected part is missing or doubled or the
+number of line breaks differs; answers with unknown tags are discarded. Language variants come
+from DeepL's language list (`en` → `en-US`, other English regions → `en-GB`, `pt` → `pt-PT`,
+`zh`/`zh-CN` → `zh-Hans`, `zh-TW`/`zh.tra` → `zh-Hant`, Latin American Spanish → `es-419`,
+`de-CH` → `de` with `ß` → `ss`); unsupported languages are reported and skipped.
+
+```powershell
+susi-cli deepl login                                    # asks for the key, checks and stores it
+susi-cli translate -engine:tm,deepl -lang:de,fr app.slp
+susi-cli translate -engine:deepl -formality:less -glossary:<id> -lang:de app.slp
+$env:DEEPL_AUTH_KEY = "…"; susi-cli translate -engine:deepl app.slp   # CI
+```
+
+| Option | Meaning |
+|---|---|
+| `-engine:S` | `tm` (default), `deepl`, `tm,deepl` |
+| `-formality:S` | `default`, `more` (formal), `less` (informal); sent as `prefer_more`/`prefer_less`, so languages without formality are translated normally |
+| `-glossary:ID` | Id of a DeepL glossary |
+| `-context:B` | Send row comments as context (`true`/`false`) |
+
+Without these options the CLI uses the last choices of the GUI dialog (`settings.json`,
+`deepl`). Requests are repeated with growing pauses while DeepL answers 429 or 5xx; 403 (key)
+and 456 (quota) stop the translation, translations already received are kept.
 
 ---
 
@@ -959,7 +1033,7 @@ may be the file of a target language; it is then its own localized file, like th
   WebExtension messages and Qt Linguist TS. Other Sisulizer source types are preserved in the
   project but are neither scanned nor built.
 - No Sisulizer exchange packages (`.sle`/`.slz`) and no merging of projects.
-- No machine translation services. The MCP interface takes over this role.
+- Machine translation only with DeepL; ICU messages with plural or select cases are not sent to it.
 - No visual form editor.
 - Pictures and binary data only in RESX sources; no user-defined data formats and no XML/HTML data
   split into texts.

@@ -31,6 +31,30 @@ pub struct Session {
     pub shots: Option<ScreenshotStore>,
     /// Why the screenshots could not be loaded.
     pub shots_error: Option<String>,
+    /// DeepL client, created on first use with the key of the user (`DEEPL_AUTH_KEY` or stored).
+    pub deepl: Option<susi_deepl::Client>,
+}
+
+/// Rows to translate with DeepL.
+#[derive(Debug, Clone, Default, serde::Deserialize, schemars::JsonSchema)]
+pub struct DeeplTranslateInput {
+    /// Target languages (default: all languages except pseudo languages).
+    #[serde(default)]
+    pub langs: Vec<String>,
+    /// Row keys (default: all rows).
+    #[serde(default)]
+    pub keys: Vec<String>,
+    /// Source index (only needed if a key is ambiguous).
+    pub source: Option<usize>,
+    /// Replace existing translations (default false: only untranslated cells).
+    #[serde(default)]
+    pub overwrite: bool,
+    /// default | more (formal) | less (informal).
+    pub formality: Option<String>,
+    /// Id of a DeepL glossary.
+    pub glossary: Option<String>,
+    /// Send row comments to DeepL as context (default true).
+    pub use_comments: Option<bool>,
 }
 
 fn err(e: impl std::fmt::Display) -> String {
@@ -677,6 +701,66 @@ impl Session {
         let rep = tm::translate_project(p, tm, &TranslateOptions { langs: langs.to_vec(), overwrite, fuzzy }, None);
         self.dirty = true;
         Ok(json!({ "exact": rep.exact, "fuzzy": rep.fuzzy, "not_found": rep.not_found }))
+    }
+
+    fn ensure_deepl(&mut self) -> Result<(), String> {
+        if self.deepl.is_none() {
+            let endpoint = susi_core::settings::Settings::load().deepl.endpoint;
+            self.deepl = Some(susi_deepl::key::client(&endpoint).map_err(err)?);
+        }
+        Ok(())
+    }
+
+    pub fn deepl_translate(&mut self, i: &DeeplTranslateInput) -> ToolResult {
+        let formality = match i.formality.as_deref() {
+            Some(f) => susi_deepl::Formality::from_keyword(f).ok_or_else(|| format!("invalid formality '{f}' (default, more, less)"))?,
+            None => susi_deepl::Formality::Default,
+        };
+        let opts = susi_deepl::Options {
+            langs: i.langs.clone(),
+            overwrite: i.overwrite,
+            formality,
+            glossary: i.glossary.clone().filter(|g| !g.trim().is_empty()),
+            use_comments: i.use_comments.unwrap_or(true),
+        };
+        let p = self.project()?;
+        if let Some(l) = opts.langs.iter().find(|l| !p.has_language(l)) {
+            return Err(format!("language '{l}' is not part of the project"));
+        }
+        let rows = match i.keys.is_empty() {
+            true => None,
+            false => {
+                let keys = Keys::new(p);
+                Some(i.keys.iter().map(|k| keys.find(k, i.source)).collect::<Result<Vec<_>, _>>()?)
+            }
+        };
+        let plan = susi_deepl::translate::plan(p, &opts, rows.as_deref());
+        if !plan.is_empty() {
+            self.ensure_deepl()?;
+        }
+        let (Some(p), client) = (self.project.as_mut(), self.deepl.as_ref()) else {
+            return Err("no project open".into());
+        };
+        let rep = match client {
+            Some(c) if !plan.is_empty() => susi_deepl::translate::translate_plan(p, c, &opts, &plan).map_err(err)?,
+            _ => susi_deepl::translate::apply(p, &plan, &susi_deepl::Outcome::default()),
+        };
+        self.dirty |= rep.translated + rep.best_guess > 0;
+        let mut v = serde_json::to_value(&rep).map_err(err)?;
+        v["notes"] = json!(rep.notes());
+        Ok(v)
+    }
+
+    pub fn deepl_usage(&mut self) -> ToolResult {
+        self.ensure_deepl()?;
+        let c = self.deepl.as_ref().ok_or_else(|| "DeepL unavailable".to_string())?;
+        let u = c.usage().map_err(err)?;
+        Ok(json!({
+            "plan": if c.is_free() { "free" } else { "pro" },
+            "character_count": u.character_count,
+            "character_limit": u.character_limit,
+            "summary": u.summary(c.is_free()),
+        }))
     }
 
     pub fn tm_lookup(&mut self, text: &str, src_lang: &str, tgt_lang: &str, min_score: u8) -> ToolResult {

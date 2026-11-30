@@ -1,0 +1,21 @@
+[package]
+name = "susi-deepl"
+description = "Machine translation with the DeepL API: placeholders and markup are protected, the API key is kept in the credential manager"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+susi-core = { workspace = true }
+susi-workflow = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+ureq = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
