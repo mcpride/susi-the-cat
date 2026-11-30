@@ -1044,3 +1044,22 @@ fn editor_fills_the_height_of_the_tab() {
         assert!(used <= height && used > height - 8.0, "panel {height}: editor {used}");
     }
 }
+
+/// The DeepL button of the editor is as wide as its text, like *Apply* of the TM suggestions
+/// (the editor's columns would stretch a button to their width).
+#[test]
+fn editor_buttons_are_as_wide_as_their_text() {
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let mut app = app_with_fixture(&ctx, &std::env::temp_dir(), "en");
+    app.refresh_rows();
+    app.lang = app.project.as_ref().and_then(|p| p.target_languages().get(1).cloned());
+    app.select(app.rows[0].clone());
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))), ..Default::default() };
+    let mut out = ctx.run_ui(input, |ui| crate::bottom::editor(&mut app, ui, 400.0));
+    out.textures_delta.clear();
+    let update = out.platform_output.accesskit_update.expect("accessibility tree");
+    let width = update.nodes.iter().find(|(_, n)| n.label() == Some("Suggest a translation")).and_then(|(_, n)| n.bounds()).map(|b| b.width());
+    // A third of the 1400 px wide editor would be about 460 px.
+    assert!(width.is_some_and(|w| w < 250.0), "button width {width:?}");
+}

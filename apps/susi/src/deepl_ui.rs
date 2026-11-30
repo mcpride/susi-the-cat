@@ -550,11 +550,21 @@ pub fn suggestion(app: &mut SusiApp, ui: &mut egui::Ui, row: &RowRef, lang: &str
         Some((_, Err(e))) => {
             ui.colored_label(Color32::from_rgb(200, 40, 40), e);
         }
+        // Like *Apply* of the TM suggestions: a small button in a row (the columns of the editor
+        // would stretch it to their width).
         None if app.deepl.job.as_ref().is_some_and(|j| j.kind == Kind::Suggest) => {
-            ui.spinner();
+            ui.horizontal(|ui| {
+                ui.add_enabled(false, egui::Button::new(t("Suggest a translation")).small());
+                ui.spinner();
+            });
         }
         None => {
-            if ui.add_enabled(!busy(app), egui::Button::new(t("Suggest a translation"))).on_hover_text(t("Sends the original to DeepL")).clicked() {
+            let clicked = ui
+                .horizontal(|ui| {
+                    ui.add_enabled(!busy(app), egui::Button::new(t("Suggest a translation")).small()).on_hover_text(t("Sends the original to DeepL")).clicked()
+                })
+                .inner;
+            if clicked {
                 suggest(app, cell);
             }
         }
