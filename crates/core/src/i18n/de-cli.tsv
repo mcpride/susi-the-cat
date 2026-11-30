@@ -210,7 +210,7 @@
 
 # DeepL (machine translation)
 	DeepL API key, characters used and languages	DeepL-API-Schlüssel, verbrauchte Zeichen und Sprachen
-	DeepL API key and account. The key is taken from the environment variable\nDEEPL_AUTH_KEY, otherwise from git's credential helper (Windows Credential Manager);\nit is never written to a file. Free keys (ending in :fx) use api-free.deepl.com.	DeepL-API-Schlüssel und Konto. Der Schlüssel kommt aus der Umgebungsvariablen\nDEEPL_AUTH_KEY, sonst aus dem Credential-Helper von git (Windows-Anmeldeinformationsverwaltung);\ner wird nie in eine Datei geschrieben. Free-Schlüssel (Endung :fx) verwenden api-free.deepl.com.
+	DeepL API key and account. The key is taken from the environment variable\nDEEPL_AUTH_KEY, otherwise from git's credential helper (Windows Credential Manager);\nit is never written to a file. Free keys (ending in :fx) use api-free.deepl.com; another\nserver is set in the options of the GUI (Translation providers) or with SUSI_DEEPL_URL.	DeepL-API-Schlüssel und Konto. Der Schlüssel kommt aus der Umgebungsvariablen\nDEEPL_AUTH_KEY, sonst aus dem Credential-Helper von git (Windows-Anmeldeinformationsverwaltung);\ner wird nie in eine Datei geschrieben. Free-Schlüssel (Endung :fx) verwenden api-free.deepl.com; einen\nanderen Server legen Sie in den Einstellungen der Oberfläche (Übersetzungsanbieter) oder mit SUSI_DEEPL_URL fest.
 	Shows the key in use and the characters used (default).	Zeigt den verwendeten Schlüssel und die verbrauchten Zeichen (Standard).
 	Asks for a key, checks it with DeepL and stores it in the\ncredential manager.	Fragt nach einem Schlüssel, prüft ihn bei DeepL und speichert ihn in der\nAnmeldeinformationsverwaltung.
 	Removes the stored key.	Entfernt den gespeicherten Schlüssel.
@@ -225,3 +225,4 @@
 	Target languages:	Zielsprachen:
 	DeepL: {cells} cells, {texts} texts, {characters} characters	DeepL: {cells} Zellen, {texts} Texte, {characters} Zeichen
 	DeepL: {details}	DeepL: {details}
+	No DeepL API key: requests are sent to the endpoint without a key.	Kein DeepL-API-Schlüssel: Anfragen gehen ohne Schlüssel an den Endpunkt.

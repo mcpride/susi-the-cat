@@ -10,9 +10,11 @@ use susi_core::ops::CopyTargets;
 
 use crate::actions::{Action, Scope};
 use crate::app::{BottomTab, SusiApp};
-use crate::deepl_ui::{DeeplDialog, KeyDialog};
+use crate::deepl_ui::{DeeplDialog, KeyState};
 use crate::dialogs::{ClearColumnDialog, CopyDialog, Dialog, ExportDialog, ImportDialog, PseudoDialog, TmDialog};
+use crate::dialogs::{SettingsDialog, SettingsTab};
 use crate::workflow_ui::{FetchDialog, PublishDialog, SaveDialog, TokenDialog};
+use susi_core::settings::DeeplSettings;
 use susi_deepl::key::KeySource;
 
 fn run(ctx: &egui::Context, app: &mut SusiApp, frames: usize) {
@@ -432,8 +434,17 @@ fn render_all_views_and_dialogs(ui_language: &str) {
         Dialog::Confirm { then: Action::Exit },
         Dialog::TmTranslate(TmDialog { overwrite: false, fuzzy: true, only_view: false, only_lang: false }),
         Dialog::Deepl(DeeplDialog::new(&app)),
-        Dialog::DeeplKey(KeyDialog { key: String::new(), current: Some(("0123…cdef:fx".into(), KeySource::Environment)) }),
-        Dialog::DeeplKey(KeyDialog { key: "x".into(), current: None }),
+        Dialog::Settings(Box::new(SettingsDialog {
+            deepl: KeyState::known(Some(("0123…cdef:fx".into(), KeySource::Environment))),
+            ..SettingsDialog::new(&app.settings, SettingsTab::TranslationProviders)
+        })),
+        Dialog::Settings(Box::new(SettingsDialog {
+            deepl: KeyState::known(None),
+            ..SettingsDialog::new(
+                &Settings { deepl: DeeplSettings { endpoint: "no url".into(), ..Default::default() }, ..Settings::default() },
+                SettingsTab::TranslationProviders,
+            )
+        })),
         Dialog::Pseudo(PseudoDialog { lang: "qps".into(), options: app.settings.pseudo.clone(), overwrite: false }),
         Dialog::Copy(CopyDialog { from: None, lang: "de".into(), rows: app.rows.clone(), targets: CopyTargets { empty: 2, translated: 5 }, overwrite: true }),
         Dialog::Copy(CopyDialog {
@@ -445,7 +456,7 @@ fn render_all_views_and_dialogs(ui_language: &str) {
         }),
         Dialog::ClearColumn(ClearColumnDialog { lang: "de".into(), rows: app.rows.clone(), selection: false }),
         Dialog::ClearColumn(ClearColumnDialog { lang: "de".into(), rows: app.rows[..2].to_vec(), selection: true }),
-        Dialog::Settings(Box::new(app.settings.clone())),
+        Dialog::Settings(Box::new(SettingsDialog::new(&app.settings, SettingsTab::General))),
         Dialog::Export(ExportDialog {
             path: tmp.join("export.xlsx"),
             langs: vec![("de".into(), true)],
@@ -961,23 +972,55 @@ fn deepl_translation_in_the_background() {
     let mut app = app_with_fixture(&ctx, &tmp, "en");
     // No server listens there: the connection fails.
     app.deepl.client = Some(std::sync::Arc::new(susi_deepl::Client::with_url("0123456789abcdef:fx", "http://127.0.0.1:1")));
+    let langs = app.project.as_ref().unwrap().target_languages();
+    let (lang, other) = (langs[1].clone(), langs[2].clone());
+    app.lang = Some(lang.clone());
+    app.refresh_rows();
+
+    let wait = |app: &mut SusiApp| {
+        assert!(app.deepl.job.is_some(), "the request runs in the background");
+        for _ in 0..1000 {
+            run(&ctx, app, 1);
+            if app.deepl.job.is_none() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(app.deepl.job.is_none(), "the request should have ended");
+        let failed = app.log.iter().filter(|e| e.message.contains("Connection to DeepL failed")).count();
+        app.log.clear();
+        failed
+    };
+
+    // Translation menu: only the current language by default.
     app.actions.push(Action::DeeplTranslate);
     run(&ctx, &mut app, 2);
     assert_eq!(crate::help::topic(&app), "machine-translation");
     let Some(Dialog::Deepl(mut d)) = app.dialog.take() else { panic!("the DeepL dialog should be open") };
+    assert!(d.only_lang && !d.only_view && d.lang == lang);
     d.overwrite = true;
     d.tm_first = false;
     crate::deepl_ui::start(&mut app, &d);
-    assert!(app.deepl.job.is_some(), "the request runs in the background");
-    for _ in 0..1000 {
-        run(&ctx, &mut app, 1);
-        if app.deepl.job.is_none() {
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(10));
-    }
-    assert!(app.deepl.job.is_none(), "the request should have ended");
-    assert!(app.log.iter().any(|e| e.message.contains("Connection to DeepL failed")), "{:?}", app.log.iter().map(|e| &e.message).collect::<Vec<_>>());
+    assert_eq!(wait(&mut app), 1);
+
+    // Column menu: the visible rows of that column.
+    app.actions.push(Action::DeeplColumn(Some(other.clone())));
+    run(&ctx, &mut app, 2);
+    let Some(Dialog::Deepl(d)) = app.dialog.take() else { panic!("the DeepL dialog should be open") };
+    assert!(d.only_lang && d.only_view && d.lang == other);
+
+    // Row menu, context menu: the selected cells at once, also those with a translation.
+    let row = app.rows[0].clone();
+    app.select(row);
+    app.actions.push(Action::DeeplCells);
+    run(&ctx, &mut app, 1);
+    assert_eq!(wait(&mut app), 1);
     assert!(!app.dirty, "nothing was translated");
+
+    // Key and endpoint are on the options tab "Translation providers".
+    app.actions.push(Action::ProviderSettings);
+    run(&ctx, &mut app, 2);
+    assert_eq!(crate::help::topic(&app), "machine-translation");
+    assert!(matches!(&app.dialog, Some(Dialog::Settings(s)) if s.tab == SettingsTab::TranslationProviders));
     let _ = std::fs::remove_dir_all(&tmp);
 }

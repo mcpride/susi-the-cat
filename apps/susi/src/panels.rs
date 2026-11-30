@@ -154,7 +154,6 @@ fn menu_bar(app: &mut SusiApp, ui: &mut egui::Ui) {
         crate::workflow_ui::menu(app, ui, &mut acts);
         ui.menu_button(t("Tools"), |ui| {
             cmd(ui, &mut acts, t("Options…"), Action::Settings);
-            cmd(ui, &mut acts, t("DeepL API key…"), Action::DeeplKey);
             ui.menu_button(t("User interface language"), |ui| ui_language_items(app, ui));
         });
         ui.menu_button(t("Help"), |ui| {
@@ -298,6 +297,7 @@ pub fn column_items(ui: &mut egui::Ui, acts: &mut Vec<Action>, langs: &[String],
     let target = lang.map(str::to_string);
     ui.menu_button(t("Status"), |ui| status_buttons(ui, acts, |s| Action::SetStatusIn(Scope::View, target.clone(), s)));
     copy_from_menu(ui, acts, langs, lang, |from| Action::CopyInColumn { from, lang: target.clone() });
+    cmd(ui, acts, t("Translate with DeepL…"), Action::DeeplColumn(target.clone()));
     cmd(ui, acts, t("Clear translation"), Action::ClearColumn(target.clone()));
 }
 
@@ -348,6 +348,9 @@ pub struct RowMenu {
 pub fn row_menu_items(ui: &mut egui::Ui, acts: &mut Vec<Action>, langs: &[String], lang: Option<&str>, m: RowMenu) {
     ui.menu_button(t("Status"), |ui| status_buttons(ui, acts, Action::SetStatus));
     copy_from_menu(ui, acts, langs, lang, Action::CopyIntoCell);
+    if !(m.data_row && !m.several) {
+        cmd(ui, acts, t("Translate with DeepL"), Action::DeeplCells);
+    }
     cmd(ui, acts, if m.several { t("Clear translations…") } else { t("Clear translation") }, Action::ClearTranslation);
     if m.data_row && !m.several {
         ui.menu_button(t("Picture or binary data"), |ui| {

@@ -705,7 +705,8 @@ impl Session {
 
     fn ensure_deepl(&mut self) -> Result<(), String> {
         if self.deepl.is_none() {
-            self.deepl = Some(susi_deepl::key::client().map_err(err)?);
+            let endpoint = susi_core::settings::Settings::load().deepl.endpoint;
+            self.deepl = Some(susi_deepl::key::client(&endpoint).map_err(err)?);
         }
         Ok(())
     }

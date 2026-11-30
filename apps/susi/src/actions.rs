@@ -13,7 +13,8 @@ use susi_core::{ops, pseudo, slp, stats};
 
 use crate::app::{BottomTab, Nav, SusiApp};
 use crate::dialogs::{
-    ClearColumnDialog, CopyDialog, Dialog, ExcludedDialog, ExportDialog, ImportDialog, PseudoDialog, RowPropsDialog, SourcePropsDialog, TmDialog,
+    ClearColumnDialog, CopyDialog, Dialog, ExcludedDialog, ExportDialog, ImportDialog, PseudoDialog, RowPropsDialog, SettingsDialog, SettingsTab,
+    SourcePropsDialog, TmDialog,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -40,8 +41,11 @@ pub enum Action {
     TmTranslate,
     /// Opens the dialog "Translate with DeepL".
     DeeplTranslate,
-    /// Opens the dialog "DeepL API key".
-    DeeplKey,
+    /// Translates the selected cells (selected rows, current language) with DeepL.
+    DeeplCells,
+    /// Opens the dialog "Translate with DeepL" for the visible rows of a language column (`None`:
+    /// the current language).
+    DeeplColumn(Option<String>),
     SaveToTm,
     TranslateDuplicates,
     FillPseudo,
@@ -90,6 +94,8 @@ pub enum Action {
     /// Selects all rows of the sheet (`Ctrl+A`).
     SelectAll,
     Settings,
+    /// The options on the tab *Translation providers*.
+    ProviderSettings,
     About,
     /// Help page for the current context (`F1`).
     Help,
@@ -152,7 +158,8 @@ impl SusiApp {
                 self.allow_close = true;
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
-            Action::Settings => self.dialog = Some(Dialog::Settings(Box::new(self.settings.clone()))),
+            Action::Settings => self.dialog = Some(Dialog::Settings(Box::new(SettingsDialog::new(&self.settings, SettingsTab::General)))),
+            Action::ProviderSettings => self.dialog = Some(Dialog::Settings(Box::new(SettingsDialog::new(&self.settings, SettingsTab::TranslationProviders)))),
             Action::About => self.dialog = Some(Dialog::About),
             Action::Help => crate::help::open(self, ctx, crate::help::topic(self)),
             Action::UserGuide => crate::help::open(self, ctx, "index"),
@@ -170,7 +177,6 @@ impl SusiApp {
             Action::SelectAll => self.select_all(),
             Action::Workflow(c) => crate::workflow_ui::run(self, c, ctx),
             Action::Screenshot(c) => crate::shots::run(self, c, ctx),
-            Action::DeeplKey => crate::deepl_ui::open_key_dialog(self),
             other => self.run_project_action(other),
         }
     }
@@ -207,6 +213,8 @@ impl SusiApp {
         match a {
             Action::TmTranslate => self.dialog = Some(Dialog::TmTranslate(TmDialog { overwrite: false, fuzzy: true, only_view: false, only_lang: false })),
             Action::DeeplTranslate => crate::deepl_ui::open_dialog(self),
+            Action::DeeplCells => crate::deepl_ui::translate_selection(self),
+            Action::DeeplColumn(lang) => crate::deepl_ui::open_column_dialog(self, lang),
             Action::SaveToTm => self.save_to_tm(),
             Action::TranslateDuplicates => self.translate_duplicates(),
             Action::FillPseudo => self.pseudo_dialog(),

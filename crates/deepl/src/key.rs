@@ -3,7 +3,10 @@
 //! 1. environment variable `DEEPL_AUTH_KEY` (build servers, scripts),
 //! 2. git's credential helper, entry of the user `susi-deepl` for `https://api.deepl.com` (on
 //!    Windows Git Credential Manager keeps it in the Windows Credential Manager), stored with
-//!    *Tools › DeepL API key…* or `susi-cli deepl login`.
+//!    *Tools › Options… › Translation providers* or `susi-cli deepl login`.
+//!
+//! With a custom endpoint (setting or `SUSI_DEEPL_URL`) and no key, requests are sent without
+//! a key (a proxy that adds it, or a compatible server that needs none).
 
 use susi_core::i18n::t;
 use susi_workflow::git::Git;
@@ -54,9 +57,13 @@ pub fn resolve() -> Option<(String, KeySource)> {
     env_key().map(|k| (k, KeySource::Environment)).or_else(|| stored().map(|k| (k, KeySource::CredentialManager)))
 }
 
-/// A client with the key in use.
-pub fn client() -> Result<Client> {
-    resolve().map(|(k, _)| Client::new(&k)).ok_or(Error::NoKey)
+/// A client with the key in use on the configured `endpoint` (empty: the server of the key's
+/// plan). Without a key only for a custom endpoint, which then gets requests without a key.
+pub fn client(endpoint: &str) -> Result<Client> {
+    match resolve() {
+        Some((k, _)) => Ok(Client::with_endpoint(&k, endpoint)),
+        None => crate::client::custom_url(endpoint).map(|url| Client::with_url("", &url)).ok_or(Error::NoKey),
+    }
 }
 
 /// Checks the form of a key (no spaces inside, at least a few characters).

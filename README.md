@@ -247,8 +247,8 @@ Operation follows Sisulizer:
     [Screenshots](#screenshots).
 - **Dialogs**: Languages, Add source, Source properties (write method, output pattern, excluded
   data types of RESX sources),
-  Row properties, Export, Import, Translate with translation memory, Translate with DeepL, DeepL
-  API key, Pseudo translation, Screenshots, Options.
+  Row properties, Export, Import, Translate with translation memory, Translate with DeepL,
+  Pseudo translation, Screenshots, Options (tabs *General* and *Translation providers*).
 
 Unsaved changes are prompted for when closing, opening or creating a project.
 
@@ -479,15 +479,31 @@ A human then reviews the translations in the GUI and sets them to *Translated* o
 ## Machine translation (DeepL)
 
 Susi translates cells with the [DeepL API](https://developers.deepl.com/) (crate `susi-deepl`),
-in the GUI (*Translation › Translate with DeepL…*, toolbar 🌐 DeepL, suggestion in the editor),
-on the command line (`translate -engine:deepl`) and over MCP (`deepl_translate`).
+in the GUI, on the command line (`translate -engine:deepl`) and over MCP (`deepl_translate`). In
+the GUI:
+
+- *Translation › Translate with DeepL…* (toolbar 🌐 DeepL): dialog for all rows or the rows of the
+  view, the current language (default) or all languages, with a preview of cells and characters.
+- *Column › Translate with DeepL…* and the context menu of a column header: the same dialog for
+  the visible rows of that column.
+- *Row › Translate with DeepL* and the context menu of a cell: translates the selected cells of
+  the current language at once, replacing existing translations (like *Copy from*), with the
+  formality, glossary and context choices of the last dialog.
+- Text editor: *Suggest a translation* for the edited cell, *Apply* takes it over.
+- *Tools › Options…*, tab *Translation providers*, group *DeepL*: API key and endpoint.
 
 **API key.** DeepL API Free (keys ending in `:fx`, server `api-free.deepl.com`) or Pro
 (`api.deepl.com`). The key is never written to a file of Susi. It comes from the environment
 variable `DEEPL_AUTH_KEY` (build servers) or from git's credential helper (Windows Credential
-Manager), where *Tools › DeepL API key…* or `susi-cli deepl login` store it after DeepL has
-accepted it. `susi-cli deepl status` shows the key in use (shortened) and the characters used,
-`deepl logout` removes the stored key.
+Manager), where the options or `susi-cli deepl login` store it after DeepL has accepted it.
+`susi-cli deepl status` shows the key in use (shortened) and the characters used, `deepl logout`
+removes the stored key.
+
+**Endpoint.** The option *Endpoint* (`settings.json`: `deepl.endpoint`) or the environment
+variable `SUSI_DEEPL_URL` (takes precedence) selects another server, e.g. a regional endpoint or a
+proxy; a trailing `/v2` is removed. With such an endpoint and no key, requests are sent without
+`Authorization` header (a proxy that adds the key, a DeepL-compatible server); a 403 answer is
+then reported as a missing key. DeepL's own servers always need a key.
 
 **What is sent.** Only untranslated cells (with `-overwrite` / *Replace existing translations* all),
 skipping rows marked *Do not translate*, excluded rows, pictures, binary data and pseudo languages.
@@ -525,8 +541,7 @@ $env:DEEPL_AUTH_KEY = "…"; susi-cli translate -engine:deepl app.slp   # CI
 
 Without these options the CLI uses the last choices of the GUI dialog (`settings.json`,
 `deepl`). Requests are repeated with growing pauses while DeepL answers 429 or 5xx; 403 (key)
-and 456 (quota) stop the translation, translations already received are kept. The environment
-variable `SUSI_DEEPL_URL` points Susi to another server (proxy, tests).
+and 456 (quota) stop the translation, translations already received are kept.
 
 ---
 

@@ -356,7 +356,7 @@ lives in one struct, `SusiApp` (`app.rs`); the UI is re-rendered from that state
 | `dialogs.rs`     | Modal dialogs: languages, add source, source/row properties, export, import, TM, pseudo, options |
 | `actions.rs`     | `Action` enum and `run_actions`: the only place that mutates the project         |
 | `workflow_ui.rs` | Git workflow state display, background jobs and the workflow dialogs           |
-| `deepl_ui.rs`    | DeepL: dialogs *Translate with DeepL* and *DeepL API key*, background job with progress and cancel in the status bar, suggestion in the editor |
+| `deepl_ui.rs`    | DeepL: dialog *Translate with DeepL* (also for a column), translating the selected cells, group *DeepL* of the options (key looked up in a background thread, endpoint), background job with progress and cancel in the status bar, suggestion in the editor |
 | `shots.rs`       | Screenshots: bottom tab with marked areas, paste and drag & drop, screenshot manager |
 | `data_ui.rs`     | Pictures and binary data: editor tab with previews or hex dump, load/link/save files, cell texts |
 | `watch.rs`       | Watch of the open `.slp`: a background thread polls modification time and size, the UI compares content hashes and asks to reload (*Project changed*) |
@@ -611,8 +611,8 @@ keys ending in `:fx` use `api-free.deepl.com`, others `api.deepl.com`). GUI, CLI
 
 | Module         | Responsibility                                                                 |
 |----------------|--------------------------------------------------------------------------------|
-| `client.rs`    | `POST /v2/translate`, `GET /v2/usage`, `GET /v3/languages` (fallback `/v2/languages`); repeats requests on 429/5xx with doubling pauses (`Retry-After` respected); maps 403/456 to typed errors |
-| `key.rs`       | API key: `DEEPL_AUTH_KEY`, otherwise git's credential helper (user `susi-deepl`, host `api.deepl.com`, via `susi_workflow::secret`) |
+| `client.rs`    | `POST /v2/translate`, `GET /v2/usage`, `GET /v3/languages` (fallback `/v2/languages`); repeats requests on 429/5xx with doubling pauses (`Retry-After` respected); maps 403/456 to typed errors; server: `SUSI_DEEPL_URL`, the configured endpoint, otherwise by the key's plan; no `Authorization` header without key |
+| `key.rs`       | API key: `DEEPL_AUTH_KEY`, otherwise git's credential helper (user `susi-deepl`, host `api.deepl.com`, via `susi_workflow::secret`); `client(endpoint)` works without key only for a custom endpoint |
 | `langs.rs`     | Project language → DeepL code from the live language list (`en` → `en-US`, `pt` → `pt-PT`, `zh.tra` → `zh-Hant`, `es-MX` → `es-419`, `de-CH` → `de`); `ß` → `ss` for `de-CH`/`de-LI` |
 | `markup.rs`    | Texts as XML for `tag_handling=xml`: placeholders, escapes, entities and single tags become `<x id="N"/>`, tag pairs `<g id="N">…</g>`; white space and `&` hotkeys (RESX, Qt) are removed and re-applied; the answer is checked (every id once, same number of line breaks) |
 | `translate.rs` | `plan` → `run` → `apply` (below); `suggest` for a single text                   |
@@ -690,7 +690,8 @@ Compatibility with existing Sisulizer projects is the central constraint:
 | Workflow configuration   | user, `.susi/workflow.toml`, `.git/susi/workflow.local.toml` | developer, `workflow init` |
 | Merge request cache      | `.git/susi/merge-requests.json`                  | `susi-workflow`           |
 | Forge token              | git credential helper (Windows Credential Manager) or `SUSI_FORGE_TOKEN` | *Sign in*, `workflow login` |
-| DeepL API key            | git credential helper (user `susi-deepl`, `https://api.deepl.com`) or `DEEPL_AUTH_KEY`; last DeepL choices (no key) in `settings.json` | *Tools › DeepL API key…*, `deepl login` |
+| DeepL API key            | git credential helper (user `susi-deepl`, `https://api.deepl.com`) or `DEEPL_AUTH_KEY` | Options, tab *Translation providers*; `deepl login` |
+| DeepL endpoint, last choices | `settings.json` (`deepl`: `endpoint`, `formality`, `glossary`, `use_comments`, `tm_first`; never the key); `SUSI_DEEPL_URL` overrides the endpoint | GUI |
 | UI language override     | `SUSI_LANG`, CLI `-uilang:`                      | user                      |
 | Screenshots              | `<project>.files/screenshots.json` and `screenshots/` next to the `.slp` | GUI, CLI, MCP (with the project) |
 | Linked translation files | anywhere, `filename` relative to the `.slp` (pictures and binary data) | translator; read by GUI, CLI, MCP |

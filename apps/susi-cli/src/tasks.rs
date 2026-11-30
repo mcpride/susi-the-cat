@@ -538,7 +538,7 @@ fn deepl_translate(st: &mut State, o: &mut Output<'_>, opts: susi_deepl::Options
         deepl::apply(p, &plan, &deepl::Outcome::default())
     } else {
         o.info(tf!("DeepL: {cells} cells, {texts} texts, {characters} characters", cells = plan.cells(), texts = plan.texts(), characters = plan.characters()));
-        let client = susi_deepl::key::client().map_err(|e| e.to_string())?;
+        let client = susi_deepl::key::client(&Settings::load().deepl.endpoint).map_err(|e| e.to_string())?;
         deepl::translate_plan(p, &client, &opts, &plan).map_err(|e| e.to_string())?
     };
     st.changed |= rep.translated + rep.best_guess > 0;

@@ -3,8 +3,9 @@
 use std::io::BufRead;
 
 use susi_core::i18n::t;
+use susi_core::settings::Settings;
 use susi_core::tf;
-use susi_deepl::{Client, Error, key};
+use susi_deepl::{Client, key};
 
 use crate::args::TaskArgs;
 use crate::tasks::Output;
@@ -34,13 +35,18 @@ pub fn run(a: &TaskArgs, o: &mut Output<'_>) -> Result<(), String> {
     Ok(())
 }
 
+/// The DeepL endpoint of the GUI options (empty: the server of the key's plan).
+fn endpoint() -> String {
+    Settings::load().deepl.endpoint
+}
+
 fn login(o: &mut Output<'_>) -> Result<(), String> {
     eprint!("{} ", t("DeepL API key (input is visible; end with Enter):"));
     let mut line = String::new();
     std::io::stdin().lock().read_line(&mut line).map_err(|e| e.to_string())?;
     let k = key::check_format(&line).map_err(|e| e.to_string())?;
     // A key DeepL rejects is not stored.
-    let client = Client::new(k);
+    let client = Client::with_endpoint(k, &endpoint());
     let usage = client.usage().map_err(|e| e.to_string())?;
     key::store(k).map_err(|e| e.to_string())?;
     o.info(t("DeepL API key stored in the credential manager."));
@@ -49,9 +55,11 @@ fn login(o: &mut Output<'_>) -> Result<(), String> {
 }
 
 fn status(o: &mut Output<'_>) -> Result<(), String> {
-    let (k, source) = key::resolve().ok_or_else(|| Error::NoKey.to_string())?;
-    o.info(tf!("DeepL API key: {key} ({source})", key = key::mask(&k), source = source.label()));
-    let client = Client::new(&k);
+    let client = key::client(&endpoint()).map_err(|e| e.to_string())?;
+    match key::resolve() {
+        Some((k, source)) => o.info(tf!("DeepL API key: {key} ({source})", key = key::mask(&k), source = source.label())),
+        None => o.info(t("No DeepL API key: requests are sent to the endpoint without a key.")),
+    }
     o.info(tf!("Server: {server}", server = client.url()));
     let usage = client.usage().map_err(|e| e.to_string())?;
     o.info(usage.summary(client.is_free()));
@@ -59,7 +67,7 @@ fn status(o: &mut Output<'_>) -> Result<(), String> {
 }
 
 fn languages(o: &mut Output<'_>) -> Result<(), String> {
-    let langs = key::client().and_then(|c| c.languages()).map_err(|e| e.to_string())?;
+    let langs = key::client(&endpoint()).and_then(|c| c.languages()).map_err(|e| e.to_string())?;
     for (title, list) in [(t("Source languages:"), &langs.source), (t("Target languages:"), &langs.target)] {
         o.info(title);
         for l in list {

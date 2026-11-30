@@ -56,7 +56,10 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let s = match self {
             Error::NoKey => {
-                tf!("No DeepL API key: store one (Tools > DeepL API key…, susi-cli deepl login) or set the environment variable {env}.", env = key::ENV_KEY)
+                tf!(
+                    "No DeepL API key: store one (Tools > Options… > Translation providers, susi-cli deepl login) or set the environment variable {env}.",
+                    env = key::ENV_KEY
+                )
             }
             Error::Auth(m) => tf!("DeepL rejected the API key (403): {message}", message = m),
             Error::Quota => t("The DeepL character quota of this billing period is used up (456).").to_string(),

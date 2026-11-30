@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261129180208" scan="16" scanned="20261129180017">
+<document created="20261123194613" version="4.0.374" date="20261130102153" scan="17" scanned="20261130102110">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TPoSource" name="po\messages.pot" original="en" date="20261129180014" compile="0">
+  <source class="TPoSource" name="po\messages.pot" original="en" date="20261130102107" compile="0">
     <outputfile dir="." localized="&lt;iso&gt;.po"/>
     <node class="TPoNode" name="messages.pot" state="0" created="20261123194613">
       <row id="##Last-Translator" created="20261123194613" excluded="1">
@@ -1435,7 +1435,7 @@
         <native>_Only current language_</native>
         <lang id="de" date="20261123194651">_Nur aktuelle Sprache_</lang>
       </row>
-      <row id="Only the current language instead of all languages." created="20261123194613" note="src/translation-memory.md src/machine-translation.md" notereadonly="1">
+      <row id="Only the current language instead of all languages." created="20261123194613" note="src/translation-memory.md" notereadonly="1">
         <native>Only the current language instead of all languages.</native>
         <lang id="de" date="20261123194651">Nur die aktuelle Sprache statt aller Sprachen.</lang>
       </row>
@@ -1483,9 +1483,9 @@
         <native>Create an API key in your DeepL account (_API Keys_). A key of DeepL API Free ends in `:fx`.</native>
         <lang id="de" date="20261129180208" status="3">Erstellen Sie in Ihrem DeepL-Konto einen API-Schlüssel (_API-Schlüssel_). Ein Schlüssel von DeepL API Free endet auf `:fx`.</lang>
       </row>
-      <row id="In Susi, choose _Tools › DeepL API key…_, paste the key and click _Check and store_." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
-        <native>In Susi, choose _Tools › DeepL API key…_, paste the key and click _Check and store_.</native>
-        <lang id="de" date="20261129180208" status="3">Wählen Sie in Susi _Extras › DeepL-API-Schlüssel…_, fügen Sie den Schlüssel ein und klicken Sie auf _Prüfen und speichern_.</lang>
+      <row id="In Susi, choose _Tools › Options…_, tab _Translation providers_. In the group _DeepL_, paste the key into _New key_ and click _Check and store_." state="0" created="20261130102110" note="src/machine-translation.md" notereadonly="1">
+        <native>In Susi, choose _Tools › Options…_, tab _Translation providers_. In the group _DeepL_, paste the key into _New key_ and click _Check and store_.</native>
+        <lang id="de" date="20261130102153" status="3">Wählen Sie in Susi _Extras › Einstellungen…_, Reiter _Übersetzungsanbieter_. Fügen Sie in der Gruppe _DeepL_ den Schlüssel in _Neuer Schlüssel_ ein und klicken Sie auf _Prüfen und speichern_.</lang>
       </row>
       <row id="Susi checks the key with DeepL and stores it in the credential manager of the operating system (on Windows the Windows Credential Manager, through git). The key is not stored in the project or in the settings, so it never ends up in a repository. _Show characters used_ shows how many characters of the current billing period are used, _Remove stored key_ removes the key again." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
         <native>Susi checks the key with DeepL and stores it in the credential manager of the operating system (on Windows the Windows Credential Manager, through git). The key is not stored in the project or in the settings, so it never ends up in a repository. _Show characters used_ shows how many characters of the current billing period are used, _Remove stored key_ removes the key again.</native>
@@ -1494,6 +1494,14 @@
       <row id="Storing the key needs git (Git for Windows) with a credential helper. Without git, or on a build server, set the environment variable `DEEPL_AUTH_KEY` to the key instead. If it is set, Susi uses it instead of a stored key." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
         <native>Storing the key needs git (Git for Windows) with a credential helper. Without git, or on a build server, set the environment variable `DEEPL_AUTH_KEY` to the key instead. If it is set, Susi uses it instead of a stored key.</native>
         <lang id="de" date="20261129180208" status="3">Zum Speichern des Schlüssels braucht Susi git (Git for Windows) mit einem Credential-Helper. Ohne git oder auf einem Build-Server setzen Sie stattdessen die Umgebungsvariable `DEEPL_AUTH_KEY` auf den Schlüssel. Ist sie gesetzt, verwendet Susi sie statt eines gespeicherten Schlüssels.</lang>
+      </row>
+      <row id="Another server" state="0" created="20261130102110" note="src/machine-translation.md" notereadonly="1">
+        <native>Another server</native>
+        <lang id="de" date="20261130102153" status="3">Ein anderer Server</lang>
+      </row>
+      <row id="Without an _Endpoint_, Susi sends the texts to the server of DeepL that fits the key: `api-free.deepl.com` for keys ending in `:fx`, otherwise `api.deepl.com`. Enter another server, for example a regional endpoint of DeepL or a proxy of your company, as _Endpoint_. If no key is stored, Susi then sends the texts to it without a key: this suits a proxy that adds the key, or a server compatible with DeepL that needs none. The servers of DeepL itself always need a key." state="0" created="20261130102110" note="src/machine-translation.md" notereadonly="1">
+        <native>Without an _Endpoint_, Susi sends the texts to the server of DeepL that fits the key: `api-free.deepl.com` for keys ending in `:fx`, otherwise `api.deepl.com`. Enter another server, for example a regional endpoint of DeepL or a proxy of your company, as _Endpoint_. If no key is stored, Susi then sends the texts to it without a key: this suits a proxy that adds the key, or a server compatible with DeepL that needs none. The servers of DeepL itself always need a key.</native>
+        <lang id="de" date="20261130102153" status="3">Ohne _Endpunkt_ sendet Susi die Texte an den Server von DeepL, der zum Schlüssel passt: `api-free.deepl.com` für Schlüssel mit der Endung `:fx`, sonst `api.deepl.com`. Tragen Sie einen anderen Server, zum Beispiel einen regionalen Endpunkt von DeepL oder einen Proxy Ihrer Firma, als _Endpunkt_ ein. Ist kein Schlüssel gespeichert, sendet Susi die Texte dann ohne Schlüssel dorthin: Das passt zu einem Proxy, der den Schlüssel ergänzt, oder zu einem mit DeepL kompatiblen Server, der keinen braucht. Die Server von DeepL selbst brauchen immer einen Schlüssel.</lang>
       </row>
       <row id="_Translation › Translate with DeepL…_ (toolbar: 🌐 DeepL) translates the empty cells:" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
         <native>_Translation › Translate with DeepL…_ (toolbar: 🌐 DeepL) translates the empty cells:</native>
@@ -1510,6 +1518,10 @@
       <row id="Takes over equal texts from the [translation memory](translation-memory.md) first. Only the rest is sent to DeepL: this saves characters and keeps your own wording." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
         <native>Takes over equal texts from the [translation memory](translation-memory.md) first. Only the rest is sent to DeepL: this saves characters and keeps your own wording.</native>
         <lang id="de" date="20261129180208" status="3">Übernimmt zuerst gleiche Texte aus dem [Translation Memory](translation-memory.md). Nur der Rest wird an DeepL gesendet: Das spart Zeichen und erhält Ihre eigenen Formulierungen.</lang>
+      </row>
+      <row id="Only the current language instead of all languages. On by default." state="0" created="20261130102110" note="src/machine-translation.md" notereadonly="1">
+        <native>Only the current language instead of all languages. On by default.</native>
+        <lang id="de" date="20261130102153" status="3">Nur die aktuelle Sprache statt aller Sprachen. Standardmäßig eingeschaltet.</lang>
       </row>
       <row id="_Formality_" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
         <native>_Formality_</native>
@@ -1542,6 +1554,18 @@
       <row id="The translation runs in the background. The status bar shows how far it is; _Cancel_ stops it after the current request. You can keep working meanwhile: cells you change during the translation stay as you changed them. Rows marked _Do not translate_, excluded rows, pictures and binary data are skipped." state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
         <native>The translation runs in the background. The status bar shows how far it is; _Cancel_ stops it after the current request. You can keep working meanwhile: cells you change during the translation stay as you changed them. Rows marked _Do not translate_, excluded rows, pictures and binary data are skipped.</native>
         <lang id="de" date="20261129180208" status="3">Die Übersetzung läuft im Hintergrund. Die Statusleiste zeigt, wie weit sie ist; _Abbrechen_ hält sie nach der laufenden Anfrage an. Sie können währenddessen weiterarbeiten: Zellen, die Sie während der Übersetzung ändern, bleiben so, wie Sie sie geändert haben. Zeilen mit _Nicht übersetzen_, ausgeschlossene Zeilen, Bilder und Binärdaten werden übersprungen.</lang>
+      </row>
+      <row id="Translating selected cells or a column" state="0" created="20261130102110" note="src/machine-translation.md" notereadonly="1">
+        <native>Translating selected cells or a column</native>
+        <lang id="de" date="20261130102153" status="3">Ausgewählte Zellen oder eine Spalte übersetzen</lang>
+      </row>
+      <row id="_Row › Translate with DeepL_, also in the context menu of a cell: translates the selected cells of the current language at once. Like _Copy from_, it replaces translations that are already there. It uses the formality, glossary and row comment choices of the last translation with the dialog." state="0" created="20261130102110" note="src/machine-translation.md" notereadonly="1">
+        <native>_Row › Translate with DeepL_, also in the context menu of a cell: translates the selected cells of the current language at once. Like _Copy from_, it replaces translations that are already there. It uses the formality, glossary and row comment choices of the last translation with the dialog.</native>
+        <lang id="de" date="20261130102153" status="3">_Zeile › Mit DeepL übersetzen_, auch im Kontextmenü einer Zelle: übersetzt die ausgewählten Zellen der aktuellen Sprache sofort. Wie _Übernehmen_ ersetzt es Übersetzungen, die schon da sind. Es verwendet die Anrede, das Glossar und die Auswahl zu Zeilenkommentaren der letzten Übersetzung mit dem Dialog.</lang>
+      </row>
+      <row id="_Column › Translate with DeepL…_, also in the context menu of a column header: opens the dialog for the rows the sheet shows in this column." state="0" created="20261130102110" note="src/machine-translation.md" notereadonly="1">
+        <native>_Column › Translate with DeepL…_, also in the context menu of a column header: opens the dialog for the rows the sheet shows in this column.</native>
+        <lang id="de" date="20261130102153" status="3">_Spalte › Mit DeepL übersetzen…_, auch im Kontextmenü eines Spaltenkopfs: öffnet den Dialog für die Zeilen, die die Tabelle in dieser Spalte zeigt.</lang>
       </row>
       <row id="What DeepL does not change" state="0" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
         <native>What DeepL does not change</native>
@@ -2863,6 +2887,10 @@
         <native>_Tools › Options…_ contains the personal settings. They apply to all projects.</native>
         <lang id="de" date="20261123194651">_Extras › Einstellungen…_ enthält die persönlichen Einstellungen. Sie gelten für alle Projekte.</lang>
       </row>
+      <row id="General" state="0" created="20261130102110" note="src/options.md" notereadonly="1">
+        <native>General</native>
+        <lang id="de" date="20261130102153" status="3">Allgemein</lang>
+      </row>
       <row id="_Translation memory (TMX)_" created="20261123194613" note="src/options.md" notereadonly="1">
         <native>_Translation memory (TMX)_</native>
         <lang id="de" date="20261123194651">_Translation Memory (TMX)_</lang>
@@ -2922,6 +2950,46 @@
       <row id="The columns and the dark theme can also be switched in the menu _View_, the user interface language in _Tools › User interface language_." created="20261123194613" note="src/options.md" notereadonly="1">
         <native>The columns and the dark theme can also be switched in the menu _View_, the user interface language in _Tools › User interface language_.</native>
         <lang id="de" date="20261123194651">Die Spalten und das dunkle Design lassen sich auch im Menü _Ansicht_ umschalten, die Sprache der Benutzeroberfläche unter _Extras › Sprache der Benutzeroberfläche_.</lang>
+      </row>
+      <row id="Translation providers" state="0" created="20261130102110" note="src/options.md" notereadonly="1">
+        <native>Translation providers</native>
+        <lang id="de" date="20261130102153" status="3">Übersetzungsanbieter</lang>
+      </row>
+      <row id="The group _DeepL_ holds the API key and the endpoint for [machine translation with DeepL](machine-translation.md):" state="0" created="20261130102110" note="src/options.md" notereadonly="1">
+        <native>The group _DeepL_ holds the API key and the endpoint for [machine translation with DeepL](machine-translation.md):</native>
+        <lang id="de" date="20261130102153" status="3">Die Gruppe _DeepL_ enthält den API-Schlüssel und den Endpunkt für die [maschinelle Übersetzung mit DeepL](machine-translation.md):</lang>
+      </row>
+      <row id="_New key_, _Check and store_" state="0" created="20261130102110" note="src/options.md" notereadonly="1">
+        <native>_New key_, _Check and store_</native>
+        <lang id="de" date="20261130102153" status="3">_Neuer Schlüssel_, _Prüfen und speichern_</lang>
+      </row>
+      <row id="Susi checks the key with DeepL and stores it in the credential manager of the operating system, not in the settings." state="0" created="20261130102110" note="src/options.md" notereadonly="1">
+        <native>Susi checks the key with DeepL and stores it in the credential manager of the operating system, not in the settings.</native>
+        <lang id="de" date="20261130102153" status="3">Susi prüft den Schlüssel bei DeepL und speichert ihn in der Anmeldeinformationsverwaltung des Betriebssystems, nicht in den Einstellungen.</lang>
+      </row>
+      <row id="_Endpoint_" state="0" created="20261130102110" note="src/options.md" notereadonly="1">
+        <native>_Endpoint_</native>
+        <lang id="de" date="20261130102153" status="3">_Endpunkt_</lang>
+      </row>
+      <row id="Empty: the server of DeepL that fits the key. Otherwise another server, for example a regional endpoint or a proxy." state="0" created="20261130102110" note="src/options.md" notereadonly="1">
+        <native>Empty: the server of DeepL that fits the key. Otherwise another server, for example a regional endpoint or a proxy.</native>
+        <lang id="de" date="20261130102153" status="3">Leer: der Server von DeepL, der zum Schlüssel passt. Sonst ein anderer Server, zum Beispiel ein regionaler Endpunkt oder ein Proxy.</lang>
+      </row>
+      <row id="_Show characters used_" state="0" created="20261130102110" note="src/options.md" notereadonly="1">
+        <native>_Show characters used_</native>
+        <lang id="de" date="20261130102153" status="3">_Verbrauchte Zeichen anzeigen_</lang>
+      </row>
+      <row id="How many characters of the current billing period are used." state="0" created="20261130102110" note="src/options.md" notereadonly="1">
+        <native>How many characters of the current billing period are used.</native>
+        <lang id="de" date="20261130102153" status="3">Wie viele Zeichen im laufenden Abrechnungszeitraum verbraucht sind.</lang>
+      </row>
+      <row id="_Remove stored key_" state="0" created="20261130102110" note="src/options.md" notereadonly="1">
+        <native>_Remove stored key_</native>
+        <lang id="de" date="20261130102153" status="3">_Gespeicherten Schlüssel entfernen_</lang>
+      </row>
+      <row id="Removes the key from the credential manager." state="0" created="20261130102110" note="src/options.md" notereadonly="1">
+        <native>Removes the key from the credential manager.</native>
+        <lang id="de" date="20261130102153" status="3">Entfernt den Schlüssel aus der Anmeldeinformationsverwaltung.</lang>
       </row>
       <row id="Where Susi keeps its settings" created="20261123194613" note="src/options.md" notereadonly="1">
         <native>Where Susi keeps its settings</native>

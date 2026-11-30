@@ -1736,7 +1736,7 @@ msgstr ""
 msgid "_Only current language_"
 msgstr ""
 
-#: src/translation-memory.md src/machine-translation.md
+#: src/translation-memory.md
 msgid "Only the current language instead of all languages."
 msgstr ""
 
@@ -1805,8 +1805,8 @@ msgstr ""
 
 #: src/machine-translation.md
 msgid ""
-"In Susi, choose _Tools › DeepL API key…_, paste the key and click _Check and "
-"store_."
+"In Susi, choose _Tools › Options…_, tab _Translation providers_. In the "
+"group _DeepL_, paste the key into _New key_ and click _Check and store_."
 msgstr ""
 
 #: src/machine-translation.md
@@ -1825,6 +1825,21 @@ msgid ""
 "Without git, or on a build server, set the environment variable "
 "`DEEPL_AUTH_KEY` to the key instead. If it is set, Susi uses it instead of a "
 "stored key."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "Another server"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"Without an _Endpoint_, Susi sends the texts to the server of DeepL that fits "
+"the key: `api-free.deepl.com` for keys ending in `:fx`, otherwise "
+"`api.deepl.com`. Enter another server, for example a regional endpoint of "
+"DeepL or a proxy of your company, as _Endpoint_. If no key is stored, Susi "
+"then sends the texts to it without a key: this suits a proxy that adds the "
+"key, or a server compatible with DeepL that needs none. The servers of DeepL "
+"itself always need a key."
 msgstr ""
 
 #: src/machine-translation.md
@@ -1848,6 +1863,10 @@ msgid ""
 "Takes over equal texts from the [translation memory](translation-memory.md) "
 "first. Only the rest is sent to DeepL: this saves characters and keeps your "
 "own wording."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "Only the current language instead of all languages. On by default."
 msgstr ""
 
 #: src/machine-translation.md
@@ -1893,6 +1912,24 @@ msgid ""
 "cells you change during the translation stay as you changed them. Rows "
 "marked _Do not translate_, excluded rows, pictures and binary data are "
 "skipped."
+msgstr ""
+
+#: src/machine-translation.md
+msgid "Translating selected cells or a column"
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"_Row › Translate with DeepL_, also in the context menu of a cell: translates "
+"the selected cells of the current language at once. Like _Copy from_, it "
+"replaces translations that are already there. It uses the formality, "
+"glossary and row comment choices of the last translation with the dialog."
+msgstr ""
+
+#: src/machine-translation.md
+msgid ""
+"_Column › Translate with DeepL…_, also in the context menu of a column "
+"header: opens the dialog for the rows the sheet shows in this column."
 msgstr ""
 
 #: src/machine-translation.md
@@ -3537,6 +3574,10 @@ msgid ""
 msgstr ""
 
 #: src/options.md
+msgid "General"
+msgstr ""
+
+#: src/options.md
 msgid "_Translation memory (TMX)_"
 msgstr ""
 
@@ -3611,6 +3652,52 @@ msgstr ""
 msgid ""
 "The columns and the dark theme can also be switched in the menu _View_, the "
 "user interface language in _Tools › User interface language_."
+msgstr ""
+
+#: src/options.md
+msgid "Translation providers"
+msgstr ""
+
+#: src/options.md
+msgid ""
+"The group _DeepL_ holds the API key and the endpoint for [machine "
+"translation with DeepL](machine-translation.md):"
+msgstr ""
+
+#: src/options.md
+msgid "_New key_, _Check and store_"
+msgstr ""
+
+#: src/options.md
+msgid ""
+"Susi checks the key with DeepL and stores it in the credential manager of "
+"the operating system, not in the settings."
+msgstr ""
+
+#: src/options.md
+msgid "_Endpoint_"
+msgstr ""
+
+#: src/options.md
+msgid ""
+"Empty: the server of DeepL that fits the key. Otherwise another server, for "
+"example a regional endpoint or a proxy."
+msgstr ""
+
+#: src/options.md
+msgid "_Show characters used_"
+msgstr ""
+
+#: src/options.md
+msgid "How many characters of the current billing period are used."
+msgstr ""
+
+#: src/options.md
+msgid "_Remove stored key_"
+msgstr ""
+
+#: src/options.md
+msgid "Removes the key from the credential manager."
 msgstr ""
 
 #: src/options.md

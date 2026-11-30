@@ -1,5 +1,6 @@
-//! Machine translation with DeepL: the dialogs "Translate with DeepL" and "DeepL API key", the
-//! job running in a background thread (progress and cancel in the status bar) and the DeepL
+//! Machine translation with DeepL: the dialog "Translate with DeepL", translating the selected
+//! cells (menu "Row", context menu), the group "DeepL" of the options (API key, endpoint), the job
+//! running in a background thread (progress and cancel in the status bar) and the DeepL
 //! suggestion in the text editor.
 //!
 //! The cells are collected on the UI thread ([`translate::plan`]), DeepL is asked in the
@@ -19,9 +20,11 @@ use susi_core::settings::DeeplSettings;
 use susi_core::tf;
 use susi_core::tm::{self, TranslateOptions};
 use susi_deepl::Client;
+use susi_deepl::client::normalize_endpoint;
 use susi_deepl::key::{self, KeySource};
 use susi_deepl::translate::{self, Formality, Options, Outcome, Plan, Progress, Report};
 
+use crate::actions::Action;
 use crate::app::SusiApp;
 use crate::dialogs::{Dialog, ok_cancel};
 
@@ -38,8 +41,12 @@ enum Done {
         cell: CellKey,
         result: Result<String, String>,
     },
-    /// Key stored or characters asked for: the message for the output.
-    Account(Result<String, String>),
+    /// Key stored or characters asked for: the message for the output; `stored`: the key in use
+    /// may have changed.
+    Account {
+        result: Result<String, String>,
+        stored: bool,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -72,7 +79,10 @@ type Selection = (bool, bool, bool, bool);
 pub struct DeeplDialog {
     pub overwrite: bool,
     pub only_view: bool,
+    /// Only the language [`DeeplDialog::lang`] (on by default).
     pub only_lang: bool,
+    /// The current language, or the column the dialog was opened for.
+    pub lang: String,
     pub tm_first: bool,
     pub formality: Formality,
     pub glossary: String,
@@ -82,13 +92,15 @@ pub struct DeeplDialog {
 }
 
 impl DeeplDialog {
-    /// The dialog with the choices of the last translation.
+    /// The dialog for the current language with the choices of the last translation.
     pub fn new(app: &SusiApp) -> Self {
         let s = &app.settings.deepl;
+        let lang = app.lang.clone().unwrap_or_default();
         Self {
             overwrite: false,
             only_view: false,
-            only_lang: false,
+            only_lang: !lang.is_empty(),
+            lang,
             tm_first: s.tm_first,
             formality: Formality::from_keyword(&s.formality).unwrap_or_default(),
             glossary: s.glossary.clone(),
@@ -98,31 +110,76 @@ impl DeeplDialog {
     }
 
     fn options(&self, app: &SusiApp) -> (Options, Option<Vec<RowRef>>) {
-        let langs = if self.only_lang { app.lang.iter().cloned().collect() } else { Vec::new() };
+        let langs = if self.only_lang && !self.lang.is_empty() { vec![self.lang.clone()] } else { Vec::new() };
         let glossary = Some(self.glossary.trim().to_string()).filter(|g| !g.is_empty());
         let opts = Options { langs, overwrite: self.overwrite, formality: self.formality, glossary, use_comments: self.use_comments };
         (opts, self.only_view.then(|| app.rows.clone()))
     }
 }
 
-/// The dialog "DeepL API key".
-pub struct KeyDialog {
+/// Where the key in use comes from, looked up in the background (git runs for it).
+#[derive(Default)]
+enum Lookup {
+    #[default]
+    Start,
+    Pending(Receiver<Option<(String, KeySource)>>),
+    /// The key (shortened) and its origin.
+    Done(Option<(String, KeySource)>),
+}
+
+/// State of the group "DeepL" in the options: the key typed in and the key in use.
+#[derive(Default)]
+pub struct KeyState {
     pub key: String,
-    /// The key in use (shortened) and where it comes from.
-    pub current: Option<(String, KeySource)>,
+    lookup: Lookup,
+}
+
+impl KeyState {
+    /// With a known key in use (tests).
+    #[cfg(test)]
+    pub fn known(current: Option<(String, KeySource)>) -> Self {
+        Self { key: String::new(), lookup: Lookup::Done(current) }
+    }
+
+    /// Looks the key in use up again.
+    pub fn refresh(&mut self) {
+        self.lookup = Lookup::Start;
+    }
+
+    /// The key in use, `None` while it is looked up.
+    fn current(&mut self, ctx: &egui::Context) -> Option<Option<(String, KeySource)>> {
+        if matches!(self.lookup, Lookup::Start) {
+            let (tx, rx) = channel();
+            std::thread::spawn(move || {
+                let _ = tx.send(key::resolve().map(|(k, s)| (key::mask(&k), s)));
+            });
+            self.lookup = Lookup::Pending(rx);
+        }
+        if let Lookup::Pending(rx) = &self.lookup {
+            match rx.try_recv() {
+                Ok(v) => self.lookup = Lookup::Done(v),
+                Err(TryRecvError::Disconnected) => self.lookup = Lookup::Done(None),
+                Err(TryRecvError::Empty) => ctx.request_repaint_after(Duration::from_millis(100)),
+            }
+        }
+        match &self.lookup {
+            Lookup::Done(v) => Some(v.clone()),
+            _ => None,
+        }
+    }
 }
 
 fn busy(app: &SusiApp) -> bool {
     app.deepl.job.is_some()
 }
 
-/// The client for a job: the test client, otherwise one with the user's key (resolved in the
-/// background thread, as it runs git).
-fn client_source(app: &SusiApp) -> impl FnOnce() -> Result<Arc<Client>, String> + Send + 'static {
+/// The client for a job: the test client, otherwise one with the user's key on `endpoint`
+/// (resolved in the background thread, as it runs git).
+fn client_source(app: &SusiApp, endpoint: String) -> impl FnOnce() -> Result<Arc<Client>, String> + Send + 'static {
     let injected = app.deepl.client.clone();
     move || match injected {
         Some(c) => Ok(c),
-        None => key::client().map(Arc::new).map_err(|e| e.to_string()),
+        None => key::client(&endpoint).map(Arc::new).map_err(|e| e.to_string()),
     }
 }
 
@@ -138,13 +195,32 @@ fn spawn(app: &mut SusiApp, kind: Kind, f: impl FnOnce(&Progress) -> Done + Send
     app.deepl.job = Some(Job { kind, progress, rx });
 }
 
+/// The choices of the last translation as translation options (cell commands, suggestions).
+fn saved_options(s: &DeeplSettings, langs: Vec<String>, overwrite: bool) -> Options {
+    Options {
+        langs,
+        overwrite,
+        formality: Formality::from_keyword(&s.formality).unwrap_or_default(),
+        glossary: Some(s.glossary.trim().to_string()).filter(|g| !g.is_empty()),
+        use_comments: s.use_comments,
+    }
+}
+
 pub fn open_dialog(app: &mut SusiApp) {
     app.dialog = Some(Dialog::Deepl(DeeplDialog::new(app)));
 }
 
-pub fn open_key_dialog(app: &mut SusiApp) {
-    let current = key::resolve().map(|(k, s)| (key::mask(&k), s));
-    app.dialog = Some(Dialog::DeeplKey(KeyDialog { key: String::new(), current }));
+/// The dialog for the visible rows of the language column `lang` (`None`: the current language).
+pub fn open_column_dialog(app: &mut SusiApp, lang: Option<String>) {
+    let Some(lang) = lang.or_else(|| app.lang.clone()) else {
+        app.warn(t("No row or language selected"));
+        return;
+    };
+    let mut d = DeeplDialog::new(app);
+    d.lang = lang;
+    d.only_lang = true;
+    d.only_view = true;
+    app.dialog = Some(Dialog::Deepl(d));
 }
 
 pub fn translate_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut DeeplDialog) -> bool {
@@ -156,8 +232,13 @@ pub fn translate_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut DeeplDialo
     ui.checkbox(&mut d.overwrite, t("Replace existing translations"));
     ui.checkbox(&mut d.tm_first, t("Take exact matches of the translation memory first"));
     ui.checkbox(&mut d.only_view, tf!("Only rows of the current view ({count})", count = app.rows.len()));
-    let lang = app.lang.clone().unwrap_or_default();
-    ui.add_enabled(!lang.is_empty(), egui::Checkbox::new(&mut d.only_lang, tf!("Only current language ({lang})", lang = SusiApp::lang_label(&lang))));
+    let label = SusiApp::lang_label(&d.lang);
+    let only = if app.lang.as_deref() == Some(d.lang.as_str()) {
+        tf!("Only current language ({lang})", lang = label)
+    } else {
+        tf!("Only the language {lang}", lang = label)
+    };
+    ui.add_enabled(!d.lang.is_empty(), egui::Checkbox::new(&mut d.only_lang, only));
     egui::Grid::new("deepl-options").num_columns(2).show(ui, |ui| {
         ui.label(t("Formality:"));
         egui::ComboBox::from_id_salt("deepl-formality").width(260.0).selected_text(d.formality.label()).show_ui(ui, |ui| {
@@ -183,6 +264,10 @@ pub fn translate_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut DeeplDialo
     if busy(app) {
         ui.colored_label(Color32::from_rgb(210, 120, 20), t("Please wait until the current DeepL request has finished."));
     }
+    if ui.link(t("API key and endpoint…")).on_hover_text(t("Tools › Options… › Translation providers")).clicked() {
+        app.actions.push(Action::ProviderSettings);
+        return true;
+    }
     match ok_cancel(ui, t("Translate"), !busy(app)) {
         Some(true) => {
             start(app, d);
@@ -195,7 +280,13 @@ pub fn translate_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut DeeplDialo
 
 /// Keeps the choices for the next translation (and `susi-cli translate -engine:deepl`).
 fn remember(app: &mut SusiApp, d: &DeeplDialog) {
-    let s = DeeplSettings { formality: d.formality.keyword().into(), glossary: d.glossary.trim().into(), use_comments: d.use_comments, tm_first: d.tm_first };
+    let s = DeeplSettings {
+        formality: d.formality.keyword().into(),
+        glossary: d.glossary.trim().into(),
+        use_comments: d.use_comments,
+        tm_first: d.tm_first,
+        endpoint: app.settings.deepl.endpoint.clone(),
+    };
     if app.settings.deepl != s {
         app.settings.deepl = s;
         if let Err(e) = app.settings.save() {
@@ -232,6 +323,32 @@ pub(crate) fn start(app: &mut SusiApp, d: &DeeplDialog) {
         Some(c) => translate::plan_cells(p, &opts, c),
         None => translate::plan(p, &opts, rows.as_deref()),
     };
+    run_plan(app, plan, opts);
+}
+
+/// Translates the selected cells (selected rows, current language) at once, replacing their
+/// translations like *Copy from*; menu "Row" and the context menu of a cell.
+pub fn translate_selection(app: &mut SusiApp) {
+    let rows = app.selected_rows();
+    let Some(lang) = app.lang.clone().filter(|_| !rows.is_empty()) else {
+        app.warn(t("No row or language selected"));
+        return;
+    };
+    if busy(app) {
+        app.warn(t("Please wait until the current DeepL request has finished."));
+        return;
+    }
+    app.commit_cell_edit();
+    let opts = saved_options(&app.settings.deepl, vec![lang], true);
+    let Some(p) = app.project.as_ref() else {
+        return;
+    };
+    let plan = translate::plan(p, &opts, Some(&rows));
+    run_plan(app, plan, opts);
+}
+
+/// Sends the plan to DeepL in the background; an empty plan is only reported.
+fn run_plan(app: &mut SusiApp, plan: Plan, opts: Options) {
     if plan.is_empty() {
         let rep = app.project.as_mut().map(|p| translate::apply(p, &plan, &Outcome::default())).unwrap_or_default();
         report(app, &rep);
@@ -239,7 +356,7 @@ pub(crate) fn start(app: &mut SusiApp, d: &DeeplDialog) {
     }
     app.info(tf!("DeepL: {cells} cells, {texts} texts, {characters} characters", cells = plan.cells(), texts = plan.texts(), characters = plan.characters()));
     let project = app.path().map(Path::to_path_buf);
-    let client = client_source(app);
+    let client = client_source(app, app.settings.deepl.endpoint.clone());
     spawn(app, Kind::Translate, move |progress| {
         let result = client().and_then(|c| translate::run(&c, &plan, &opts, progress).map_err(|e| e.to_string()));
         Done::Translated { plan, project, result }
@@ -289,8 +406,15 @@ fn finish(app: &mut SusiApp, done: Done) {
         }
         Done::Translated { result: Err(e), .. } => app.error(tf!("DeepL: {details}", details = e)),
         Done::Suggested { cell, result } => app.deepl.suggestion = Some((cell, result)),
-        Done::Account(Ok(msg)) => app.info(msg),
-        Done::Account(Err(e)) => app.error(e),
+        Done::Account { result, stored } => {
+            if stored && let Some(Dialog::Settings(d)) = app.dialog.as_mut() {
+                d.deepl.refresh();
+            }
+            match result {
+                Ok(msg) => app.info(msg),
+                Err(e) => app.error(e),
+            }
+        }
     }
 }
 
@@ -314,63 +438,92 @@ pub fn status_bar(app: &SusiApp, ui: &mut egui::Ui) {
     ui.separator();
 }
 
-pub fn key_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut KeyDialog) -> bool {
-    ui.heading(t("DeepL API key"));
-    ui.label(t(
-        "Create an API key in your DeepL account (DeepL API Free or Pro, \"API Keys\") and paste it here. Susi checks it with DeepL and stores it in the credential manager of the operating system, not in the project or the settings.",
-    ));
-    ui.separator();
-    match &d.current {
-        Some((masked, source)) => ui.label(tf!("DeepL API key: {key} ({source})", key = masked, source = source.label())),
-        None => ui.label(t("No DeepL API key is stored yet.")),
-    };
-    let source = d.current.as_ref().map(|(_, s)| *s);
-    if source == Some(KeySource::Environment) {
-        ui.small(tf!("The environment variable {env} takes precedence over a stored key.", env = key::ENV_KEY));
-    }
-    ui.horizontal(|ui| {
-        ui.label(t("New key:"));
-        ui.add(egui::TextEdit::singleline(&mut d.key).password(true).desired_width(320.0));
-    });
-    ui.horizontal(|ui| {
-        if ui.add_enabled(source.is_some() && !busy(app), egui::Button::new(t("Show characters used"))).clicked() {
-            usage(app);
-        }
-        if source == Some(KeySource::CredentialManager) && ui.button(t("Remove stored key")).clicked() {
-            match key::forget() {
-                Ok(()) => app.info(t("The stored DeepL API key was removed.")),
-                Err(e) => app.error(e.to_string()),
+/// Group "DeepL" of the options tab *Translation providers*: the key in use, storing and
+/// removing a key, the characters used and the endpoint (saved with the options).
+pub fn provider_group(app: &mut SusiApp, ui: &mut egui::Ui, s: &mut DeeplSettings, k: &mut KeyState) {
+    ui.group(|ui| {
+        ui.set_width(ui.available_width());
+        ui.strong("DeepL");
+        ui.label(t(
+            "Create an API key in your DeepL account (DeepL API Free or Pro, \"API Keys\") and paste it here. Susi checks it with DeepL and stores it in the credential manager of the operating system, not in the project or the settings.",
+        ));
+        let current = k.current(ui.ctx());
+        match &current {
+            None => {
+                ui.spinner();
             }
-            d.current = key::resolve().map(|(k, s)| (key::mask(&k), s));
+            Some(Some((masked, source))) => {
+                ui.label(tf!("DeepL API key: {key} ({source})", key = masked, source = source.label()));
+            }
+            Some(None) => {
+                ui.label(t("No DeepL API key is stored yet."));
+            }
         }
+        let source = current.flatten().map(|(_, s)| s);
+        if source == Some(KeySource::Environment) {
+            ui.small(tf!("The environment variable {env} takes precedence over a stored key.", env = key::ENV_KEY));
+        }
+        egui::Grid::new("deepl-provider").num_columns(2).show(ui, |ui| {
+            ui.label(t("New key:"));
+            ui.horizontal(|ui| {
+                ui.add(egui::TextEdit::singleline(&mut k.key).password(true).desired_width(300.0));
+                if ui.add_enabled(!k.key.trim().is_empty() && !busy(app), egui::Button::new(t("Check and store"))).clicked() {
+                    store(app, std::mem::take(&mut k.key), s.endpoint.clone());
+                }
+            });
+            ui.end_row();
+            ui.label(t("Endpoint:"));
+            ui.add(egui::TextEdit::singleline(&mut s.endpoint).desired_width(300.0).hint_text(t("automatic")));
+            ui.end_row();
+        });
+        match normalize_endpoint(&s.endpoint) {
+            Err(e) => {
+                ui.colored_label(Color32::from_rgb(200, 40, 40), e.to_string());
+            }
+            Ok(_) => {
+                ui.small(tf!(
+                    "Automatic: api.deepl.com, for Free keys (ending in :fx) api-free.deepl.com. Another server, e.g. a regional endpoint or a proxy, is also used without a key. The environment variable {env} takes precedence.",
+                    env = susi_deepl::client::ENV_URL
+                ));
+            }
+        }
+        let custom = normalize_endpoint(&s.endpoint).ok().flatten().is_some();
+        ui.horizontal(|ui| {
+            if ui.add_enabled((source.is_some() || custom) && !busy(app), egui::Button::new(t("Show characters used"))).clicked() {
+                usage(app, s.endpoint.clone());
+            }
+            if source == Some(KeySource::CredentialManager) && ui.button(t("Remove stored key")).clicked() {
+                match key::forget() {
+                    Ok(()) => app.info(t("The stored DeepL API key was removed.")),
+                    Err(e) => app.error(e.to_string()),
+                }
+                k.refresh();
+            }
+        });
     });
-    match ok_cancel(ui, t("Check and store"), !d.key.trim().is_empty() && !busy(app)) {
-        Some(true) => {
-            store(app, std::mem::take(&mut d.key));
-            true
-        }
-        Some(false) => true,
-        None => false,
-    }
 }
 
-/// Checks the key with DeepL (characters used) and stores it; a rejected key is not stored.
-fn store(app: &mut SusiApp, k: String) {
+/// Checks the key with DeepL (characters used, on `endpoint`) and stores it; a rejected key is
+/// not stored.
+fn store(app: &mut SusiApp, k: String, endpoint: String) {
     spawn(app, Kind::Account, move |_| {
         let stored = || -> susi_deepl::Result<String> {
             let k = key::check_format(&k)?;
-            let client = Client::new(k);
+            let client = Client::with_endpoint(k, &endpoint);
             let usage = client.usage()?;
             key::store(k)?;
             Ok(format!("{} {}", t("DeepL API key stored in the credential manager."), usage.summary(client.is_free())))
         };
-        Done::Account(stored().map_err(|e| e.to_string()))
+        Done::Account { result: stored().map_err(|e| e.to_string()), stored: true }
     });
 }
 
-fn usage(app: &mut SusiApp) {
-    let client = client_source(app);
-    spawn(app, Kind::Account, move |_| Done::Account(client().and_then(|c| c.usage().map(|u| u.summary(c.is_free())).map_err(|e| e.to_string()))));
+fn usage(app: &mut SusiApp, endpoint: String) {
+    let client = client_source(app, endpoint);
+    spawn(app, Kind::Account, move |_| {
+        let result = client().and_then(|c| c.usage().map(|u| u.summary(c.is_free())).map_err(|e| e.to_string()));
+        Done::Account { result, stored: false }
+    });
 }
 
 /// DeepL suggestion for the cell of the text editor: a button, the running request, the
@@ -416,12 +569,8 @@ fn suggest(app: &mut SusiApp, cell: CellKey) {
     let hotkeys = p.sources.get(cell.0.source).is_some_and(|s| translate::uses_hotkeys(s.kind()));
     let s = &app.settings.deepl;
     let context = if s.use_comments { p.row(&cell.0).map(|r| r.note().to_string()) } else { None };
-    let opts = Options {
-        formality: Formality::from_keyword(&s.formality).unwrap_or_default(),
-        glossary: Some(s.glossary.clone()).filter(|g| !g.trim().is_empty()),
-        ..Default::default()
-    };
-    let client = client_source(app);
+    let opts = saved_options(s, Vec::new(), false);
+    let client = client_source(app, s.endpoint.clone());
     spawn(app, Kind::Suggest, move |_| {
         let result = client()
             .and_then(|c| translate::suggest(&c, &cell.2, &source, &cell.1, hotkeys, &opts, context.as_deref()).map(|r| r.text).map_err(|e| e.to_string()));

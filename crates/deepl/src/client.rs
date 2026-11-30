@@ -25,6 +25,29 @@ pub fn is_free_key(key: &str) -> bool {
     key.trim().ends_with(":fx")
 }
 
+/// A configured server in the form the client uses: `None` for empty (the server of the key's
+/// plan), without trailing `/` or `/v2`; an error for anything but an `http(s)://` URL.
+pub fn normalize_endpoint(s: &str) -> Result<Option<String>> {
+    let s = s.trim();
+    if s.is_empty() {
+        return Ok(None);
+    }
+    let lower = s.to_ascii_lowercase();
+    let host = lower.strip_prefix("https://").or_else(|| lower.strip_prefix("http://")).unwrap_or("");
+    if host.is_empty() || host.starts_with('/') || s.chars().any(char::is_whitespace) {
+        return Err(Error::Other(susi_core::i18n::t("The endpoint must be a URL starting with https:// (or http://).").to_string()));
+    }
+    let s = s.trim_end_matches('/');
+    let s = s.strip_suffix("/v2").unwrap_or(s).trim_end_matches('/');
+    Ok(Some(s.to_string()))
+}
+
+/// The custom server: [`ENV_URL`] before the configured `endpoint`.
+pub fn custom_url(endpoint: &str) -> Option<String> {
+    let env = std::env::var(ENV_URL).ok().and_then(|u| normalize_endpoint(&u).ok().flatten());
+    env.or_else(|| normalize_endpoint(endpoint).ok().flatten())
+}
+
 /// A text translation request (`POST /v2/translate`); see the DeepL API reference.
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct TranslateRequest {
@@ -99,12 +122,18 @@ impl std::fmt::Debug for Client {
 impl Client {
     /// Client for `key` on the server of its plan, or on the server of [`ENV_URL`].
     pub fn new(key: &str) -> Self {
-        let url = std::env::var(ENV_URL).ok().map(|u| u.trim().to_string()).filter(|u| !u.is_empty());
-        let url = url.unwrap_or_else(|| if is_free_key(key) { FREE_URL } else { PRO_URL }.to_string());
+        Self::with_endpoint(key, "")
+    }
+
+    /// Client for `key` on [`custom_url`] (the environment variable, then `endpoint`), otherwise
+    /// on the server of the key's plan.
+    pub fn with_endpoint(key: &str, endpoint: &str) -> Self {
+        let url = custom_url(endpoint).unwrap_or_else(|| if is_free_key(key) { FREE_URL } else { PRO_URL }.to_string());
         Self::with_url(key, &url)
     }
 
-    /// Client for `key` on the server `url` (without `/v2`).
+    /// Client for `key` on the server `url` (without `/v2`). An empty key sends no
+    /// `Authorization` header (a proxy or a compatible server that needs none).
     pub fn with_url(key: &str, url: &str) -> Self {
         let tls = ureq::tls::TlsConfig::builder().root_certs(ureq::tls::RootCerts::PlatformVerifier).build();
         let agent = ureq::Agent::config_builder()
@@ -139,6 +168,11 @@ impl Client {
         is_free_key(&self.key)
     }
 
+    /// Whether requests are sent without a key.
+    pub fn has_key(&self) -> bool {
+        !self.key.is_empty()
+    }
+
     /// Sends a request (`body`: POST with JSON, otherwise GET) and returns the JSON answer;
     /// repeats it with growing pauses while DeepL is busy.
     fn request(&self, path: &str, body: Option<&Value>) -> Result<Value> {
@@ -146,9 +180,12 @@ impl Client {
         let auth = format!("DeepL-Auth-Key {}", self.key);
         let mut attempt = 1;
         loop {
-            let sent = match body {
-                Some(b) => self.agent.post(&url).header("Authorization", &auth).header("Content-Type", "application/json").send(b.to_string()),
-                None => self.agent.get(&url).header("Authorization", &auth).call(),
+            let json = "application/json";
+            let sent = match (body, self.has_key()) {
+                (Some(b), true) => self.agent.post(&url).header("Authorization", &auth).header("Content-Type", json).send(b.to_string()),
+                (Some(b), false) => self.agent.post(&url).header("Content-Type", json).send(b.to_string()),
+                (None, true) => self.agent.get(&url).header("Authorization", &auth).call(),
+                (None, false) => self.agent.get(&url).call(),
             };
             let mut resp = sent.map_err(|e| Error::Connection(e.to_string()))?;
             let status = resp.status().as_u16();
@@ -163,7 +200,8 @@ impl Client {
                 attempt += 1;
                 continue;
             }
-            return Err(api_error(status, &text));
+            // Without a key, 403 means that the server needs one.
+            return Err(if status == 403 && !self.has_key() { Error::NoKey } else { api_error(status, &text) });
         }
     }
 
@@ -262,6 +300,18 @@ mod tests {
         assert_eq!(api_error(504, r#"{"error":{"message":"Gateway"}}"#), Error::Api { status: 504, message: "Gateway".into() });
         assert_eq!(api_error(400, "plain"), Error::Api { status: 400, message: "plain".into() });
         assert!(Error::Quota.is_fatal() && !Error::Api { status: 400, message: String::new() }.is_fatal());
+    }
+
+    #[test]
+    fn endpoints() {
+        assert_eq!(normalize_endpoint("  ").unwrap(), None);
+        assert_eq!(normalize_endpoint("https://api-free.deepl.com/").unwrap().as_deref(), Some("https://api-free.deepl.com"));
+        assert_eq!(normalize_endpoint("https://proxy.example.com/deepl/v2/").unwrap().as_deref(), Some("https://proxy.example.com/deepl"));
+        assert_eq!(normalize_endpoint("http://localhost:8080").unwrap().as_deref(), Some("http://localhost:8080"));
+        for bad in ["api.deepl.com", "ftp://x", "https://", "https://a b"] {
+            assert!(normalize_endpoint(bad).is_err(), "{bad}");
+        }
+        assert!(!Client::with_url("", "http://localhost:1").has_key());
     }
 
     #[test]

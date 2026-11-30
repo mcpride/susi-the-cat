@@ -136,7 +136,8 @@ write method	All	Alle
 	Translation read from its changed linked file: {row} ({lang})	Übersetzung aus der geänderten verknüpften Datei gelesen: {row} ({lang})
 
 # DeepL (machine translation)
-	No DeepL API key: store one (Tools > DeepL API key…, susi-cli deepl login) or set the environment variable {env}.	Kein DeepL-API-Schlüssel: Speichern Sie einen (Extras > DeepL-API-Schlüssel…, susi-cli deepl login) oder setzen Sie die Umgebungsvariable {env}.
+	No DeepL API key: store one (Tools > Options… > Translation providers, susi-cli deepl login) or set the environment variable {env}.	Kein DeepL-API-Schlüssel: Speichern Sie einen (Extras > Einstellungen… > Übersetzungsanbieter, susi-cli deepl login) oder setzen Sie die Umgebungsvariable {env}.
+	The endpoint must be a URL starting with https:// (or http://).	Der Endpunkt muss eine URL sein, die mit https:// (oder http://) beginnt.
 	DeepL rejected the API key (403): {message}	DeepL hat den API-Schlüssel abgelehnt (403): {message}
 	The DeepL character quota of this billing period is used up (456).	Das DeepL-Zeichenkontingent dieses Abrechnungszeitraums ist aufgebraucht (456).
 	DeepL error {status}: {message}	DeepL-Fehler {status}: {message}

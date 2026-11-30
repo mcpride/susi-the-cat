@@ -72,11 +72,14 @@ pub struct DeeplSettings {
     pub use_comments: bool,
     /// Take exact matches of the translation memory first; DeepL translates the rest.
     pub tm_first: bool,
+    /// Server of the DeepL API (a regional endpoint, a proxy); empty = `api.deepl.com`, or
+    /// `api-free.deepl.com` for Free keys. The environment variable `SUSI_DEEPL_URL` takes precedence.
+    pub endpoint: String,
 }
 
 impl Default for DeeplSettings {
     fn default() -> Self {
-        Self { formality: "default".into(), glossary: String::new(), use_comments: true, tm_first: true }
+        Self { formality: "default".into(), glossary: String::new(), use_comments: true, tm_first: true, endpoint: String::new() }
     }
 }
 

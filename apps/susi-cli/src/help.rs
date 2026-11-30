@@ -266,7 +266,7 @@ pub fn task(name: &str) -> String {
         "deepl" => page(
             "susi-cli deepl [action...]",
             t(
-                "DeepL API key and account. The key is taken from the environment variable\nDEEPL_AUTH_KEY, otherwise from git's credential helper (Windows Credential Manager);\nit is never written to a file. Free keys (ending in :fx) use api-free.deepl.com.",
+                "DeepL API key and account. The key is taken from the environment variable\nDEEPL_AUTH_KEY, otherwise from git's credential helper (Windows Credential Manager);\nit is never written to a file. Free keys (ending in :fx) use api-free.deepl.com; another\nserver is set in the options of the GUI (Translation providers) or with SUSI_DEEPL_URL.",
             ),
             &(item("status", t("Shows the key in use and the characters used (default)."))
                 + &item("login", t("Asks for a key, checks it with DeepL and stores it in the\ncredential manager."))

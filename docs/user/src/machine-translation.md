@@ -8,7 +8,8 @@ your DeepL plan.
 ## Storing the API key
 
 1. Create an API key in your DeepL account (*API Keys*). A key of DeepL API Free ends in `:fx`.
-2. In Susi, choose *Tools › DeepL API key…*, paste the key and click *Check and store*.
+2. In Susi, choose *Tools › Options…*, tab *Translation providers*. In the group *DeepL*, paste
+   the key into *New key* and click *Check and store*.
 
 Susi checks the key with DeepL and stores it in the credential manager of the operating system
 (on Windows the Windows Credential Manager, through git). The key is not stored in the project or
@@ -19,6 +20,14 @@ Storing the key needs git (Git for Windows) with a credential helper. Without gi
 server, set the environment variable `DEEPL_AUTH_KEY` to the key instead. If it is set, Susi uses
 it instead of a stored key.
 
+## Another server
+
+Without an *Endpoint*, Susi sends the texts to the server of DeepL that fits the key:
+`api-free.deepl.com` for keys ending in `:fx`, otherwise `api.deepl.com`. Enter another server,
+for example a regional endpoint of DeepL or a proxy of your company, as *Endpoint*. If no key is
+stored, Susi then sends the texts to it without a key: this suits a proxy that adds the key, or a
+server compatible with DeepL that needs none. The servers of DeepL itself always need a key.
+
 ## Translating many texts at once
 
 *Translation › Translate with DeepL…* (toolbar: 🌐 DeepL) translates the empty cells:
@@ -28,7 +37,7 @@ it instead of a stored key.
 | *Replace existing translations* | Also translates cells that already have a translation. Without it, only empty cells are filled. |
 | *Take exact matches of the translation memory first* | Takes over equal texts from the [translation memory](translation-memory.md) first. Only the rest is sent to DeepL: this saves characters and keeps your own wording. |
 | *Only rows of the current view* | Only the rows the sheet shows now. |
-| *Only current language* | Only the current language instead of all languages. |
+| *Only current language* | Only the current language instead of all languages. On by default. |
 | *Formality* | Formal or informal address, for example "Sie" or "du" in German, for the languages DeepL supports it for. Other languages are translated as usual. |
 | *Glossary ID* | ID of a glossary in your DeepL account (optional): DeepL then uses its terms. |
 | *Send row comments as context* | The row comment helps DeepL to understand a short text such as "Open", for example "Button that opens a file". The comment is not translated and not charged. |
@@ -40,6 +49,15 @@ The translation runs in the background. The status bar shows how far it is; *Can
 after the current request. You can keep working meanwhile: cells you change during the
 translation stay as you changed them. Rows marked *Do not translate*, excluded rows, pictures and
 binary data are skipped.
+
+## Translating selected cells or a column
+
+- *Row › Translate with DeepL*, also in the context menu of a cell: translates the selected cells
+  of the current language at once. Like *Copy from*, it replaces translations that are already
+  there. It uses the formality, glossary and row comment choices of the last translation with the
+  dialog.
+- *Column › Translate with DeepL…*, also in the context menu of a column header: opens the dialog
+  for the rows the sheet shows in this column.
 
 ## What DeepL does not change
 

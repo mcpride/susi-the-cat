@@ -287,3 +287,17 @@ fn usage() {
     assert_eq!((u.character_count, u.character_limit), (1200, 500000));
     assert!(u.summary(true).starts_with("DeepL API Free: 1200 of 500000"), "{}", u.summary(true));
 }
+
+/// A custom endpoint without key: no `Authorization` header; a 403 then means a key is needed.
+#[test]
+fn without_key() {
+    let server = serve(|_, _| (200, r#"{"character_count": 1, "character_limit": 2}"#.into()));
+    let client = Client::with_url("", &server.url);
+    assert!(!client.has_key());
+    client.usage().unwrap();
+    assert!(!server.requests("/v2/usage")[0].head.to_lowercase().contains("authorization"));
+
+    let server = serve(|_, _| (403, r#"{"message":"Forbidden"}"#.into()));
+    assert_eq!(Client::with_url("", &server.url).usage(), Err(Error::NoKey));
+    assert_eq!(Client::with_url("k", &server.url).usage(), Err(Error::Auth("Forbidden".into())));
+}
