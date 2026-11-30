@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.22.0](https://github.com/mcpride/susi-the-cat/compare/v0.21.0...v0.22.0) (2026-11-30)
+
+### Features
+
+* add "Translate via chat assistant" (copy bridge) ([f13741f](https://github.com/mcpride/susi-the-cat/commit/f13741fd05e5736d021d1dc1b7616a3fe1652437))
+
 ## [0.21.0](https://github.com/mcpride/susi-the-cat/compare/v0.20.1...v0.21.0) (2026-11-30)
 
 ### Features
