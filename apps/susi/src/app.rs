@@ -287,6 +287,8 @@ pub struct SusiApp {
     pub scroll_to_selected: bool,
     pub cell_edit: Option<CellEdit>,
     pub log: Vec<LogEntry>,
+    /// Results to show as toasts in the next frame (see [`SusiApp::success`]).
+    pub toasts: Vec<String>,
     pub issues: Vec<Issue>,
     pub issue_cells: HashSet<(RowRef, String)>,
     /// Last validation (`Some(missing)`), to run it again after exclusions were removed.
@@ -362,6 +364,7 @@ impl SusiApp {
             scroll_to_selected: false,
             cell_edit: None,
             log: Vec::new(),
+            toasts: Vec::new(),
             issues: Vec::new(),
             issue_cells: HashSet::new(),
             last_validation: None,
@@ -402,7 +405,7 @@ impl SusiApp {
     }
 
     pub fn apply_theme(&self, ctx: &egui::Context) {
-        ctx.set_theme(if self.settings.dark_mode { egui::ThemePreference::Dark } else { egui::ThemePreference::Light });
+        crate::theme::apply(ctx, self.settings.dark_mode);
     }
 
     /// Re-resolves the user interface language from the settings and makes it current.
@@ -432,6 +435,22 @@ impl SusiApp {
 
     pub fn info(&mut self, message: impl Into<String>) {
         self.push_log(LogKind::Info, message);
+    }
+
+    /// Result of an action the user started (saved, scanned, fetched…): logged like [`SusiApp::info`]
+    /// and shown as a toast, so it is noticed without looking at the log.
+    pub fn success(&mut self, message: impl Into<String>) {
+        let message = message.into();
+        self.toasts.push(message.clone());
+        self.push_log(LogKind::Info, message);
+    }
+
+    /// Like [`SusiApp::success`] for a file: `message` gets the path for the log and only the
+    /// file name for the toast (a full path fills several lines of it).
+    pub fn file_success(&mut self, path: &Path, message: impl Fn(&str) -> String) {
+        let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+        self.toasts.push(message(&name));
+        self.push_log(LogKind::Info, message(&path.display().to_string()));
     }
 
     pub fn warn(&mut self, message: impl Into<String>) {
@@ -556,7 +575,7 @@ impl SusiApp {
             Ok(()) => {
                 self.dirty = false;
                 self.watch.set_known(crate::watch::Fingerprint::of(&path));
-                self.info(susi_core::tf!("Project saved: {path}", path = path.display()));
+                self.file_success(&path, |p| susi_core::tf!("Project saved: {path}", path = p));
                 match self.shots.as_mut().map(susi_core::screenshots::ScreenshotStore::save) {
                     Some(Err(e)) => self.error(susi_core::tf!("Screenshots: {error}", error = e)),
                     Some(Ok(())) => {}
@@ -915,6 +934,11 @@ impl SusiApp {
         crate::panels::show(self, ui);
         crate::dialogs::show(self, &ctx);
         self.run_actions(&ctx);
+        for message in self.toasts.drain(..) {
+            elegance::Toast::new(message).tone(elegance::BadgeTone::Ok).show(&ctx);
+        }
+        // Bottom right, above the status bar.
+        elegance::Toasts::new().offset([12.0, 36.0]).render(&ctx);
         let title = self.window_title();
         if title != self.title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));

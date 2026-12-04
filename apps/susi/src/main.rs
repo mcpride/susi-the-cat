@@ -18,6 +18,7 @@ mod selection;
 mod shots;
 #[cfg(test)]
 mod tests;
+mod theme;
 mod watch;
 mod window;
 mod workflow_ui;

@@ -1,6 +1,7 @@
 //! Bottom area: output log, validation results, search, statistics, comments and text editor.
 
 use egui::{Color32, RichText, Ui};
+use elegance::{Checkbox, TabBar};
 use susi_core::filter::RowFilter;
 use susi_core::i18n::{t, trn};
 use susi_core::model::RowRef;
@@ -15,17 +16,16 @@ use crate::list::{self, col};
 use crate::panels::{SEARCH_IN, search_in_label, status_color};
 
 pub fn show(app: &mut SusiApp, ui: &mut Ui) {
-    ui.horizontal(|ui| {
-        for t in BottomTab::ALL {
-            let label = match t {
-                BottomTab::Validation if !app.issues.is_empty() => format!("{} ({})", t.label(), app.issues.len()),
-                BottomTab::Search if !app.search.results.is_empty() => format!("{} ({})", t.label(), app.search.results.len()),
-                _ => t.label().to_string(),
-            };
-            ui.selectable_value(&mut app.tab, t, label);
-        }
+    let labels = BottomTab::ALL.map(|t| match t {
+        BottomTab::Validation if !app.issues.is_empty() => format!("{} ({})", t.label(), app.issues.len()),
+        BottomTab::Search if !app.search.results.is_empty() => format!("{} ({})", t.label(), app.search.results.len()),
+        _ => t.label().to_string(),
     });
-    ui.separator();
+    let mut index = BottomTab::ALL.iter().position(|t| *t == app.tab).unwrap_or_default();
+    // The tab bar draws the line below the tabs itself.
+    if ui.add(TabBar::new(&mut index, labels)).changed() {
+        app.tab = BottomTab::ALL[index];
+    }
     match app.tab {
         BottomTab::Output => output(app, ui),
         BottomTab::Validation => validation(app, ui),
@@ -42,11 +42,11 @@ pub fn show(app: &mut SusiApp, ui: &mut Ui) {
     }
 }
 
-fn log_color(k: LogKind) -> Option<Color32> {
+fn log_color(ui: &Ui, k: LogKind) -> Option<Color32> {
     match k {
         LogKind::Info => None,
-        LogKind::Warning => Some(Color32::from_rgb(220, 140, 0)),
-        LogKind::Error => Some(Color32::from_rgb(220, 40, 40)),
+        LogKind::Warning => Some(ui.visuals().warn_fg_color),
+        LogKind::Error => Some(ui.visuals().error_fg_color),
     }
 }
 
@@ -64,7 +64,7 @@ fn output(app: &mut SusiApp, ui: &mut Ui) {
         row.col(|ui| small_label(ui, e.time.as_str()));
         row.col(|ui| {
             let t = RichText::new(e.kind.label());
-            small_label(ui, if let Some(c) = log_color(e.kind) { t.color(c) } else { t });
+            small_label(ui, if let Some(c) = log_color(ui, e.kind) { t.color(c) } else { t });
         });
         row.col(|ui| small_label(ui, e.message.as_str()));
     });
@@ -82,11 +82,13 @@ fn validation(app: &mut SusiApp, ui: &mut Ui) {
         let index = row.index();
         let is = &app.issues[index];
         row.set_selected(app.selected.as_ref() == Some(&is.row) && app.lang.as_deref() == Some(is.lang.as_str()));
-        let (label, color) = match is.severity {
-            Severity::Error => (t("Error"), Color32::from_rgb(220, 40, 40)),
-            Severity::Warning => (t("Warning"), Color32::from_rgb(220, 140, 0)),
-        };
-        row.col(|ui| small_label(ui, RichText::new(label).color(color)));
+        row.col(|ui| {
+            let (label, color) = match is.severity {
+                Severity::Error => (t("Error"), ui.visuals().error_fg_color),
+                Severity::Warning => (t("Warning"), ui.visuals().warn_fg_color),
+            };
+            small_label(ui, RichText::new(label).color(color));
+        });
         row.col(|ui| small_label(ui, is.kind.label()));
         row.col(|ui| small_label(ui, is.lang.as_str()));
         row.col(|ui| small_label(ui, format!("{}: {}", is.source, is.context)));
@@ -157,7 +159,7 @@ fn search(app: &mut SusiApp, ui: &mut Ui) {
                 ui.selectable_value(&mut app.search.search_in, s, search_in_label(s));
             }
         });
-        ui.checkbox(&mut app.search.case_sensitive, t("Match case"));
+        ui.add(Checkbox::new(&mut app.search.case_sensitive, t("Match case")));
         run |= ui.button(t("Search")).clicked();
         if ui.button(t("Use as filter")).on_hover_text(t("Copy the search text to the filter bar")).clicked() {
             app.filter.text = app.search.text.clone();
@@ -330,7 +332,7 @@ pub(crate) fn editor(app: &mut SusiApp, ui: &mut Ui, height: f32) {
         changed_text = cols[0].add_enabled(!b.locked, editor_field(&mut b.text, field)).changed();
         if b.max_chars > 0 {
             let n = b.text.chars().count();
-            let color = if n > b.max_chars { Color32::RED } else { cols[0].visuals().weak_text_color() };
+            let color = if n > b.max_chars { cols[0].visuals().error_fg_color } else { cols[0].visuals().weak_text_color() };
             cols[0].label(RichText::new(susi_core::tf!("{n} / {max} characters", n = n, max = b.max_chars)).color(color));
         }
         cols[1].label(RichText::new(t("Row comment")).strong());

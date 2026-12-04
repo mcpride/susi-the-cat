@@ -1,6 +1,7 @@
 //! Window layout: menu bar and toolbar (with the cat, see `mascot`), project tree, filter panel and status bar.
 
 use egui::{Color32, RichText};
+use elegance::{Accent, Badge, BadgeTone, Button, Callout, CalloutTone, Checkbox};
 use susi_core::filter::SearchIn;
 use susi_core::i18n::{Lang, t};
 use susi_core::model::{Item, Node, NodeRef, Project};
@@ -56,8 +57,27 @@ pub fn show(app: &mut SusiApp, ui: &mut egui::Ui) {
         app.panels.filter = r.response.rect.width();
         area = pointed(&r.response, Area::Filter, area);
     }
-    let r = egui::CentralPanel::default().show(ui, |ui| crate::grid::show(app, ui));
+    // The margins of the side panels: the header rows of tree, sheet and filter bar line up.
+    let frame = egui::Frame::central_panel(ui.style()).inner_margin(egui::Margin::symmetric(8, 2));
+    let r = egui::CentralPanel::default().frame(frame).show(ui, |ui| crate::grid::show(app, ui));
     app.help_area = pointed(&r.response, Area::Sheet, area);
+}
+
+/// Height of the header rows of the project tree, the sheet (its toolbar) and the filter bar.
+const PANEL_HEADER_HEIGHT: f32 = 28.0;
+
+/// Header row of a panel with a line below: `add` vertically centered in a row of the same
+/// height in all panels, so that the lines below the headers are aligned.
+pub fn panel_header<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let size = egui::vec2(ui.available_width(), PANEL_HEADER_HEIGHT);
+    let r = ui
+        .allocate_ui_with_layout(size, egui::Layout::left_to_right(egui::Align::Center), |ui| {
+            ui.set_min_height(PANEL_HEADER_HEIGHT);
+            add(ui)
+        })
+        .inner;
+    ui.separator();
+    r
 }
 
 /// Menu bar and toolbar, separated by a line, and right of both the cat (square, as high as both).
@@ -66,8 +86,9 @@ fn header(app: &mut SusiApp, ui: &mut egui::Ui) {
     // The side length of the cat is the height of the bars: known from the last frame.
     let bars_rect = full.with_max_x(full.right() - app.mascot.side(ui) - ui.spacing().item_spacing.x);
     let mut bars = ui.new_child(egui::UiBuilder::new().max_rect(bars_rect).layout(egui::Layout::top_down(egui::Align::Min)));
-    // A narrow window cuts the toolbar off instead of letting it run under the cat.
-    bars.shrink_clip_rect(bars_rect);
+    // A narrow window cuts the toolbar off instead of letting it run under the cat. Only at the
+    // side: the panel's margin below the toolbar takes the outline of a hovered or pressed control.
+    bars.shrink_clip_rect(egui::Rect::from_x_y_ranges(bars_rect.x_range(), ui.clip_rect().y_range()));
     // As before as two panels: 2 points margin above and below the line.
     bars.spacing_mut().item_spacing.y = 0.0;
     menu_bar(app, &mut bars);
@@ -218,14 +239,14 @@ fn view_menu(app: &mut SusiApp, ui: &mut egui::Ui) {
         }
         ui.menu_button(t("Additional languages"), |ui| extra_language_items(app, ui));
         ui.separator();
-        ui.checkbox(&mut app.show_tree, t("Project tree"));
-        ui.checkbox(&mut app.show_filter, t("Filter bar"));
-        ui.checkbox(&mut app.show_bottom, t("Output area"));
+        ui.add(Checkbox::new(&mut app.show_tree, t("Project tree")));
+        ui.add(Checkbox::new(&mut app.show_filter, t("Filter bar")));
+        ui.add(Checkbox::new(&mut app.show_bottom, t("Output area")));
         ui.separator();
-        let mut changed = ui.checkbox(&mut app.settings.show_id_column, t("\"Context\" column")).changed();
-        changed |= ui.checkbox(&mut app.settings.show_comment_column, t("\"Row comment\" column")).changed();
-        changed |= ui.checkbox(&mut app.settings.show_date_column, t("\"Translated on\" column")).changed();
-        if ui.checkbox(&mut app.settings.dark_mode, t("Dark theme")).changed() {
+        let mut changed = ui.add(Checkbox::new(&mut app.settings.show_id_column, t("\"Context\" column"))).changed();
+        changed |= ui.add(Checkbox::new(&mut app.settings.show_comment_column, t("\"Row comment\" column"))).changed();
+        changed |= ui.add(Checkbox::new(&mut app.settings.show_date_column, t("\"Translated on\" column"))).changed();
+        if ui.add(Checkbox::new(&mut app.settings.dark_mode, t("Dark theme"))).changed() {
             app.apply_theme(ui.ctx());
             changed = true;
         }
@@ -260,7 +281,7 @@ fn extra_language_items(app: &mut SusiApp, ui: &mut egui::Ui) {
     }
     for id in ids {
         let mut on = app.settings.extra_langs.contains(&id);
-        if ui.checkbox(&mut on, SusiApp::lang_label(&id)).on_hover_text(t("Also shown in the single-language view")).changed() {
+        if ui.add(Checkbox::new(&mut on, SusiApp::lang_label(&id))).on_hover_text(t("Also shown in the single-language view")).changed() {
             app.toggle_extra_lang(&id);
         }
     }
@@ -441,7 +462,7 @@ fn status_bar(app: &mut SusiApp, ui: &mut egui::Ui) {
         ui.label(format!("{pos} / {}", app.rows.len()));
         ui.separator();
         if app.filter.is_active() || app.tree.is_some() {
-            ui.colored_label(Color32::from_rgb(200, 40, 40), t("Filter active"));
+            ui.add(Badge::new(t("Filter active"), BadgeTone::Warning).preserve_case());
             ui.separator();
         }
         if app.dirty {
@@ -465,8 +486,7 @@ struct TreeOut {
 }
 
 fn tree(app: &mut SusiApp, ui: &mut egui::Ui) {
-    ui.strong(t("Project"));
-    ui.separator();
+    panel_header(ui, |ui| ui.strong(t("Project")));
     let mut out = TreeOut::default();
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
         let Some(p) = app.project.as_ref() else {
@@ -594,7 +614,7 @@ fn date_filter(ui: &mut egui::Ui, f: &mut crate::app::FilterState) -> bool {
                 let valid = text.trim().is_empty() || susi_core::filter::parse_date(text, end).is_some();
                 let mut edit = egui::TextEdit::singleline(text).hint_text(hint).desired_width(f32::INFINITY);
                 if !valid {
-                    edit = edit.text_color(Color32::from_rgb(220, 30, 30));
+                    edit = edit.text_color(ui.visuals().error_fg_color);
                 }
                 changed |= ui.add(edit).on_hover_text(t("e.g. 2026-11-01, 01.11.2026 14:30, today, yesterday, 7d, 12h")).changed();
             });
@@ -604,13 +624,14 @@ fn date_filter(ui: &mut egui::Ui, f: &mut crate::app::FilterState) -> bool {
 }
 
 fn filter_panel(app: &mut SusiApp, ui: &mut egui::Ui) {
+    panel_header(ui, |ui| ui.strong(t("Filter")));
     egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
         let f = &mut app.filter;
         let mut changed = false;
         ui.strong(t("Translation status"));
         for (i, s) in TranslationStatus::ALL.into_iter().enumerate() {
             ui.horizontal(|ui| {
-                changed |= ui.checkbox(&mut f.statuses[i], "").changed();
+                changed |= ui.add(Checkbox::new(&mut f.statuses[i], "")).changed();
                 ui.colored_label(status_color(s), "■");
                 ui.label(s.label());
             });
@@ -618,15 +639,15 @@ fn filter_panel(app: &mut SusiApp, ui: &mut egui::Ui) {
         ui.separator();
         ui.strong(t("Row status"));
         for (i, s) in RowStatus::ALL.into_iter().enumerate() {
-            changed |= ui.checkbox(&mut f.row_statuses[i], s.label()).changed();
+            changed |= ui.add(Checkbox::new(&mut f.row_statuses[i], s.label())).changed();
         }
         ui.separator();
         changed |= date_filter(ui, f);
         ui.separator();
         ui.strong(t("More"));
-        changed |= ui.checkbox(&mut f.only_marked, t("Only marked rows")).changed();
-        changed |= ui.checkbox(&mut f.only_locked, t("Only \"Do not translate\"")).changed();
-        changed |= ui.checkbox(&mut f.show_excluded, t("Show excluded")).changed();
+        changed |= ui.add(Checkbox::new(&mut f.only_marked, t("Only marked rows"))).changed();
+        changed |= ui.add(Checkbox::new(&mut f.only_locked, t("Only \"Do not translate\""))).changed();
+        changed |= ui.add(Checkbox::new(&mut f.show_excluded, t("Show excluded"))).changed();
         let shot_label = |v: Option<bool>| match v {
             None => t("Any"),
             Some(true) => t("With screenshot"),
@@ -648,11 +669,12 @@ fn filter_panel(app: &mut SusiApp, ui: &mut egui::Ui) {
                 changed |= ui.selectable_value(&mut f.search_in, s, search_in_label(s)).changed();
             }
         });
-        changed |= ui.checkbox(&mut f.case_sensitive, t("Match case")).changed();
+        changed |= ui.add(Checkbox::new(&mut f.case_sensitive, t("Match case"))).changed();
         ui.separator();
         if f.is_active() {
-            ui.colored_label(Color32::from_rgb(220, 30, 30), RichText::new(t("Special filters on!")).strong());
-            if ui.button(t("Reset filter")).clicked() {
+            // The button below the callout: beside it, the narrow panel leaves the title no room.
+            Callout::new(CalloutTone::Warning).title(t("Special filters on!")).multiline().show(ui, |_| {});
+            if ui.add(Button::new(t("Reset filter")).outline().accent(Accent::Amber)).clicked() {
                 *f = crate::app::FilterState::default();
                 changed = true;
             }

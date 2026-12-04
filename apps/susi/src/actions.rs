@@ -617,7 +617,13 @@ impl SusiApp {
         match ops::scan_project(p, sources.as_deref()) {
             Ok(rep) => {
                 let errors = rep.errors.clone();
-                self.info(susi_core::tf!("Scan: {summary}", summary = rep.summary()));
+                let summary = susi_core::tf!("Scan: {summary}", summary = rep.summary());
+                // Errors open the log anyway: a toast only for a clean scan.
+                if errors.is_empty() {
+                    self.success(summary);
+                } else {
+                    self.info(summary);
+                }
                 for e in errors {
                     self.error(e);
                 }
@@ -640,7 +646,13 @@ impl SusiApp {
         for e in &rep.errors {
             self.error(e.clone());
         }
-        self.info(susi_core::tf!("Build: {summary}", summary = rep.summary()));
+        let summary = susi_core::tf!("Build: {summary}", summary = rep.summary());
+        // Errors open the log anyway: a toast only for a clean build.
+        if rep.errors.is_empty() {
+            self.success(summary);
+        } else {
+            self.info(summary);
+        }
     }
 
     fn remove_unused(&mut self) {
@@ -747,7 +759,7 @@ impl SusiApp {
         let tm = std::mem::take(tm);
         if let Some(p) = self.project.as_mut() {
             let rep = tm::translate_project(p, &tm, &TranslateOptions { langs, overwrite: d.overwrite, fuzzy }, rows.as_deref());
-            self.info(susi_core::tf!("Translation memory: {details}", details = rep.summary()));
+            self.success(susi_core::tf!("Translation memory: {details}", details = rep.summary()));
         }
         self.tm = Some(tm);
         self.structure_changed();
@@ -873,7 +885,7 @@ impl SusiApp {
         match susi_core::exchange::export_file(p, &d.path, &opts, self.shots.as_ref()) {
             Ok(files) => {
                 for f in files {
-                    self.info(susi_core::tf!("Exported: {path}", path = f.display()));
+                    self.file_success(&f, |p| susi_core::tf!("Exported: {path}", path = p));
                 }
             }
             Err(e) => self.error(susi_core::tf!("Export {path}: {error}", path = d.path.display(), error = e)),
@@ -901,7 +913,8 @@ impl SusiApp {
         let opts = ImportOptions { overwrite: d.overwrite, check_original: d.check_original, comments: d.comments, status: d.status, ..Default::default() };
         match susi_core::exchange::import_file(p, &d.path, &opts) {
             Ok(rep) => {
-                self.info(susi_core::tf!("Import {path}: {details}", path = d.path.display(), details = rep.summary()));
+                let details = rep.summary();
+                self.file_success(&d.path, |p| susi_core::tf!("Import {path}: {details}", path = p, details = details));
                 self.structure_changed();
             }
             Err(e) => self.error(susi_core::tf!("Import {path}: {details}", path = d.path.display(), details = e)),
