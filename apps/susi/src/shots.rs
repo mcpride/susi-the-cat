@@ -162,8 +162,7 @@ impl SusiApp {
 
     fn show_screenshot(&mut self, id: String) {
         self.shot_ui.current = Some(id);
-        self.tab = BottomTab::Screenshots;
-        self.show_bottom = true;
+        self.show_tab(BottomTab::Screenshots);
     }
 
     /// Adds image files and links them to `rows`.
@@ -345,7 +344,7 @@ pub fn handle_input(app: &mut SusiApp, ctx: &egui::Context) {
         app.add_screenshot_files(&dropped, &rows);
     }
     if let Some(img) = pasted {
-        let tab_shown = app.show_bottom && app.tab == BottomTab::Screenshots && app.dialog.is_none();
+        let tab_shown = app.tab_shown(BottomTab::Screenshots) && app.dialog.is_none();
         if app.shot_ui.paste_requested || tab_shown {
             app.shot_ui.paste_requested = false;
             app.paste_image(&img);

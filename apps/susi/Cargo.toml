@@ -23,11 +23,13 @@ eframe = { workspace = true, features = ["persistence"] }
 # Since egui 0.37 the symbol/emoji fonts used for toolbar and menu icons are optional.
 egui = { workspace = true, features = ["monochrome_emoji_fonts"] }
 egui_extras = { workspace = true }
-egui-elegance = { workspace = true }
+# serde: the dock layout of the main window is saved next to the window geometry
+egui-elegance = { workspace = true, features = ["serde"] }
 image = { workspace = true }
 # renders the poses of the cat top right (assets/mascot) at the exact pixel size
 resvg = { workspace = true }
 rfd = { workspace = true }
+serde = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }
 

@@ -15,7 +15,7 @@ pub const ONLINE: &str = "https://mcpride.github.io/susi-the-cat/";
 /// Languages of the user guide; other user interface languages get English.
 const LANGUAGES: [&str; 2] = ["en", "de"];
 
-/// Part of the main window under the mouse pointer, updated by `panels::show` every frame.
+/// Part of the main window under the mouse pointer, updated by `dock::show` every frame.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Area {
     /// Menu, toolbar, status bar.
@@ -24,7 +24,8 @@ pub enum Area {
     Tree,
     Sheet,
     Filter,
-    Output,
+    /// A tab of the output area.
+    Output(BottomTab),
 }
 
 /// Every page `topic` can return: file names of `docs/user/src` without `.md` (checked by the tests).
@@ -67,7 +68,7 @@ pub fn topic(app: &SusiApp) -> &'static str {
         Area::Tree => "project-tree",
         Area::Sheet => "sheet",
         Area::Filter => "filter",
-        Area::Output => tab_topic(app),
+        Area::Output(tab) => tab_topic(app, tab),
     }
 }
 
@@ -92,8 +93,8 @@ fn dialog_topic(d: &Dialog) -> &'static str {
     }
 }
 
-fn tab_topic(app: &SusiApp) -> &'static str {
-    match app.tab {
+fn tab_topic(app: &SusiApp, tab: BottomTab) -> &'static str {
+    match tab {
         BottomTab::Output => "output",
         BottomTab::Validation => "validation",
         BottomTab::Search => "search",

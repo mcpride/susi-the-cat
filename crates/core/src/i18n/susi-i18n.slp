@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261103155355" version="4.0.374" date="20261204184054" scan="42" scanned="20261204184054">
+<document created="20261103155355" version="4.0.374" date="20261205132101" scan="43" scanned="20261205132101">
   <lang id="en"/>
   <lang id="de"/>
   <source class="TTsvSource" name="de-core.tsv" original="en" date="20261130151951">
@@ -1392,7 +1392,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261204183411">
+  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261205131713">
     <outputfile dir="." localized="&lt;iso&gt;-gui.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-gui.tsv" state="0" created="20261103155355">
       <row id="Information" created="20261103155355" note="Application, log" notereadonly="1">
@@ -1602,6 +1602,14 @@
       <row id="Output area" created="20261103155355" note="Menus" notereadonly="1">
         <native>Output area</native>
         <lang id="de" date="20261103155355" status="3">Ausgabebereich</lang>
+      </row>
+      <row id="Reset panel layout" state="0" created="20261205132101" note="Menus" notereadonly="1">
+        <native>Reset panel layout</native>
+        <lang id="de" date="20261205132101" status="3">Panel-Anordnung zurücksetzen</lang>
+      </row>
+      <row id="Sheet" state="0" created="20261205132101" note="Menus" notereadonly="1">
+        <native>Sheet</native>
+        <lang id="de" date="20261205132101" status="3">Tabelle</lang>
       </row>
       <row id="&quot;Context&quot; column" created="20261103155355" note="Menus" notereadonly="1">
         <native>"Context" column</native>

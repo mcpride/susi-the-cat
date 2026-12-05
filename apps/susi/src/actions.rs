@@ -168,8 +168,7 @@ impl SusiApp {
             Action::Help => crate::help::open(self, ctx, crate::help::topic(self)),
             Action::UserGuide => crate::help::open(self, ctx, "index"),
             Action::Find => {
-                self.show_bottom = true;
-                self.tab = BottomTab::Search;
+                self.show_tab(BottomTab::Search);
                 self.search.focus = true;
             }
             Action::ResetFilter => {
@@ -667,8 +666,7 @@ impl SusiApp {
         if let Some(p) = &self.project {
             self.stats = Some(stats::statistics(p, None));
         }
-        self.show_bottom = true;
-        self.tab = BottomTab::Statistics;
+        self.show_tab(BottomTab::Statistics);
     }
 
     fn report(&mut self) {
@@ -724,8 +722,7 @@ impl SusiApp {
         self.set_issues(issues);
         self.last_validation = Some(missing);
         self.info(msg);
-        self.show_bottom = true;
-        self.tab = BottomTab::Validation;
+        self.show_tab(BottomTab::Validation);
     }
 
     /// Excludes the check of validation result `i` for its row (all languages) and removes the

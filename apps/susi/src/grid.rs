@@ -88,8 +88,7 @@ fn sheet_toolbar(app: &mut SusiApp, ui: &mut Ui) {
         app.actions.push(Action::ToggleMarked);
     }
     if ui.small_button("✏").on_hover_text(t("Edit in text editor")).clicked() {
-        app.show_bottom = true;
-        app.tab = crate::app::BottomTab::Editor;
+        app.show_tab(crate::app::BottomTab::Editor);
     }
     ui.separator();
     let mut count = trn(app.rows.len(), "{n} row", "{n} rows");
@@ -655,8 +654,7 @@ fn apply(app: &mut SusiApp, ev: Events) {
         if multiline {
             app.select(r);
             app.lang = Some(l);
-            app.show_bottom = true;
-            app.tab = crate::app::BottomTab::Editor;
+            app.show_tab(crate::app::BottomTab::Editor);
         } else {
             app.start_cell_edit(r, l);
         }

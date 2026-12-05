@@ -408,9 +408,9 @@ fn render_all_views_and_dialogs(ui_language: &str) {
     for all_langs in [true, false] {
         app.all_langs = all_langs;
         for tab in BottomTab::ALL {
-            app.tab = tab;
+            app.show_tab(tab);
             run(&ctx, &mut app, 2);
-            app.help_area = crate::help::Area::Output;
+            app.help_area = crate::help::Area::Output(tab);
             assert!(crate::help::TOPICS.contains(&crate::help::topic(&app)), "{tab:?}: help page not in TOPICS");
         }
     }
@@ -583,8 +583,7 @@ fn screenshots_of_rows() {
     assert!(app.shot_index.has(&first) && !app.shot_index.has(&second));
 
     app.select(first.clone());
-    app.tab = BottomTab::Screenshots;
-    app.show_bottom = true;
+    app.show_tab(BottomTab::Screenshots);
     run(&ctx, &mut app, 3);
     assert_eq!(app.shot_ui.texture_count(), 1, "image shown");
 
@@ -613,7 +612,7 @@ fn screenshots_of_rows() {
     let shots = app.shots.as_ref().unwrap();
     assert_eq!(shots.len(), 3);
     assert_eq!((shots.links_of(&app.shot_index, &second).len(), shots.links_of(&app.shot_index, &first).len()), (1, 2));
-    assert_eq!(app.tab, BottomTab::Screenshots);
+    assert!(app.tab_shown(BottomTab::Screenshots));
 
     app.dialog = Some(Dialog::Screenshots);
     run(&ctx, &mut app, 2);
@@ -728,7 +727,7 @@ fn bottom_list_scrolls_horizontally() {
     let tmp = std::env::temp_dir().join(format!("susi-gui-list-hscroll-{}", std::process::id()));
     let ctx = egui::Context::default();
     let mut app = app_with_fixture(&ctx, &tmp, "en");
-    app.tab = BottomTab::Output;
+    app.show_tab(BottomTab::Output);
     let pos = egui::pos2(700.0, 760.0);
     run(&ctx, &mut app, 2);
     wheel_left(&ctx, &mut app, pos);
@@ -740,34 +739,36 @@ fn bottom_list_scrolls_horizontally() {
     let _ = std::fs::remove_dir_all(&tmp);
 }
 
-fn assert_panel_sizes(got: crate::window::PanelSizes, want: crate::window::PanelSizes, what: &str) {
-    let close = |a: f32, b: f32| (a - b).abs() < 0.5;
-    assert!(close(got.bottom, want.bottom) && close(got.tree, want.tree) && close(got.filter, want.filter), "{what}: {got:?}, expected {want:?}");
-}
-
-/// Panels keep their (restored) size whatever they show: switching the bottom tabs (lists, hints
-/// of empty tabs, editor) neither shrinks nor grows the bottom panel.
+/// Panes of the dock: closed panes open again where they belong, a tab requested while the dock
+/// draws opens after it, and the layout is saved next to the window geometry.
 #[test]
-fn panels_keep_their_size() {
-    use crate::window::PanelSizes;
+fn dock_panes_open_again_and_are_restored() {
+    use crate::dock::{self, Pane};
     let ctx = egui::Context::default();
     let mut app = app_with_fixture(&ctx, &std::env::temp_dir(), "en");
-    let restored = PanelSizes { bottom: 300.0, tree: 240.0, filter: 220.0 };
-    app.panels = restored;
     run(&ctx, &mut app, 2);
-    assert_panel_sizes(app.panels, restored, "start");
     for tab in BottomTab::ALL {
-        app.tab = tab;
+        app.show_tab(tab);
         run(&ctx, &mut app, 2);
-        assert_panel_sizes(app.panels, restored, &format!("{tab:?} without selection"));
+        assert!(app.tab_shown(tab), "{tab:?}");
     }
-    app.select(app.rows[0].clone());
-    app.lang = Some(app.project.as_ref().unwrap().language_ids()[0].clone());
-    for tab in BottomTab::ALL {
-        app.tab = tab;
-        run(&ctx, &mut app, 2);
-        assert_panel_sizes(app.panels, restored, &format!("{tab:?} with selection"));
-    }
+
+    app.dock.remove_tab(&Pane::Tree);
+    app.dock.remove_tab(&Pane::Bottom(BottomTab::Output));
+    run(&ctx, &mut app, 1);
+    let closed = app.dock.clone();
+    app.show_tab(BottomTab::Output);
+    assert!(app.tab_shown(BottomTab::Output));
+    assert_eq!(app.dock.group_tabs(&Pane::Bottom(BottomTab::Output)).len(), BottomTab::ALL.len(), "beside the other output tabs");
+    dock::reveal(&mut app.dock, Pane::Tree);
+    assert_eq!(app.dock.group_tabs(&Pane::Tree), [Pane::Tree], "own pane");
+
+    // A request from a pane (the dock is taken out of the app meanwhile) waits for the dock.
+    let layout = std::mem::take(&mut app.dock);
+    app.show_tab(BottomTab::Statistics);
+    app.dock = layout;
+    run(&ctx, &mut app, 1);
+    assert!(app.tab_shown(BottomTab::Statistics) && app.dock_requests.is_empty());
 
     // Saved next to the window geometry and read back on the next start.
     #[derive(Default)]
@@ -785,11 +786,17 @@ fn panels_keep_their_size() {
         fn flush(&mut self) {}
     }
     let mut storage = Mem::default();
-    assert_eq!(PanelSizes::load(&storage), PanelSizes::default());
+    let default = dock::default_layout().to_node();
+    assert_eq!(dock::load(&storage).to_node(), default);
+    app.dock = closed.clone();
     eframe::App::save(&mut app, &mut storage);
-    assert_panel_sizes(PanelSizes::load(&storage), restored, "loaded");
-    eframe::Storage::set_string(&mut storage, "panel_tree", "broken".into());
-    assert_eq!(PanelSizes::load(&storage).tree, PanelSizes::default().tree);
+    assert_eq!(dock::load(&storage).to_node(), closed.to_node());
+    // An unreadable layout, or one without the sheet, is replaced by the default.
+    app.dock.remove_tab(&Pane::Sheet);
+    eframe::App::save(&mut app, &mut storage);
+    assert_eq!(dock::load(&storage).to_node(), default);
+    eframe::Storage::set_string(&mut storage, "dock_layout", "broken".into());
+    assert_eq!(dock::load(&storage).to_node(), default);
 }
 
 fn copy_dir(from: &Path, to: &Path) {
@@ -838,10 +845,8 @@ fn custom_data_rows() {
     app.actions.push(Action::EditCell);
     run(&ctx, &mut app, 2);
     assert!(app.cell_edit.is_none());
-    assert!(app.show_bottom && app.tab == BottomTab::Editor);
+    assert!(app.tab_shown(BottomTab::Editor));
     assert_eq!(app.data_ui.texture_count(), 2);
-    // The previews are taller than the bottom panel: it scrolls instead of growing.
-    assert_panel_sizes(app.panels, crate::window::PanelSizes::default(), "editor with pictures");
     app.select(bytes);
     run(&ctx, &mut app, 2);
 

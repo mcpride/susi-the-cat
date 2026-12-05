@@ -9,6 +9,7 @@ mod chat_ui;
 mod data_ui;
 mod deepl_ui;
 mod dialogs;
+mod dock;
 mod grid;
 mod help;
 mod list;
@@ -62,7 +63,7 @@ fn main() -> eframe::Result {
             let mut app = app::SusiApp::new(&cc.egui_ctx, project);
             app.fit_window = first_start;
             if let Some(storage) = cc.storage {
-                app.panels = window::PanelSizes::load(storage);
+                app.dock = dock::load(storage);
             }
             Ok(Box::new(app))
         }),

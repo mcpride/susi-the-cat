@@ -1,4 +1,4 @@
-//! Window layout: menu bar and toolbar (with the cat, see `mascot`), project tree, filter panel and status bar.
+//! Window layout: menu bar and toolbar (with the cat, see `mascot`), the dock (see `dock`) with project tree and filter bar, and status bar.
 
 use egui::{Color32, RichText};
 use elegance::{Accent, Badge, BadgeTone, Button, Callout, CalloutTone, Checkbox};
@@ -9,8 +9,9 @@ use susi_core::sds::Scope as ValidationScope;
 use susi_core::status::{RowStatus, TranslationStatus};
 
 use crate::actions::{Action, Scope};
-use crate::app::{Nav, SusiApp};
+use crate::app::{BottomTab, Nav, SusiApp};
 use crate::data_ui::DataCmd;
+use crate::dock::Pane;
 use crate::shots::ShotCmd;
 
 pub fn status_color(s: TranslationStatus) -> Color32 {
@@ -31,43 +32,17 @@ pub fn search_in_label(s: SearchIn) -> &'static str {
 pub const SEARCH_IN: [SearchIn; 5] = [SearchIn::All, SearchIn::Original, SearchIn::Translation, SearchIn::Id, SearchIn::Comment];
 
 pub fn show(app: &mut SusiApp, ui: &mut egui::Ui) {
-    use crate::help::Area;
     egui::Panel::top("header").show(ui, |ui| header(app, ui));
     egui::Panel::bottom("statusbar").show(ui, |ui| status_bar(app, ui));
-    // The part of the window under the mouse pointer is the context of F1.
-    let mut area = Area::Window;
-    // The default sizes only apply until the user drags a panel edge; the sizes are saved on exit.
-    if app.show_bottom {
-        let r = egui::Panel::bottom("bottom")
-            .resizable(true)
-            .default_size(app.panels.bottom)
-            .min_size(110.0)
-            .show(ui, |ui| fill(ui, |ui| crate::bottom::show(app, ui)));
-        app.panels.bottom = r.response.rect.height();
-        area = pointed(&r.response, Area::Output, area);
-    }
-    if app.show_tree {
-        let r = egui::Panel::left("tree").resizable(true).default_size(app.panels.tree).min_size(140.0).show(ui, |ui| fill(ui, |ui| tree(app, ui)));
-        app.panels.tree = r.response.rect.width();
-        area = pointed(&r.response, Area::Tree, area);
-    }
-    if app.show_filter {
-        let r =
-            egui::Panel::right("filter").resizable(true).default_size(app.panels.filter).min_size(160.0).show(ui, |ui| fill(ui, |ui| filter_panel(app, ui)));
-        app.panels.filter = r.response.rect.width();
-        area = pointed(&r.response, Area::Filter, area);
-    }
-    // The margins of the side panels: the header rows of tree, sheet and filter bar line up.
-    let frame = egui::Frame::central_panel(ui.style()).inner_margin(egui::Margin::symmetric(8, 2));
-    let r = egui::CentralPanel::default().frame(frame).show(ui, |ui| crate::grid::show(app, ui));
-    app.help_area = pointed(&r.response, Area::Sheet, area);
+    // Project tree, sheet, filter bar and output area are panes of the dock.
+    let frame = egui::Frame::central_panel(ui.style()).inner_margin(egui::Margin::same(4));
+    egui::CentralPanel::default().frame(frame).show(ui, |ui| crate::dock::show(app, ui));
 }
 
-/// Height of the header rows of the project tree, the sheet (its toolbar) and the filter bar.
+/// Height of the header row of a pane (the toolbar of the sheet).
 const PANEL_HEADER_HEIGHT: f32 = 28.0;
 
-/// Header row of a panel with a line below: `add` vertically centered in a row of the same
-/// height in all panels, so that the lines below the headers are aligned.
+/// Header row of a pane with a line below: `add` vertically centered in a row of fixed height.
 pub fn panel_header<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let size = egui::vec2(ui.available_width(), PANEL_HEADER_HEIGHT);
     let r = ui
@@ -98,25 +73,6 @@ fn header(app: &mut SusiApp, ui: &mut egui::Ui) {
     ui.advance_cursor_after_rect(full.with_max_y(full.top() + height));
     let cat = egui::Rect::from_min_size(egui::pos2(full.right() - height, full.top()), egui::Vec2::splat(height));
     crate::mascot::show(app, ui, cat);
-}
-
-/// `area` if the mouse pointer is over the panel of `r`, otherwise `other`.
-fn pointed(r: &egui::Response, area: crate::help::Area, other: crate::help::Area) -> crate::help::Area {
-    if r.contains_pointer() { area } else { other }
-}
-
-/// Shows `add` in exactly the space the panel currently has, clipping what does not fit.
-///
-/// An egui panel takes the size of its content: a bottom tab with little content (an empty list,
-/// a hint) would shrink the panel, a taller one (picture preview) grow it, so its height changed
-/// with every tab switch. Here the panel keeps the size it was given or dragged to.
-fn fill<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    let rect = ui.available_rect_before_wrap();
-    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(*ui.layout()));
-    child.shrink_clip_rect(rect);
-    let r = add(&mut child);
-    ui.expand_to_include_rect(rect);
-    r
 }
 
 /// Menu entry that queues `a` and closes the menu.
@@ -227,6 +183,18 @@ fn file_menu(app: &SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>) {
     });
 }
 
+/// Menu entry that shows or closes a pane of the dock.
+fn pane_item(app: &mut SusiApp, ui: &mut egui::Ui, pane: Pane, label: &str) {
+    let mut open = app.dock.contains(&pane);
+    if ui.add(Checkbox::new(&mut open, label)).changed() {
+        if open {
+            crate::dock::reveal(&mut app.dock, pane);
+        } else {
+            app.dock.remove_tab(&pane);
+        }
+    }
+}
+
 fn view_menu(app: &mut SusiApp, ui: &mut egui::Ui) {
     ui.menu_button(t("View"), |ui| {
         if ui.radio(app.all_langs, t("All languages")).clicked() {
@@ -239,9 +207,17 @@ fn view_menu(app: &mut SusiApp, ui: &mut egui::Ui) {
         }
         ui.menu_button(t("Additional languages"), |ui| extra_language_items(app, ui));
         ui.separator();
-        ui.add(Checkbox::new(&mut app.show_tree, t("Project tree")));
-        ui.add(Checkbox::new(&mut app.show_filter, t("Filter bar")));
-        ui.add(Checkbox::new(&mut app.show_bottom, t("Output area")));
+        pane_item(app, ui, Pane::Tree, t("Project tree"));
+        pane_item(app, ui, Pane::Filter, t("Filter bar"));
+        ui.menu_button(t("Output area"), |ui| {
+            for tab in BottomTab::ALL {
+                pane_item(app, ui, Pane::Bottom(tab), tab.label());
+            }
+        });
+        if ui.button(t("Reset panel layout")).clicked() {
+            app.dock = crate::dock::default_layout();
+            ui.close();
+        }
         ui.separator();
         let mut changed = ui.add(Checkbox::new(&mut app.settings.show_id_column, t("\"Context\" column"))).changed();
         changed |= ui.add(Checkbox::new(&mut app.settings.show_comment_column, t("\"Row comment\" column"))).changed();
@@ -485,8 +461,8 @@ struct TreeOut {
     actions: Vec<Action>,
 }
 
-fn tree(app: &mut SusiApp, ui: &mut egui::Ui) {
-    panel_header(ui, |ui| ui.strong(t("Project")));
+/// The project tree (a pane of the dock).
+pub fn tree(app: &mut SusiApp, ui: &mut egui::Ui) {
     let mut out = TreeOut::default();
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
         let Some(p) = app.project.as_ref() else {
@@ -623,8 +599,8 @@ fn date_filter(ui: &mut egui::Ui, f: &mut crate::app::FilterState) -> bool {
     changed
 }
 
-fn filter_panel(app: &mut SusiApp, ui: &mut egui::Ui) {
-    panel_header(ui, |ui| ui.strong(t("Filter")));
+/// The filter bar (a pane of the dock).
+pub fn filter_panel(app: &mut SusiApp, ui: &mut egui::Ui) {
     egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
         let f = &mut app.filter;
         let mut changed = false;
