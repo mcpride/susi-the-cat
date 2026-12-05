@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.23.0](https://github.com/mcpride/susi-the-cat/compare/v0.22.0...v0.23.0) (2026-12-05)
+
+### Features
+
+* **gui:** elegance theme and widgets ([496acbe](https://github.com/mcpride/susi-the-cat/commit/496acbe17a8b4bba1319244af40928dc29227731))
+
 ## [0.22.0](https://github.com/mcpride/susi-the-cat/compare/v0.21.0...v0.22.0) (2026-11-30)
 
 ### Features
