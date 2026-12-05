@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.24.0](https://github.com/mcpride/susi-the-cat/compare/v0.23.0...v0.24.0) (2026-12-05)
+
+### Features
+
+* **gui:** dock for project tree, sheet, filter bar and output tabs (experimental) ([0537ace](https://github.com/mcpride/susi-the-cat/commit/0537ace74703d3043fc5316ac81920a1399f3a79))
+
 ## [0.23.0](https://github.com/mcpride/susi-the-cat/compare/v0.22.0...v0.23.0) (2026-12-05)
 
 ### Features
