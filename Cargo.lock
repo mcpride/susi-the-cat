@@ -1024,6 +1024,7 @@ checksum = "13bf52b44e67cdcf717b7f3b1cc6e3e56fae7d25685a97da47431912dbff9d11"
 dependencies = [
  "egui",
  "js-sys",
+ "serde",
 ]
 
 [[package]]
@@ -3952,6 +3953,7 @@ dependencies = [
  "image",
  "resvg",
  "rfd",
+ "serde",
  "serde_json",
  "susi-core",
  "susi-deepl",

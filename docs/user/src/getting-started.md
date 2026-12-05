@@ -24,7 +24,7 @@ Start `susi` (on Windows `susi.exe`). To open a project right away, drag the pro
 (`.slp`) onto `susi.exe`, or let your system open `.slp` files with Susi.
 
 On the first start, Susi fits its window to the screen. After that it remembers the size and
-position of the window and the sizes of its panels, and restores them on the next start.
+position of the window and the arrangement of its panels, and restores them on the next start.
 
 ## Language of the user interface
 

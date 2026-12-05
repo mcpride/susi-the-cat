@@ -40,8 +40,8 @@ pub struct LogEntry {
     pub message: String,
 }
 
-/// Tabs of the bottom area.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Tabs of the output area (panes of the dock, see `dock`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum BottomTab {
     Output,
     Validation,
@@ -295,15 +295,11 @@ pub struct SusiApp {
     pub last_validation: Option<bool>,
     pub search: SearchState,
     pub stats: Option<Statistics>,
-    pub tab: BottomTab,
     pub dialog: Option<Dialog>,
     pub actions: Vec<Action>,
     /// Set while running an action the user already confirmed (unsaved changes).
     pub skip_guard: bool,
     pub allow_close: bool,
-    pub show_tree: bool,
-    pub show_filter: bool,
-    pub show_bottom: bool,
     /// Cached TM suggestions of the text editor: (row, language, original) -> matches.
     pub suggestions: Option<((RowRef, String, String), Vec<TmMatch>)>,
     /// Column widths of the sheet, by column key (see `grid`).
@@ -327,8 +323,11 @@ pub struct SusiApp {
     pub data_ui: crate::data_ui::DataUi,
     /// Fit the window to the monitor in the first frame (first start without a saved geometry).
     pub fit_window: bool,
-    /// Sizes of bottom panel, project tree and filter panel (restored from the last session).
-    pub panels: crate::window::PanelSizes,
+    /// Arrangement of project tree, sheet, filter bar and the tabs of the output area (restored
+    /// from the last session).
+    pub dock: elegance::DockLayout<crate::dock::Pane>,
+    /// Panes to show, requested while the dock draws (see [`SusiApp::show_tab`]).
+    pub dock_requests: Vec<crate::dock::Pane>,
     /// Part of the window under the mouse pointer: the context of `F1`.
     pub help_area: crate::help::Area,
     /// Watch of the project file for changes made by other programs.
@@ -370,14 +369,10 @@ impl SusiApp {
             last_validation: None,
             search: SearchState::default(),
             stats: None,
-            tab: BottomTab::Output,
             dialog: None,
             actions: Vec::new(),
             skip_guard: false,
             allow_close: false,
-            show_tree: true,
-            show_filter: true,
-            show_bottom: true,
             suggestions: None,
             col_widths: HashMap::new(),
             grid_offset: egui::Vec2::ZERO,
@@ -390,7 +385,8 @@ impl SusiApp {
             shot_ui: Default::default(),
             data_ui: Default::default(),
             fit_window: false,
-            panels: Default::default(),
+            dock: crate::dock::default_layout(),
+            dock_requests: Vec::new(),
             help_area: Default::default(),
             watch: Default::default(),
             mascot: Default::default(),
@@ -459,8 +455,25 @@ impl SusiApp {
 
     pub fn error(&mut self, message: impl Into<String>) {
         self.push_log(LogKind::Error, message);
-        self.tab = BottomTab::Output;
-        self.show_bottom = true;
+        self.show_tab(BottomTab::Output);
+    }
+
+    /// Shows a tab of the output area: activates it, or opens it again if it was closed.
+    ///
+    /// While the dock draws, its layout is taken out of the app (see `dock::show`); a request
+    /// from within a pane (double click in the sheet opens the editor) waits until it is back.
+    pub fn show_tab(&mut self, tab: BottomTab) {
+        self.dock_requests.push(crate::dock::Pane::Bottom(tab));
+        if !self.dock.is_empty() {
+            for pane in std::mem::take(&mut self.dock_requests) {
+                crate::dock::reveal(&mut self.dock, pane);
+            }
+        }
+    }
+
+    /// Whether `tab` is the active tab of its pane, so it can be seen.
+    pub fn tab_shown(&self, tab: BottomTab) -> bool {
+        self.dock.active_tabs().contains(&&crate::dock::Pane::Bottom(tab))
     }
 
     pub fn path(&self) -> Option<&Path> {
@@ -805,8 +818,7 @@ impl SusiApp {
             // Pictures and binary data are edited in the editor tab.
             self.selected = Some(row);
             self.lang = Some(lang);
-            self.show_bottom = true;
-            self.tab = BottomTab::Editor;
+            self.show_tab(BottomTab::Editor);
             return;
         }
         let text = r.translation(&lang).map(|t| t.text.clone()).unwrap_or_default();
@@ -904,10 +916,10 @@ impl eframe::App for SusiApp {
         self.frame(ui);
     }
 
-    /// Saves the panel sizes next to the window geometry (`window.ron`); eframe calls this
+    /// Saves the dock layout next to the window geometry (`window.ron`); eframe calls this
     /// periodically and on exit.
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
-        self.panels.save(storage);
+        crate::dock::save(&self.dock, storage);
     }
 
     /// Only the window layout is persisted (`window.ron`), not egui's memory

@@ -340,8 +340,8 @@ msgstr ""
 #: src/getting-started.md
 msgid ""
 "On the first start, Susi fits its window to the screen. After that it "
-"remembers the size and position of the window and the sizes of its panels, "
-"and restores them on the next start."
+"remembers the size and position of the window and the arrangement of its "
+"panels, and restores them on the next start."
 msgstr ""
 
 #: src/getting-started.md
@@ -588,14 +588,47 @@ msgid ""
 msgstr ""
 
 #: src/main-window.md
-msgid "Showing and hiding panels"
+msgid "Arranging the panels"
 msgstr ""
 
 #: src/main-window.md
 msgid ""
-"The menu _View_ switches the project tree, the filter bar and the output "
-"area on and off. To change the size of a panel, drag its edge with the "
-"mouse. Susi remembers the sizes for the next start."
+"The project tree, the translation sheet, the filter bar and every tab of the "
+"output area are panels with a tab at the top. The table above shows where "
+"they are at first. You can arrange them as you like:"
+msgstr ""
+
+#: src/main-window.md
+msgid ""
+"**Move**: drag a tab into the tab row of another panel. It becomes one more "
+"tab there."
+msgstr ""
+
+#: src/main-window.md
+msgid ""
+"**Split**: drag a tab onto an edge of a panel. The panel is split and the "
+"tab gets the new half, for example to see the validation results next to the "
+"output."
+msgstr ""
+
+#: src/main-window.md
+msgid "**Resize**: drag the gap between two panels."
+msgstr ""
+
+#: src/main-window.md
+msgid ""
+"**Close**: click the × of a tab. The translation sheet cannot be closed. Its "
+"tab _Sheet_ shows a dot while the project has unsaved changes."
+msgstr ""
+
+#: src/main-window.md
+msgid ""
+"The menu _View_ shows and hides the project tree and the filter bar, and "
+"under _Output area_ each tab of the output area. A panel opens again beside "
+"the translation sheet, a tab of the output area next to the other ones. "
+"Commands that show results open their tab too, for example _Validation › "
+"Validate_. _View › Reset panel layout_ restores the arrangement of the first "
+"start. Susi remembers the arrangement for the next start."
 msgstr ""
 
 #: src/main-window.md
@@ -1388,9 +1421,9 @@ msgstr ""
 
 #: src/text-editor.md
 msgid ""
-"The text fields share the height of the area at the bottom: to make them "
-"taller, drag the upper edge of the area with the mouse. Longer texts make a "
-"field grow; then the tab scrolls."
+"The text fields share the height of the panel: to make them taller, drag the "
+"upper edge of the panel with the mouse. Longer texts make a field grow; then "
+"the tab scrolls."
 msgstr ""
 
 #: src/text-editor.md

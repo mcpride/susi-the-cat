@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Susi the CAT – User guide\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-11-30 14:21+0100\n"
+"PO-Revision-Date: 2026-12-05 13:48+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -339,9 +339,9 @@ msgstr "Starten Sie `susi` (unter Windows `susi.exe`). Um gleich ein Projekt zu 
 #: src/getting-started.md
 msgid ""
 "On the first start, Susi fits its window to the screen. After that it "
-"remembers the size and position of the window and the sizes of its panels, "
-"and restores them on the next start."
-msgstr "Beim ersten Start passt Susi sein Fenster an den Bildschirm an. Danach merkt es sich Größe und Position des Fensters und die Größen seiner Bereiche und stellt sie beim nächsten Start wieder her."
+"remembers the size and position of the window and the arrangement of its "
+"panels, and restores them on the next start."
+msgstr "Beim ersten Start passt Susi sein Fenster an den Bildschirm an. Danach merkt es sich Größe und Position des Fensters und die Anordnung seiner Bereiche und stellt sie beim nächsten Start wieder her."
 
 #: src/getting-started.md
 msgid "Language of the user interface"
@@ -587,15 +587,48 @@ msgid ""
 msgstr "Die ausgewählte Zeile, ein aktiver Filter, ungespeicherte Änderungen und die Datei des ausgewählten Texts."
 
 #: src/main-window.md
-msgid "Showing and hiding panels"
-msgstr "Bereiche ein- und ausblenden"
+msgid "Arranging the panels"
+msgstr "Bereiche anordnen"
 
 #: src/main-window.md
 msgid ""
-"The menu _View_ switches the project tree, the filter bar and the output "
-"area on and off. To change the size of a panel, drag its edge with the "
-"mouse. Susi remembers the sizes for the next start."
-msgstr "Das Menü _Ansicht_ blendet den Projektbaum, die Filterleiste und den Ausgabebereich ein und aus. Um die Größe eines Bereichs zu ändern, ziehen Sie seinen Rand mit der Maus. Susi merkt sich die Größen für den nächsten Start."
+"The project tree, the translation sheet, the filter bar and every tab of the "
+"output area are panels with a tab at the top. The table above shows where "
+"they are at first. You can arrange them as you like:"
+msgstr "Der Projektbaum, die Übersetzungstabelle, die Filterleiste und jeder Reiter des Ausgabebereichs sind eigene Bereiche mit einem Reiter am oberen Rand. Die Tabelle oben zeigt, wo sie anfangs liegen. Sie können sie nach Belieben anordnen:"
+
+#: src/main-window.md
+msgid ""
+"**Move**: drag a tab into the tab row of another panel. It becomes one more "
+"tab there."
+msgstr "**Verschieben**: Ziehen Sie einen Reiter in die Reiterleiste eines anderen Bereichs. Dort wird er ein weiterer Reiter."
+
+#: src/main-window.md
+msgid ""
+"**Split**: drag a tab onto an edge of a panel. The panel is split and the "
+"tab gets the new half, for example to see the validation results next to the "
+"output."
+msgstr "**Teilen**: Ziehen Sie einen Reiter auf einen Rand eines Bereichs. Der Bereich wird geteilt und der Reiter erhält die neue Hälfte, zum Beispiel um die Prüfungsergebnisse neben der Ausgabe zu sehen."
+
+#: src/main-window.md
+msgid "**Resize**: drag the gap between two panels."
+msgstr "**Größe ändern**: Ziehen Sie die Lücke zwischen zwei Bereichen."
+
+#: src/main-window.md
+msgid ""
+"**Close**: click the × of a tab. The translation sheet cannot be closed. Its "
+"tab _Sheet_ shows a dot while the project has unsaved changes."
+msgstr "**Schließen**: Klicken Sie auf das × eines Reiters. Die Übersetzungstabelle lässt sich nicht schließen. Ihr Reiter _Tabelle_ zeigt einen Punkt, solange das Projekt ungespeicherte Änderungen hat."
+
+#: src/main-window.md
+msgid ""
+"The menu _View_ shows and hides the project tree and the filter bar, and "
+"under _Output area_ each tab of the output area. A panel opens again beside "
+"the translation sheet, a tab of the output area next to the other ones. "
+"Commands that show results open their tab too, for example _Validation › "
+"Validate_. _View › Reset panel layout_ restores the arrangement of the first "
+"start. Susi remembers the arrangement for the next start."
+msgstr "Das Menü _Ansicht_ blendet den Projektbaum und die Filterleiste ein und aus, unter _Ausgabebereich_ auch jeden Reiter des Ausgabebereichs. Ein Bereich öffnet sich wieder neben der Übersetzungstabelle, ein Reiter des Ausgabebereichs neben den anderen. Befehle, die Ergebnisse zeigen, öffnen ihren Reiter ebenfalls, zum Beispiel _Prüfung › Prüfen_. _Ansicht › Anordnung der Bereiche zurücksetzen_ stellt die Anordnung des ersten Starts wieder her. Susi merkt sich die Anordnung für den nächsten Start."
 
 #: src/main-window.md
 msgid "The toolbar"
@@ -1387,10 +1420,10 @@ msgstr "Der Reiter _Texteditor_ unten zeigt alles zum ausgewählten Text der akt
 
 #: src/text-editor.md
 msgid ""
-"The text fields share the height of the area at the bottom: to make them "
-"taller, drag the upper edge of the area with the mouse. Longer texts make a "
-"field grow; then the tab scrolls."
-msgstr "Die Textfelder teilen sich die Höhe des Ausgabebereichs: Um sie höher zu machen, ziehen Sie den oberen Rand des Bereichs mit der Maus. Längere Texte lassen ein Feld wachsen; dann scrollt der Reiter."
+"The text fields share the height of the panel: to make them taller, drag the "
+"upper edge of the panel with the mouse. Longer texts make a field grow; then "
+"the tab scrolls."
+msgstr "Die Textfelder teilen sich die Höhe des Bereichs: Um sie höher zu machen, ziehen Sie den oberen Rand des Bereichs mit der Maus. Längere Texte lassen ein Feld wachsen; dann scrollt der Reiter."
 
 #: src/text-editor.md
 msgid "Left: original and translation"

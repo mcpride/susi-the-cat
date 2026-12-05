@@ -51,8 +51,16 @@ impl Palette {
     }
 }
 
+/// Height of the toolbar of the sheet: as high as its buttons, so it takes little room from the rows.
+const TOOLBAR_HEIGHT: f32 = 22.0;
+
 pub fn show(app: &mut SusiApp, ui: &mut Ui) {
-    crate::panels::panel_header(ui, |ui| sheet_toolbar(app, ui));
+    let size = vec2(ui.available_width(), TOOLBAR_HEIGHT);
+    ui.allocate_ui_with_layout(size, Layout::left_to_right(Align::Center), |ui| {
+        ui.set_min_height(TOOLBAR_HEIGHT);
+        sheet_toolbar(app, ui);
+    });
+    ui.add(egui::Separator::default().spacing(4.0));
     if app.project.is_none() {
         ui.centered_and_justified(|ui| {
             ui.label(t("No project open – File › Open… or File › New project…"));
@@ -64,7 +72,7 @@ pub fn show(app: &mut SusiApp, ui: &mut Ui) {
     apply(app, ev);
 }
 
-/// Contents of the header row of the sheet (see `panels::panel_header`).
+/// Contents of the toolbar of the sheet.
 fn sheet_toolbar(app: &mut SusiApp, ui: &mut Ui) {
     ui.label(t("Status:"));
     for s in TranslationStatus::ALL {
@@ -88,8 +96,7 @@ fn sheet_toolbar(app: &mut SusiApp, ui: &mut Ui) {
         app.actions.push(Action::ToggleMarked);
     }
     if ui.small_button("✏").on_hover_text(t("Edit in text editor")).clicked() {
-        app.show_bottom = true;
-        app.tab = crate::app::BottomTab::Editor;
+        app.show_tab(crate::app::BottomTab::Editor);
     }
     ui.separator();
     let mut count = trn(app.rows.len(), "{n} row", "{n} rows");
@@ -655,8 +662,7 @@ fn apply(app: &mut SusiApp, ev: Events) {
         if multiline {
             app.select(r);
             app.lang = Some(l);
-            app.show_bottom = true;
-            app.tab = crate::app::BottomTab::Editor;
+            app.show_tab(crate::app::BottomTab::Editor);
         } else {
             app.start_cell_edit(r, l);
         }

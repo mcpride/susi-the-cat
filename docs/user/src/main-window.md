@@ -15,11 +15,24 @@ The window has these parts:
 | Output area (bottom) | Tabs for the [output](output.md), [validation results](validation.md), [search results](search.md), [statistics](statistics.md), [comments](comments.md), the [text editor](text-editor.md) and [screenshots](screenshots.md). |
 | Status bar | The selected row, an active filter, unsaved changes and the file of the selected text. |
 
-## Showing and hiding panels
+## Arranging the panels
 
-The menu *View* switches the project tree, the filter bar and the output area on and off. To
-change the size of a panel, drag its edge with the mouse. Susi remembers the sizes for the next
-start.
+The project tree, the translation sheet, the filter bar and every tab of the output area are
+panels with a tab at the top. The table above shows where they are at first. You can arrange
+them as you like:
+
+- **Move**: drag a tab into the tab row of another panel. It becomes one more tab there.
+- **Split**: drag a tab onto an edge of a panel. The panel is split and the tab gets the new half,
+  for example to see the validation results next to the output.
+- **Resize**: drag the gap between two panels.
+- **Close**: click the × of a tab. The translation sheet cannot be closed. Its tab *Sheet* shows
+  a dot while the project has unsaved changes.
+
+The menu *View* shows and hides the project tree and the filter bar, and under *Output area*
+each tab of the output area. A panel opens again beside the translation sheet, a tab of the
+output area next to the other ones. Commands that show results open their tab too, for example
+*Validation › Validate*. *View › Reset panel layout* restores the arrangement of the first
+start. Susi remembers the arrangement for the next start.
 
 ## The toolbar
 

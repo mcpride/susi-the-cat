@@ -198,10 +198,15 @@ Operation follows Sisulizer:
 - **Menus**: File, Edit, Search, View, Project, Validation, Column, Row, Translation, Tools,
   Help. Keyboard shortcuts: `Ctrl+S`, `Ctrl+O`, `Ctrl+N`, `Ctrl+F`, `F5` (scan),
   `F9` (build), `F1` (help). The current language is selected at the end of *View* (or by clicking a cell).
-- **Help**: `F1` opens the [user guide](#user-guide-docsuser) page for the open dialog, the bottom
-  tab or the panel under the mouse pointer, in the user interface language: the guide shipped
-  with the version (`help/` next to the executable), otherwise the online help. *Help › User
-  guide* opens its start page.
+- **Help**: `F1` opens the [user guide](#user-guide-docsuser) page for the open dialog or the
+  panel under the mouse pointer (in the output area its tab), in the user interface language: the
+  guide shipped with the version (`help/` next to the executable), otherwise the online help.
+  *Help › User guide* opens its start page.
+- **Panels**: project tree, grid, filter bar and every tab of the output area are panels of a
+  dock. Drag a tab into another panel or onto the edge of a panel to split it, drag the gap
+  between panels to resize them, close a tab with its ×; the grid stays (its tab marks unsaved
+  changes). *View* shows and hides the panels, *View › Reset panel layout* restores the default
+  arrangement described below.
 - **Project tree** (left): "All", with the sources and their nodes below. The context menu offers
   properties, scanning/building a single source, setting the status of all rows of a node and
   "Remove source".
@@ -855,8 +860,8 @@ rows. MCP: rows with `data` instead of text, `get_picture` (the picture as image
   matches get the status *Auto translated*, fuzzy matches *Best guess*.
 - **Settings**: `%APPDATA%\susi\settings.json`. The directory can be overridden with
   `SUSI_CONFIG_DIR`. The window position, size and maximized state (and thereby the monitor) and
-  the sizes of the bottom panel, project tree and filter panel are restored from `window.ron` in
-  the same directory; on the first start the window is fitted to the monitor.
+  the arrangement of the panels are restored from `window.ron` in the same directory; on the first
+  start the window is fitted to the monitor.
 - **Exchange**: Excel `.xlsx`, `.csv`, tab-separated `.txt`, XLIFF 1.2 (`.xlf`, one file per
   language when several languages are exported) and `.tmx`.
 - **Screenshots**: `<project>.files/` next to the project, see [Screenshots](#screenshots).

@@ -1,7 +1,7 @@
-//! Bottom area: output log, validation results, search, statistics, comments and text editor.
+//! Output area: output log, validation results, search, statistics, comments and text editor, each a tab of the dock.
 
 use egui::{Color32, RichText, Ui};
-use elegance::{Checkbox, TabBar};
+use elegance::Checkbox;
 use susi_core::filter::RowFilter;
 use susi_core::i18n::{t, trn};
 use susi_core::model::RowRef;
@@ -15,18 +15,18 @@ use crate::app::{BottomTab, LogKind, Nav, SusiApp};
 use crate::list::{self, col};
 use crate::panels::{SEARCH_IN, search_in_label, status_color};
 
-pub fn show(app: &mut SusiApp, ui: &mut Ui) {
-    let labels = BottomTab::ALL.map(|t| match t {
-        BottomTab::Validation if !app.issues.is_empty() => format!("{} ({})", t.label(), app.issues.len()),
-        BottomTab::Search if !app.search.results.is_empty() => format!("{} ({})", t.label(), app.search.results.len()),
-        _ => t.label().to_string(),
-    });
-    let mut index = BottomTab::ALL.iter().position(|t| *t == app.tab).unwrap_or_default();
-    // The tab bar draws the line below the tabs itself.
-    if ui.add(TabBar::new(&mut index, labels)).changed() {
-        app.tab = BottomTab::ALL[index];
+/// Title of a tab of the output area, with the number of validation and search results.
+pub fn tab_label(app: &SusiApp, tab: BottomTab) -> String {
+    match tab {
+        BottomTab::Validation if !app.issues.is_empty() => format!("{} ({})", tab.label(), app.issues.len()),
+        BottomTab::Search if !app.search.results.is_empty() => format!("{} ({})", tab.label(), app.search.results.len()),
+        _ => tab.label().to_string(),
     }
-    match app.tab {
+}
+
+/// Content of a tab of the output area (a pane of the dock).
+pub fn show(app: &mut SusiApp, ui: &mut Ui, tab: BottomTab) {
+    match tab {
         BottomTab::Output => output(app, ui),
         BottomTab::Validation => validation(app, ui),
         BottomTab::Search => search(app, ui),
