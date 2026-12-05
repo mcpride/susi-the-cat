@@ -346,13 +346,14 @@ lives in one struct, `SusiApp` (`app.rs`); the UI is re-rendered from that state
 | Module           | Responsibility                                                                  |
 |------------------|---------------------------------------------------------------------------------|
 | `main.rs`        | Window setup, starts `SusiApp` with an optional `.slp` argument                 |
-| `window.rs`      | Window layout: geometry and panel sizes restored from `window.ron` (eframe persistence), window fitted to the monitor on the first start |
-| `help.rs`        | Context help: `F1` maps the open dialog, bottom tab or pointed panel to a page of the user guide (`docs/user`), local guide first, then online |
+| `window.rs`      | Window geometry restored from `window.ron` (eframe persistence), window fitted to the monitor on the first start |
+| `help.rs`        | Context help: `F1` maps the open dialog or the pointed pane (output tab) to a page of the user guide (`docs/user`), local guide first, then online |
 | `app.rs`         | `SusiApp` state: project, TM, selection, filter, sort, log, issues, dialogs, settings |
 | `panels.rs`      | Menu bar, toolbar, project tree, filter panel, status bar; the row and column commands shared with the context menus |
-| `grid.rs`        | Central translation sheet: columns, in-cell editing, sorting, column widths, context menus of cells and column headers |
-| `bottom.rs`      | Bottom tabs: output, validation, search, statistics, comments, editor with TM suggestions |
-| `list.rs`        | Reusable scrollable/resizable list used by the bottom tabs                      |
+| `dock.rs`        | Body of the window: an `elegance::Dock` of panes (`Pane`: tree, sheet, filter, each `BottomTab`), default layout, reopening closed panes, layout saved in `window.ron` |
+| `grid.rs`        | Translation sheet with its toolbar: columns, in-cell editing, sorting, column widths, context menus of cells and column headers |
+| `bottom.rs`      | Tabs of the output area: output, validation, search, statistics, comments, editor with TM suggestions |
+| `list.rs`        | Reusable scrollable/resizable list used by the output tabs                      |
 | `dialogs.rs`     | Modal dialogs: languages, add source, source/row properties, export, import, TM, pseudo, options |
 | `actions.rs`     | `Action` enum and `run_actions`: the only place that mutates the project         |
 | `workflow_ui.rs` | Git workflow state display, background jobs and the workflow dialogs           |
@@ -362,6 +363,11 @@ lives in one struct, `SusiApp` (`app.rs`); the UI is re-rendered from that state
 | `data_ui.rs`     | Pictures and binary data: editor tab with previews or hex dump, load/link/save files, cell texts |
 | `watch.rs`       | Watch of the open `.slp`: a background thread polls modification time and size, the UI compares content hashes and asks to reload (*Project changed*) |
 | `tests.rs`       | Headless rendering tests against real projects                                   |
+
+The panes of the dock draw with `&mut SusiApp`, so `dock::show` takes the layout out of the app
+while it draws. `SusiApp::show_tab` brings a tab of the output area to the front or opens it
+again; requests made while the dock draws (a double click in the sheet opens the editor) wait in
+`dock_requests` until the layout is back.
 
 ### 4.1 Frame loop and action queue
 
@@ -386,7 +392,7 @@ flowchart TD
     watch --> stale{"rows_stale?"}
     stale -- yes --> refresh["refresh_rows<br/>apply RowFilter and sort"]
     stale -- no --> panels
-    refresh --> panels["panels::show<br/>menu, toolbar, tree, grid, filter, bottom, status bar"]
+    refresh --> panels["panels::show<br/>menu, toolbar, status bar, dock::show (tree, grid, filter, output tabs)"]
     panels --> dialogs["dialogs::show"]
     dialogs --> run["run_actions<br/>drain Action queue, call susi-core"]
     run --> title["Update window title"]
@@ -687,7 +693,7 @@ Compatibility with existing Sisulizer projects is the central constraint:
 | What                     | Location                                         | Written by                |
 |--------------------------|--------------------------------------------------|---------------------------|
 | User settings            | `%APPDATA%\susi\settings.json` (override: `SUSI_CONFIG_DIR`) | GUI                |
-| Window layout            | `%APPDATA%\susi\window.ron` (position, size, maximized, panel sizes) | GUI (eframe) |
+| Window layout            | `%APPDATA%\susi\window.ron` (position, size, maximized, dock layout) | GUI (eframe) |
 | Translation memory       | `%APPDATA%\susi\susi-tm.tmx` (configurable, CLI `-tm:`) | GUI, CLI, MCP      |
 | Workflow configuration   | user, `.susi/workflow.toml`, `.git/susi/workflow.local.toml` | developer, `workflow init` |
 | Merge request cache      | `.git/susi/merge-requests.json`                  | `susi-workflow`           |

@@ -39,22 +39,6 @@ pub fn show(app: &mut SusiApp, ui: &mut egui::Ui) {
     egui::CentralPanel::default().frame(frame).show(ui, |ui| crate::dock::show(app, ui));
 }
 
-/// Height of the header row of a pane (the toolbar of the sheet).
-const PANEL_HEADER_HEIGHT: f32 = 28.0;
-
-/// Header row of a pane with a line below: `add` vertically centered in a row of fixed height.
-pub fn panel_header<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    let size = egui::vec2(ui.available_width(), PANEL_HEADER_HEIGHT);
-    let r = ui
-        .allocate_ui_with_layout(size, egui::Layout::left_to_right(egui::Align::Center), |ui| {
-            ui.set_min_height(PANEL_HEADER_HEIGHT);
-            add(ui)
-        })
-        .inner;
-    ui.separator();
-    r
-}
-
 /// Menu bar and toolbar, separated by a line, and right of both the cat (square, as high as both).
 fn header(app: &mut SusiApp, ui: &mut egui::Ui) {
     let full = ui.available_rect_before_wrap();

@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261130142233" scan="21" scanned="20261130141954">
+<document created="20261123194613" version="4.0.374" date="20261205134923" scan="22" scanned="20261205134826">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TPoSource" name="po\messages.pot" original="en" date="20261130141626" compile="0">
+  <source class="TPoSource" name="po\messages.pot" original="en" date="20261205134810" compile="0">
     <outputfile dir="." localized="&lt;iso&gt;.po"/>
     <node class="TPoNode" name="messages.pot" state="0" created="20261123194613">
       <row id="##Last-Translator" created="20261123194613" excluded="1">
@@ -295,9 +295,9 @@
         <native>Start `susi` (on Windows `susi.exe`). To open a project right away, drag the project file (`.slp`) onto `susi.exe`, or let your system open `.slp` files with Susi.</native>
         <lang id="de" date="20261123194651">Starten Sie `susi` (unter Windows `susi.exe`). Um gleich ein Projekt zu öffnen, ziehen Sie die Projektdatei (`.slp`) auf `susi.exe` oder lassen Sie Ihr System `.slp`\-Dateien mit Susi öffnen.</lang>
       </row>
-      <row id="On the first start, Susi fits its window to the screen. After that it remembers the size and position of the window and the sizes of its panels, and restores them on the next start." created="20261123194613" note="src/getting-started.md" notereadonly="1">
-        <native>On the first start, Susi fits its window to the screen. After that it remembers the size and position of the window and the sizes of its panels, and restores them on the next start.</native>
-        <lang id="de" date="20261123194651">Beim ersten Start passt Susi sein Fenster an den Bildschirm an. Danach merkt es sich Größe und Position des Fensters und die Größen seiner Bereiche und stellt sie beim nächsten Start wieder her.</lang>
+      <row id="On the first start, Susi fits its window to the screen. After that it remembers the size and position of the window and the arrangement of its panels, and restores them on the next start." state="0" created="20261205134826" note="src/getting-started.md" notereadonly="1">
+        <native>On the first start, Susi fits its window to the screen. After that it remembers the size and position of the window and the arrangement of its panels, and restores them on the next start.</native>
+        <lang id="de" date="20261205134852" status="3">Beim ersten Start passt Susi sein Fenster an den Bildschirm an. Danach merkt es sich Größe und Position des Fensters und die Anordnung seiner Bereiche und stellt sie beim nächsten Start wieder her.</lang>
       </row>
       <row id="Language of the user interface" created="20261123194613" note="src/getting-started.md" notereadonly="1">
         <native>Language of the user interface</native>
@@ -487,13 +487,33 @@
         <native>The selected row, an active filter, unsaved changes and the file of the selected text.</native>
         <lang id="de" date="20261123194651">Die ausgewählte Zeile, ein aktiver Filter, ungespeicherte Änderungen und die Datei des ausgewählten Texts.</lang>
       </row>
-      <row id="Showing and hiding panels" created="20261123194613" note="src/main-window.md" notereadonly="1">
-        <native>Showing and hiding panels</native>
-        <lang id="de" date="20261123194651">Bereiche ein- und ausblenden</lang>
+      <row id="Arranging the panels" state="0" created="20261205134826" note="src/main-window.md" notereadonly="1">
+        <native>Arranging the panels</native>
+        <lang id="de" date="20261205134852" status="3">Bereiche anordnen</lang>
       </row>
-      <row id="The menu _View_ switches the project tree, the filter bar and the output area on and off. To change the size of a panel, drag its edge with the mouse. Susi remembers the sizes for the next start." created="20261123194613" note="src/main-window.md" notereadonly="1">
-        <native>The menu _View_ switches the project tree, the filter bar and the output area on and off. To change the size of a panel, drag its edge with the mouse. Susi remembers the sizes for the next start.</native>
-        <lang id="de" date="20261123194651">Das Menü _Ansicht_ blendet den Projektbaum, die Filterleiste und den Ausgabebereich ein und aus. Um die Größe eines Bereichs zu ändern, ziehen Sie seinen Rand mit der Maus. Susi merkt sich die Größen für den nächsten Start.</lang>
+      <row id="The project tree, the translation sheet, the filter bar and every tab of the output area are panels with a tab at the top. The table above shows where they are at first. You can arrange them as you like:" state="0" created="20261205134826" note="src/main-window.md" notereadonly="1">
+        <native>The project tree, the translation sheet, the filter bar and every tab of the output area are panels with a tab at the top. The table above shows where they are at first. You can arrange them as you like:</native>
+        <lang id="de" date="20261205134852" status="3">Der Projektbaum, die Übersetzungstabelle, die Filterleiste und jeder Reiter des Ausgabebereichs sind eigene Bereiche mit einem Reiter am oberen Rand. Die Tabelle oben zeigt, wo sie anfangs liegen. Sie können sie nach Belieben anordnen:</lang>
+      </row>
+      <row id="**Move**: drag a tab into the tab row of another panel. It becomes one more tab there." state="0" created="20261205134826" note="src/main-window.md" notereadonly="1">
+        <native>**Move**: drag a tab into the tab row of another panel. It becomes one more tab there.</native>
+        <lang id="de" date="20261205134852" status="3">**Verschieben**: Ziehen Sie einen Reiter in die Reiterleiste eines anderen Bereichs. Dort wird er ein weiterer Reiter.</lang>
+      </row>
+      <row id="**Split**: drag a tab onto an edge of a panel. The panel is split and the tab gets the new half, for example to see the validation results next to the output." state="0" created="20261205134826" note="src/main-window.md" notereadonly="1">
+        <native>**Split**: drag a tab onto an edge of a panel. The panel is split and the tab gets the new half, for example to see the validation results next to the output.</native>
+        <lang id="de" date="20261205134852" status="3">**Teilen**: Ziehen Sie einen Reiter auf einen Rand eines Bereichs. Der Bereich wird geteilt und der Reiter erhält die neue Hälfte, zum Beispiel um die Prüfungsergebnisse neben der Ausgabe zu sehen.</lang>
+      </row>
+      <row id="**Resize**: drag the gap between two panels." state="0" created="20261205134826" note="src/main-window.md" notereadonly="1">
+        <native>**Resize**: drag the gap between two panels.</native>
+        <lang id="de" date="20261205134852" status="3">**Größe ändern**: Ziehen Sie die Lücke zwischen zwei Bereichen.</lang>
+      </row>
+      <row id="**Close**: click the × of a tab. The translation sheet cannot be closed. Its tab _Sheet_ shows a dot while the project has unsaved changes." state="0" created="20261205134826" note="src/main-window.md" notereadonly="1">
+        <native>**Close**: click the × of a tab. The translation sheet cannot be closed. Its tab _Sheet_ shows a dot while the project has unsaved changes.</native>
+        <lang id="de" date="20261205134852" status="3">**Schließen**: Klicken Sie auf das × eines Reiters. Die Übersetzungstabelle lässt sich nicht schließen. Ihr Reiter _Tabelle_ zeigt einen Punkt, solange das Projekt ungespeicherte Änderungen hat.</lang>
+      </row>
+      <row id="The menu _View_ shows and hides the project tree and the filter bar, and under _Output area_ each tab of the output area. A panel opens again beside the translation sheet, a tab of the output area next to the other ones. Commands that show results open their tab too, for example _Validation › Validate_. _View › Reset panel layout_ restores the arrangement of the first start. Susi remembers the arrangement for the next start." state="0" created="20261205134826" note="src/main-window.md" notereadonly="1">
+        <native>The menu _View_ shows and hides the project tree and the filter bar, and under _Output area_ each tab of the output area. A panel opens again beside the translation sheet, a tab of the output area next to the other ones. Commands that show results open their tab too, for example _Validation › Validate_. _View › Reset panel layout_ restores the arrangement of the first start. Susi remembers the arrangement for the next start.</native>
+        <lang id="de" date="20261205134852" status="3">Das Menü _Ansicht_ blendet den Projektbaum und die Filterleiste ein und aus, unter _Ausgabebereich_ auch jeden Reiter des Ausgabebereichs. Ein Bereich öffnet sich wieder neben der Übersetzungstabelle, ein Reiter des Ausgabebereichs neben den anderen. Befehle, die Ergebnisse zeigen, öffnen ihren Reiter ebenfalls, zum Beispiel _Prüfung › Prüfen_. _Ansicht › Anordnung der Bereiche zurücksetzen_ stellt die Anordnung des ersten Starts wieder her. Susi merkt sich die Anordnung für den nächsten Start.</lang>
       </row>
       <row id="The toolbar" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>The toolbar</native>
@@ -1155,9 +1175,9 @@
         <native>The tab _Text editor_ at the bottom shows everything about the selected text of the current language. It opens with the ✏ button above the sheet or with a double-click on a multi-line text.</native>
         <lang id="de" date="20261123194651">Der Reiter _Texteditor_ unten zeigt alles zum ausgewählten Text der aktuellen Sprache. Er öffnet sich mit der Schaltfläche ✏ über der Tabelle oder mit einem Doppelklick auf einen mehrzeiligen Text.</lang>
       </row>
-      <row id="The text fields share the height of the area at the bottom: to make them taller, drag the upper edge of the area with the mouse. Longer texts make a field grow; then the tab scrolls." created="20261130105300" note="src/text-editor.md" notereadonly="1">
-        <native>The text fields share the height of the area at the bottom: to make them taller, drag the upper edge of the area with the mouse. Longer texts make a field grow; then the tab scrolls.</native>
-        <lang id="de" date="20261130105313">Die Textfelder teilen sich die Höhe des Ausgabebereichs: Um sie höher zu machen, ziehen Sie den oberen Rand des Bereichs mit der Maus. Längere Texte lassen ein Feld wachsen; dann scrollt der Reiter.</lang>
+      <row id="The text fields share the height of the panel: to make them taller, drag the upper edge of the panel with the mouse. Longer texts make a field grow; then the tab scrolls." state="0" created="20261205134826" note="src/text-editor.md" notereadonly="1">
+        <native>The text fields share the height of the panel: to make them taller, drag the upper edge of the panel with the mouse. Longer texts make a field grow; then the tab scrolls.</native>
+        <lang id="de" date="20261205134852" status="3">Die Textfelder teilen sich die Höhe des Bereichs: Um sie höher zu machen, ziehen Sie den oberen Rand des Bereichs mit der Maus. Längere Texte lassen ein Feld wachsen; dann scrollt der Reiter.</lang>
       </row>
       <row id="Left: original and translation" created="20261123194613" note="src/text-editor.md" notereadonly="1">
         <native>Left: original and translation</native>

@@ -762,6 +762,16 @@ fn dock_panes_open_again_and_are_restored() {
     assert_eq!(app.dock.group_tabs(&Pane::Bottom(BottomTab::Output)).len(), BottomTab::ALL.len(), "beside the other output tabs");
     dock::reveal(&mut app.dock, Pane::Tree);
     assert_eq!(app.dock.group_tabs(&Pane::Tree), [Pane::Tree], "own pane");
+    app.dock.remove_tab(&Pane::Filter);
+    dock::reveal(&mut app.dock, Pane::Filter);
+    assert_eq!(app.dock.group_tabs(&Pane::Filter), [Pane::Filter], "own pane");
+    // Without any output tab, the requested one opens in a pane of its own.
+    let all = app.dock.clone();
+    app.dock.retain(|p| !matches!(p, Pane::Bottom(_)));
+    app.show_tab(BottomTab::Search);
+    assert_eq!(app.dock.group_tabs(&Pane::Bottom(BottomTab::Search)), [Pane::Bottom(BottomTab::Search)]);
+    assert!(app.tab_shown(BottomTab::Search));
+    app.dock = all;
 
     // A request from a pane (the dock is taken out of the app meanwhile) waits for the dock.
     let layout = std::mem::take(&mut app.dock);
@@ -797,6 +807,51 @@ fn dock_panes_open_again_and_are_restored() {
     assert_eq!(dock::load(&storage).to_node(), default);
     eframe::Storage::set_string(&mut storage, "dock_layout", "broken".into());
     assert_eq!(dock::load(&storage).to_node(), default);
+}
+
+/// Renders a frame with the mouse pointer at `pos` (it stays there in the following frames).
+fn pointer_at(ctx: &egui::Context, app: &mut SusiApp, pos: egui::Pos2) {
+    let input = egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))),
+        events: vec![egui::Event::PointerMoved(pos)],
+        ..Default::default()
+    };
+    let mut out = ctx.run_ui(input, |ui| app.frame(ui));
+    out.textures_delta.clear();
+    run(ctx, app, 1);
+}
+
+/// `F1` refers to the pane under the mouse pointer; in the output area to the tab shown there, as
+/// several output tabs can be visible at once. Their titles count the findings.
+#[test]
+fn help_refers_to_the_pane_under_the_pointer() {
+    use crate::help::Area;
+    let ctx = egui::Context::default();
+    let mut app = app_with_fixture(&ctx, &std::env::temp_dir(), "en");
+    run(&ctx, &mut app, 2);
+    // The default layout in a 1400 × 860 window: tree, sheet and filter bar side by side, below
+    // them the output tabs; menu, toolbar and status bar are the window.
+    let cases = [
+        (egui::pos2(100.0, 300.0), Area::Tree),
+        (egui::pos2(700.0, 300.0), Area::Sheet),
+        (egui::pos2(1300.0, 300.0), Area::Filter),
+        (egui::pos2(700.0, 750.0), Area::Output(BottomTab::Output)),
+        (egui::pos2(700.0, 10.0), Area::Window),
+        (egui::pos2(700.0, 850.0), Area::Window),
+    ];
+    for (pos, area) in cases {
+        pointer_at(&ctx, &mut app, pos);
+        assert_eq!(app.help_area, area, "{pos:?}");
+    }
+
+    app.actions.push(Action::Validate { missing: true });
+    run(&ctx, &mut app, 2);
+    assert!(app.tab_shown(BottomTab::Validation) && !app.issues.is_empty());
+    assert_eq!(crate::bottom::tab_label(&app, BottomTab::Validation), format!("Validation results ({})", app.issues.len()));
+    assert_eq!(crate::bottom::tab_label(&app, BottomTab::Search), "Search results");
+    pointer_at(&ctx, &mut app, egui::pos2(700.0, 750.0));
+    assert_eq!(app.help_area, Area::Output(BottomTab::Validation));
+    assert_eq!(crate::help::topic(&app), "validation");
 }
 
 fn copy_dir(from: &Path, to: &Path) {
