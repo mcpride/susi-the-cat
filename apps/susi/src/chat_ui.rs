@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use egui::Color32;
+use elegance::{Callout, CalloutTone};
 use susi_core::i18n::t;
 use susi_core::settings::ChatSettings;
 use susi_core::tf;
@@ -176,11 +176,10 @@ fn exchange(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ChatDialog) -> bool {
         if *ok {
             ui.label(msg);
         } else {
-            ui.colored_label(Color32::from_rgb(200, 40, 40), msg);
+            Callout::new(CalloutTone::Danger).title(msg.as_str()).multiline().show(ui, |_| {});
         }
     }
-    ui.separator();
-    ui.button(t("Close")).clicked()
+    crate::dialogs::close_button(ui)
 }
 
 /// Takes over the pasted answer: writes its translations into the project at once.

@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+use elegance::{Accent, Button, Callout, CalloutTone, Checkbox, TabBar};
 use susi_core::custom_data::Excluded;
 use susi_core::exchange::{ExchangeFormat, ScreenshotExport};
 use susi_core::formats::po::PoOptions;
@@ -225,17 +226,52 @@ pub fn show(app: &mut SusiApp, ctx: &egui::Context) {
 
 /// OK/Cancel row. Returns `Some(true)` for OK, `Some(false)` for cancel.
 pub fn ok_cancel(ui: &mut egui::Ui, ok: &str, enabled: bool) -> Option<bool> {
-    ui.separator();
-    ui.horizontal(|ui| {
-        if ui.add_enabled(enabled, egui::Button::new(ok)).clicked() {
-            return Some(true);
-        }
-        if ui.button(t("Cancel")).clicked() {
+    action_cancel(ui, primary(ok).enabled(enabled))
+}
+
+/// Like [`ok_cancel`] for an action that deletes: its button is red.
+fn delete_cancel(ui: &mut egui::Ui, label: &str, enabled: bool) -> Option<bool> {
+    action_cancel(ui, primary(label).accent(Accent::Red).enabled(enabled))
+}
+
+fn action_cancel(ui: &mut egui::Ui, action: Button) -> Option<bool> {
+    button_row(ui, |ui| {
+        if ui.add(secondary(t("Cancel"))).clicked() {
             return Some(false);
+        }
+        if ui.add(action).clicked() {
+            return Some(true);
         }
         None
     })
-    .inner
+}
+
+/// Minimum width of the buttons of a dialog: short labels ("OK", "No") make no tiny buttons.
+const BUTTON_MIN_WIDTH: f32 = 88.0;
+
+/// Button of the main action of a dialog (filled).
+fn primary(text: &str) -> Button {
+    Button::new(text).min_width(BUTTON_MIN_WIDTH)
+}
+
+/// Button of a secondary action (outlined; the main action is filled).
+pub fn secondary(text: &str) -> Button {
+    Button::new(text).outline().min_width(BUTTON_MIN_WIDTH)
+}
+
+/// The buttons at the bottom of a dialog: below a line, right-aligned under the content.
+/// `add` adds them from right to left: the first one (Cancel, Close) ends up rightmost.
+pub fn button_row<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    ui.separator();
+    // As wide as the content so far: the dialog sizes itself to its content, a row taking all
+    // the available width would widen it.
+    let size = egui::vec2(ui.min_rect().width(), ui.spacing().interact_size.y);
+    ui.allocate_ui_with_layout(size, egui::Layout::right_to_left(egui::Align::Center), add).inner
+}
+
+/// "Close" of the dialogs without OK and Cancel, in its own [`button_row`].
+pub fn close_button(ui: &mut egui::Ui) -> bool {
+    button_row(ui, |ui| ui.add(secondary(t("Close"))).clicked())
 }
 
 fn lang_combo(ui: &mut egui::Ui, id: &str, value: &mut String) {
@@ -249,23 +285,24 @@ fn lang_combo(ui: &mut egui::Ui, id: &str, value: &mut String) {
 fn confirm(app: &mut SusiApp, ui: &mut egui::Ui, then: &Action) -> bool {
     ui.heading(t("Unsaved changes"));
     ui.label(t("The project has been modified. Do you want to save the changes?"));
-    ui.separator();
-    ui.horizontal(|ui| {
-        if ui.button(t("Save")).clicked() {
+    button_row(ui, |ui| {
+        if ui.add(secondary(t("Cancel"))).clicked() {
+            return true;
+        }
+        if ui.add(secondary(t("Don't save")).accent(Accent::Red)).clicked() {
+            app.skip_guard = true;
+            app.actions.push(then.clone());
+            return true;
+        }
+        if ui.add(primary(t("Save"))).clicked() {
             if app.save() {
                 app.skip_guard = true;
                 app.actions.push(then.clone());
             }
             return true;
         }
-        if ui.button(t("Don't save")).clicked() {
-            app.skip_guard = true;
-            app.actions.push(then.clone());
-            return true;
-        }
-        ui.button(t("Cancel")).clicked()
+        false
     })
-    .inner
 }
 
 /// The project file was changed by another program (Sisulizer, susi-cli, an AI agent, git).
@@ -278,7 +315,7 @@ fn reload(app: &mut SusiApp, ui: &mut egui::Ui) -> bool {
     ui.heading(t("Project changed"));
     ui.label(susi_core::tf!("The project file {path} has been changed by another program. Do you want to reload it?", path = path.display()));
     if unsaved {
-        ui.colored_label(ui.visuals().error_fg_color, t("The project has unsaved changes. They will be lost when it is reloaded."));
+        Callout::new(CalloutTone::Warning).title(t("The project has unsaved changes. They will be lost when it is reloaded.")).multiline().show(ui, |_| {});
     }
     let backup = path.with_extension("~slp");
     let backup = backup.file_name().map(|n| n.to_string_lossy()).unwrap_or_default();
@@ -286,15 +323,17 @@ fn reload(app: &mut SusiApp, ui: &mut egui::Ui) -> bool {
         "If the open version is kept, saving it overwrites the changes made by the other program (the replaced file is kept as {backup}).",
         backup = backup
     ));
-    ui.separator();
-    ui.horizontal(|ui| {
-        if ui.button(if unsaved { t("Discard changes and reload") } else { t("Reload") }).clicked() {
+    button_row(ui, |ui| {
+        if ui.add(secondary(t("Don't reload"))).clicked() {
+            return true;
+        }
+        let reload = if unsaved { primary(t("Discard changes and reload")).accent(Accent::Red) } else { primary(t("Reload")) };
+        if ui.add(reload).clicked() {
             app.reload();
             return true;
         }
-        ui.button(t("Don't reload")).clicked()
+        false
     })
-    .inner
 }
 
 fn languages(app: &mut SusiApp, ui: &mut egui::Ui, add: &mut String, remove: &mut Option<String>) -> bool {
@@ -325,14 +364,15 @@ fn languages(app: &mut SusiApp, ui: &mut egui::Ui, add: &mut String, remove: &mu
     });
     let mut changed = false;
     if let Some(r) = remove.clone() {
-        ui.colored_label(egui::Color32::RED, susi_core::tf!("Remove language {lang} with all translations?", lang = SusiApp::lang_label(&r)));
-        ui.horizontal(|ui| {
-            if ui.button(t("Yes, remove")).clicked() {
+        let question = susi_core::tf!("Remove language {lang} with all translations?", lang = SusiApp::lang_label(&r));
+        // The actions are laid out right to left: "No" ends up left of "Yes, remove".
+        Callout::new(CalloutTone::Danger).title(question).multiline().show(ui, |ui| {
+            if ui.add(primary(t("Yes, remove")).accent(Accent::Red)).clicked() {
                 p.remove_language(&r);
                 *remove = None;
                 changed = true;
             }
-            if ui.button(t("No")).clicked() {
+            if ui.add(secondary(t("No"))).clicked() {
                 *remove = None;
             }
         });
@@ -355,8 +395,7 @@ fn languages(app: &mut SusiApp, ui: &mut egui::Ui, add: &mut String, remove: &mu
         }
         app.structure_changed();
     }
-    ui.separator();
-    ui.button(t("Close")).clicked()
+    close_button(ui)
 }
 
 fn dedup(mut v: Vec<String>) -> Vec<String> {
@@ -432,9 +471,9 @@ fn source_props(app: &mut SusiApp, ui: &mut egui::Ui, s: &mut SourcePropsDialog)
         ui.separator();
         ui.strong(t("Excluded data types"));
         ui.horizontal(|ui| {
-            ui.checkbox(&mut e.images, t("Pictures"));
-            ui.checkbox(&mut e.binary, t("Binary data"));
-            ui.checkbox(&mut e.text, t("Text files"));
+            ui.add(Checkbox::new(&mut e.images, t("Pictures")));
+            ui.add(Checkbox::new(&mut e.binary, t("Binary data")));
+            ui.add(Checkbox::new(&mut e.text, t("Text files")));
         });
         ui.small(t("Takes effect on the next scan; rows no longer scanned become unused."));
     }
@@ -466,11 +505,11 @@ fn source_props(app: &mut SusiApp, ui: &mut egui::Ui, s: &mut SourcePropsDialog)
 fn po_options(ui: &mut egui::Ui, po: &mut PoOptions) {
     ui.separator();
     ui.strong(t("PO options"));
-    ui.checkbox(&mut po.scan_comments, t("Scan comments"));
-    ui.checkbox(&mut po.msgstr_as_original, t("Use msgstr value as original"));
-    ui.checkbox(&mut po.compile, t("Compile created PO files to binary MO files"));
+    ui.add(Checkbox::new(&mut po.scan_comments, t("Scan comments")));
+    ui.add(Checkbox::new(&mut po.msgstr_as_original, t("Use msgstr value as original")));
+    ui.add(Checkbox::new(&mut po.compile, t("Compile created PO files to binary MO files")));
     ui.add_enabled_ui(po.compile, |ui| {
-        ui.checkbox(&mut po.include_empty, t("Include empty translations into MO files"));
+        ui.add(Checkbox::new(&mut po.include_empty, t("Include empty translations into MO files")));
         ui.horizontal(|ui| {
             ui.label(t("Byte order of MO files:"));
             ui.radio_value(&mut po.big_endian, false, t("Little endian"));
@@ -489,7 +528,7 @@ fn remove_source(app: &mut SusiApp, ui: &mut egui::Ui, i: usize) -> bool {
     let name = app.project.as_ref().and_then(|p| p.sources.get(i)).map(|s| s.name().to_string()).unwrap_or_default();
     ui.heading(t("Remove source"));
     ui.label(susi_core::tf!("Remove source \"{name}\" with all rows and translations from the project?", name = name));
-    match ok_cancel(ui, t("Remove"), true) {
+    match delete_cancel(ui, t("Remove"), true) {
         Some(true) => {
             if let Some(p) = app.project.as_mut().filter(|p| i < p.sources.len()) {
                 p.sources.remove(i);
@@ -531,9 +570,9 @@ fn row_props(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut RowPropsDialog) -> bo
     });
     ui.label(t("Row comment:"));
     ui.add(egui::TextEdit::multiline(&mut d.note).desired_rows(3).desired_width(f32::INFINITY));
-    ui.checkbox(&mut d.locked, t("Do not translate"));
-    ui.checkbox(&mut d.excluded, t("Excluded"));
-    ui.checkbox(&mut d.marked, t("Marked"));
+    ui.add(Checkbox::new(&mut d.locked, t("Do not translate")));
+    ui.add(Checkbox::new(&mut d.excluded, t("Excluded")));
+    ui.add(Checkbox::new(&mut d.marked, t("Marked")));
     let max_ok = d.max_chars.trim().is_empty() || d.max_chars.trim().parse::<usize>().is_ok();
     match ok_cancel(ui, "OK", max_ok) {
         Some(true) => {
@@ -561,18 +600,18 @@ fn export(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ExportDialog) -> bool {
     export_languages(ui, &mut d.langs);
     ui.separator();
     let table = matches!(ExchangeFormat::from_path(&d.path), Some(ExchangeFormat::Excel | ExchangeFormat::Csv | ExchangeFormat::Text));
-    ui.checkbox(&mut d.only_view, susi_core::tf!("Only rows of the current view ({count})", count = app.rows.len()));
-    ui.checkbox(&mut d.original_column, t("\"Original\" column"));
+    ui.add(Checkbox::new(&mut d.only_view, susi_core::tf!("Only rows of the current view ({count})", count = app.rows.len())));
+    ui.add(Checkbox::new(&mut d.original_column, t("\"Original\" column")));
     // XLIFF always contains the original.
     if table && !d.original_column {
         ui.weak(t("Without the original, an import cannot recognize changed originals."));
     }
-    ui.checkbox(&mut d.status_columns, t("Status columns"));
-    ui.checkbox(&mut d.comment_columns, t("Translation comment columns"));
-    ui.checkbox(&mut d.row_status_column, t("Row status column"));
-    ui.checkbox(&mut d.row_comment_column, t("Row comment column"));
-    ui.checkbox(&mut d.max_chars_column, t("\"Max. characters\" column"));
-    ui.checkbox(&mut d.include_locked, t("Include \"Do not translate\" rows"));
+    ui.add(Checkbox::new(&mut d.status_columns, t("Status columns")));
+    ui.add(Checkbox::new(&mut d.comment_columns, t("Translation comment columns")));
+    ui.add(Checkbox::new(&mut d.row_status_column, t("Row status column")));
+    ui.add(Checkbox::new(&mut d.row_comment_column, t("Row comment column")));
+    ui.add(Checkbox::new(&mut d.max_chars_column, t("\"Max. characters\" column")));
+    ui.add(Checkbox::new(&mut d.include_locked, t("Include \"Do not translate\" rows")));
     // XLIFF and TMX have no labels of their own.
     if table {
         ui.horizontal(|ui| {
@@ -608,7 +647,7 @@ fn export_languages(ui: &mut egui::Ui, langs: &mut [(String, bool)]) {
     let mut all = !langs.is_empty() && selected == langs.len();
     let partly = selected > 0 && !all;
     ui.horizontal(|ui| {
-        let toggle = egui::Checkbox::new(&mut all, egui::RichText::new(t("All languages")).strong()).indeterminate(partly);
+        let toggle = Checkbox::new(&mut all, egui::RichText::new(t("All languages")).strong()).indeterminate(partly);
         if ui.add_enabled(!langs.is_empty(), toggle).changed() {
             for (_, on) in langs.iter_mut() {
                 *on = all;
@@ -636,7 +675,7 @@ fn export_languages(ui: &mut egui::Ui, langs: &mut [(String, bool)]) {
             ui.set_min_width(width);
             egui::Grid::new("exp-langs").num_columns(columns).min_col_width(item).show(ui, |ui| {
                 for (i, ((_, on), label)) in langs.iter_mut().zip(labels).enumerate() {
-                    ui.checkbox(on, label);
+                    ui.add(Checkbox::new(on, label));
                     if i % columns == columns - 1 {
                         ui.end_row();
                     }
@@ -686,9 +725,9 @@ fn import(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ImportDialog) -> bool {
     ui.heading(t("Import"));
     ui.label(susi_core::tf!("File: {path}", path = d.path.display()));
     ui.separator();
-    ui.checkbox(&mut d.overwrite, t("Overwrite existing translations"));
-    ui.checkbox(&mut d.check_original, t("Skip rows whose original has changed"));
-    ui.checkbox(&mut d.comments, t("Import comments"));
+    ui.add(Checkbox::new(&mut d.overwrite, t("Overwrite existing translations")));
+    ui.add(Checkbox::new(&mut d.check_original, t("Skip rows whose original has changed")));
+    ui.add(Checkbox::new(&mut d.comments, t("Import comments")));
     ui.horizontal(|ui| {
         ui.label(t("Status for imported texts without a status:"));
         status_combo(ui, "imp-status", &mut d.status);
@@ -707,14 +746,11 @@ fn tm_translate(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut TmDialog) -> bool 
     ui.heading(t("Translate with translation memory"));
     ui.label(susi_core::tf!("Translation memory: {details}", details = app.settings.tm_path().display()));
     ui.separator();
-    ui.checkbox(&mut d.overwrite, t("Replace existing translations"));
-    ui.checkbox(&mut d.fuzzy, susi_core::tf!("Accept fuzzy matches from {percent} % as \"Best guess\"", percent = app.settings.fuzzy_threshold));
-    ui.checkbox(&mut d.only_view, susi_core::tf!("Only rows of the current view ({count})", count = app.rows.len()));
+    ui.add(Checkbox::new(&mut d.overwrite, t("Replace existing translations")));
+    ui.add(Checkbox::new(&mut d.fuzzy, susi_core::tf!("Accept fuzzy matches from {percent} % as \"Best guess\"", percent = app.settings.fuzzy_threshold)));
+    ui.add(Checkbox::new(&mut d.only_view, susi_core::tf!("Only rows of the current view ({count})", count = app.rows.len())));
     let lang = app.lang.clone().unwrap_or_default();
-    ui.add_enabled(
-        !lang.is_empty(),
-        egui::Checkbox::new(&mut d.only_lang, susi_core::tf!("Only current language ({lang})", lang = SusiApp::lang_label(&lang))),
-    );
+    ui.add_enabled(!lang.is_empty(), Checkbox::new(&mut d.only_lang, susi_core::tf!("Only current language ({lang})", lang = SusiApp::lang_label(&lang))));
     match ok_cancel(ui, t("Translate"), true) {
         Some(true) => {
             app.tm_translate(d);
@@ -740,16 +776,16 @@ fn pseudo(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut PseudoDialog) -> bool {
             }
         });
     });
-    ui.checkbox(&mut d.options.diacritics, t("Diacritics"));
-    ui.checkbox(&mut d.options.expand, t("Expand text"));
-    ui.checkbox(&mut d.options.enclose, t("Enclose in delimiters"));
+    ui.add(Checkbox::new(&mut d.options.diacritics, t("Diacritics")));
+    ui.add(Checkbox::new(&mut d.options.expand, t("Expand text")));
+    ui.add(Checkbox::new(&mut d.options.enclose, t("Enclose in delimiters")));
     ui.horizontal(|ui| {
         ui.label(t("Case:"));
         ui.selectable_value(&mut d.options.case, PseudoCase::NoChange, t("No change"));
         ui.selectable_value(&mut d.options.case, PseudoCase::Alternate, t("Alternating"));
         ui.selectable_value(&mut d.options.case, PseudoCase::Upper, t("Upper case"));
     });
-    ui.checkbox(&mut d.overwrite, t("Overwrite existing translations"));
+    ui.add(Checkbox::new(&mut d.overwrite, t("Overwrite existing translations")));
     let sample = susi_core::pseudo::pseudo_text("Save changes to {0}?", &d.options);
     ui.label(susi_core::tf!("Sample: {sample}", sample = sample));
     match ok_cancel(ui, t("Create"), !d.lang.trim().is_empty()) {
@@ -781,7 +817,7 @@ fn copy_cells(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut CopyDialog) -> bool 
         }
     };
     ui.label(susi_core::tf!("Empty cells: {empty}, cells with a translation: {translated}", empty = d.targets.empty, translated = d.targets.translated));
-    ui.add_enabled(d.targets.translated > 0, egui::Checkbox::new(&mut d.overwrite, t("Overwrite existing translations")));
+    ui.add_enabled(d.targets.translated > 0, Checkbox::new(&mut d.overwrite, t("Overwrite existing translations")));
     ui.small(t("Rows marked \"Do not translate\" and excluded rows are skipped."));
     match ok_cancel(ui, title, d.targets.count(d.overwrite) > 0) {
         Some(true) => {
@@ -803,7 +839,7 @@ fn clear_column(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ClearColumnDialog)
         susi_core::tf!("Delete {count} in the visible rows of the column {lang}?", count = count, lang = lang)
     });
     ui.label(t("Their comments are deleted as well. This cannot be undone."));
-    match ok_cancel(ui, t("Clear translations"), true) {
+    match delete_cancel(ui, t("Clear translations"), true) {
         Some(true) => {
             app.clear_column(d);
             true
@@ -815,11 +851,13 @@ fn clear_column(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ClearColumnDialog)
 
 fn settings(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut SettingsDialog) -> bool {
     ui.heading(t("Options"));
-    ui.horizontal(|ui| {
-        ui.selectable_value(&mut d.tab, SettingsTab::General, t("General"));
-        ui.selectable_value(&mut d.tab, SettingsTab::TranslationProviders, t("Translation providers"));
-    });
-    ui.separator();
+    const TABS: [SettingsTab; 2] = [SettingsTab::General, SettingsTab::TranslationProviders];
+    let mut index = TABS.iter().position(|tab| *tab == d.tab).unwrap_or_default();
+    // The tab bar draws the line below the tabs itself.
+    if ui.add(TabBar::new(&mut index, [t("General"), t("Translation providers")])).changed() {
+        d.tab = TABS[index];
+    }
+    ui.add_space(4.0);
     match d.tab {
         SettingsTab::General => general_settings(app, ui, &mut d.settings),
         SettingsTab::TranslationProviders => deepl_ui::provider_group(app, ui, &mut d.settings.deepl, &mut d.deepl),
@@ -872,12 +910,12 @@ fn general_settings(app: &mut SusiApp, ui: &mut egui::Ui, s: &mut Settings) {
         // Applies and saves the language immediately, independently of OK/Cancel.
         app.set_ui_language(&s.ui_language);
     }
-    ui.checkbox(&mut s.auto_save_to_tm, t("Automatically save translated texts to the translation memory when saving"));
-    ui.checkbox(&mut s.show_id_column, t("Show \"Context\" column"));
-    ui.checkbox(&mut s.show_comment_column, t("Show \"Row comment\" column"));
-    ui.checkbox(&mut s.show_date_column, t("Show \"Translated on\" column"));
-    ui.checkbox(&mut s.dark_mode, t("Dark theme"));
-    ui.checkbox(&mut s.animate_mascot, t("Animate the cat in the top right corner"));
+    ui.add(Checkbox::new(&mut s.auto_save_to_tm, t("Automatically save translated texts to the translation memory when saving")));
+    ui.add(Checkbox::new(&mut s.show_id_column, t("Show \"Context\" column")));
+    ui.add(Checkbox::new(&mut s.show_comment_column, t("Show \"Row comment\" column")));
+    ui.add(Checkbox::new(&mut s.show_date_column, t("Show \"Translated on\" column")));
+    ui.add(Checkbox::new(&mut s.dark_mode, t("Dark theme")));
+    ui.add(Checkbox::new(&mut s.animate_mascot, t("Animate the cat in the top right corner")));
 }
 
 /// Interface language preference: "auto" or a language code (languages shown by their native name).
@@ -931,7 +969,6 @@ fn excluded(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ExcludedDialog) -> boo
         });
     }
     ui.separator();
-    let mut close = false;
     let mut changed = false;
     ui.horizontal(|ui| {
         let selected = d.selected.and_then(|i| list.get(i));
@@ -947,8 +984,8 @@ fn excluded(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ExcludedDialog) -> boo
             changed = p.desktop.clear(d.scope) > 0;
             d.selected = None;
         }
-        close = ui.button(t("Close")).clicked();
     });
+    let close = close_button(ui);
     if changed {
         app.touched();
         // The findings of removed exclusions come back: validate again if results are shown.
@@ -973,5 +1010,5 @@ fn about(ui: &mut egui::Ui) -> bool {
     ui.label(t("Command line: susi-cli (SlMake compatible), AI integration: susi-cli mcp"));
     ui.separator();
     ui.small(t("Sisulizer is a product of Sisulizer Ltd. & Co KG. Susi is an independent new development."));
-    ui.button(t("Close")).clicked()
+    close_button(ui)
 }

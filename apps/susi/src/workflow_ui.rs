@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::Duration;
 
-use egui::{Color32, RichText};
+use elegance::{Badge, BadgeTone, Callout, CalloutTone, Checkbox};
 use susi_core::i18n::{t, trn};
 use susi_core::tf;
 use susi_workflow::forge::{Provider, published_message};
@@ -127,13 +127,14 @@ fn prefixes() -> [(&'static str, &'static str); 4] {
     [("fix", t("Corrected translations (fix)")), ("feat", t("New translations (feat)")), ("chore", t("Maintenance (chore)")), ("", t("No prefix"))]
 }
 
-fn state_color(s: State) -> Color32 {
+/// Green when nothing is pending, amber when the server or the working copy has news, blue
+/// while changes wait on the server (saved, in review).
+fn state_tone(s: State) -> BadgeTone {
     match s {
-        State::UpToDate | State::Published => Color32::from_rgb(40, 150, 60),
-        State::UpdateAvailable | State::Modified => Color32::from_rgb(210, 120, 20),
-        State::Saved => Color32::from_rgb(40, 110, 200),
-        State::InReview => Color32::from_rgb(140, 70, 190),
-        State::Detached => Color32::GRAY,
+        State::UpToDate | State::Published => BadgeTone::Ok,
+        State::UpdateAvailable | State::Modified => BadgeTone::Warning,
+        State::Saved | State::InReview => BadgeTone::Info,
+        State::Detached => BadgeTone::Neutral,
     }
 }
 
@@ -264,7 +265,7 @@ fn finish(app: &mut SusiApp, outcome: Outcome) {
             let mr = &r.merge_request;
             let provider = status(app).and_then(|s| s.provider);
             let reference = provider.unwrap_or(Provider::GitLab).reference(mr.iid);
-            app.info(format!("{} {reference} {} ({})", published_message(provider, r.created), mr.title, mr.url));
+            app.success(format!("{} {reference} {} ({})", published_message(provider, r.created), mr.title, mr.url));
             refresh(app, true);
         }
         Outcome::Users(Ok(users)) => {
@@ -272,7 +273,7 @@ fn finish(app: &mut SusiApp, outcome: Outcome) {
                 w.users = users;
             }
         }
-        Outcome::Token(Ok(user)) => app.info(tf!("Access token stored, signed in as {user}.", user = user.label())),
+        Outcome::Token(Ok(user)) => app.success(tf!("Access token stored, signed in as {user}.", user = user.label())),
         Outcome::Detected(Err(e))
         | Outcome::Status(Err(e))
         | Outcome::Fetched(Err(e))
@@ -290,7 +291,7 @@ fn fetched(app: &mut SusiApp, r: &FetchReport) {
     if let Some(b) = &r.saved_commits {
         app.warn(tf!("Local commits were kept in {backup}", backup = b));
     }
-    app.info(tf!("Translation project fetched: {target} ({commit})", target = r.target, commit = r.commit));
+    app.success(tf!("Translation project fetched: {target} ({commit})", target = r.target, commit = r.commit));
     if let Some(path) = app.path().map(Path::to_path_buf) {
         app.open(&path);
     }
@@ -305,7 +306,7 @@ fn saved(app: &mut SusiApp, r: &SaveReport) {
     if r.created_branch {
         app.info(tf!("New branch: {branch}", branch = r.branch));
     }
-    app.info(tf!("Changes saved on the server ({branch}): {message}", branch = r.branch, message = r.message));
+    app.success(tf!("Changes saved on the server ({branch}): {message}", branch = r.branch, message = r.message));
 }
 
 /// Saves the open project if it has unsaved changes; `false` if that failed.
@@ -529,10 +530,6 @@ pub fn status_bar(app: &SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>) {
     let Some(s) = status(app) else {
         return;
     };
-    let mut text = format!("git: {}", s.state.label());
-    if let Some(b) = &s.branch {
-        text += &format!(" [{b}]");
-    }
     let mut hint = s.hint();
     if !s.changed.is_empty() {
         hint += "\n";
@@ -543,8 +540,19 @@ pub fn status_bar(app: &SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>) {
     }
     hint += "\n";
     hint += t("Click to refresh (asks the server).");
-    let label = egui::Label::new(RichText::new(text).color(state_color(s.state))).sense(egui::Sense::click());
-    if ui.add(label).on_hover_text(hint).clicked() && !busy(app) {
+    // "git: <state> [branch]" is one clickable element, the state a badge in the colour of its tone.
+    let state = ui
+        .horizontal(|ui| {
+            let mut r = ui.add(egui::Label::new("git:").selectable(false));
+            r |= ui.add(Badge::new(s.state.label(), state_tone(s.state)).preserve_case());
+            if let Some(b) = &s.branch {
+                r |= ui.add(egui::Label::new(format!("[{b}]")).selectable(false));
+            }
+            r
+        })
+        .inner
+        .interact(egui::Sense::click());
+    if state.on_hover_text(hint).clicked() && !busy(app) {
         acts.push(Action::Workflow(Command::Refresh));
     }
     ui.separator();
@@ -566,7 +574,7 @@ fn branch_combo(ui: &mut egui::Ui, id: &str, value: &mut String, branches: &[Str
 }
 
 fn warning(ui: &mut egui::Ui, text: &str) {
-    ui.colored_label(Color32::from_rgb(210, 120, 20), text);
+    Callout::new(CalloutTone::Warning).title(text).multiline().show(ui, |_| {});
 }
 
 pub fn fetch_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut FetchDialog) -> bool {
@@ -581,7 +589,7 @@ pub fn fetch_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut FetchDialog) -
         );
     }
     if app.dirty {
-        ui.checkbox(&mut d.save_first, t("Save the open project first"));
+        ui.add(Checkbox::new(&mut d.save_first, t("Save the open project first")));
         if !d.save_first {
             warning(ui, t("Unsaved changes of the open project will be lost."));
         }
@@ -646,9 +654,9 @@ pub fn save_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut SaveDialog) -> 
         prefix_combo(ui, &mut d.prefix);
         ui.end_row();
     });
-    ui.checkbox(&mut d.build, t("Build the localized files first"));
+    ui.add(Checkbox::new(&mut d.build, t("Build the localized files first")));
     advanced(ui, &mut d.advanced, |ui| {
-        ui.checkbox(&mut d.ci_skip, t("Skip the build pipeline (CI) on the server"));
+        ui.add(Checkbox::new(&mut d.ci_skip, t("Skip the build pipeline (CI) on the server")));
         ui.horizontal(|ui| {
             ui.label(t("New branch:"));
             ui.add(egui::TextEdit::singleline(&mut d.branch).hint_text(t("automatic")));
@@ -732,11 +740,11 @@ pub fn publish_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut PublishDialo
         });
         // GitHub decides both when merging and in the repository settings.
         if !d.github {
-            ui.checkbox(&mut d.squash, t("Combine the commits when merging (squash)"));
-            ui.checkbox(&mut d.remove_source_branch, t("Delete the branch after merging"));
+            ui.add(Checkbox::new(&mut d.squash, t("Combine the commits when merging (squash)")));
+            ui.add(Checkbox::new(&mut d.remove_source_branch, t("Delete the branch after merging")));
         }
         if d.save.is_some() {
-            ui.checkbox(&mut d.build, t("Build the localized files first"));
+            ui.add(Checkbox::new(&mut d.build, t("Build the localized files first")));
         }
     });
     let ready = !d.title.trim().is_empty() && !busy(app);

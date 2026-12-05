@@ -34,6 +34,8 @@ clap = { version = "4", features = ["derive", "env"] }
 eframe = "0.37"
 egui = "0.37"
 egui_extras = "0.37"
+# GUI theme (colours, fonts, shapes of the egui widgets); young crate with frequent breaking minor releases
+egui-elegance = "0.21"
 # GUI: decoding screenshots and pictures of custom data for display, encoding pasted images (already used by eframe)
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "ico"] }
 rfd = "0.17"

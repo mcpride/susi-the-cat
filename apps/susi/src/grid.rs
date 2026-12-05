@@ -34,24 +34,25 @@ struct Events {
 }
 
 struct Palette {
-    lavender: Color32,
+    /// Background of the columns that are not edited here (context, original).
+    shaded: Color32,
     problem: Color32,
     comment: Color32,
 }
 
 impl Palette {
-    fn new(dark: bool) -> Self {
-        if dark {
-            Self { lavender: Color32::from_rgb(44, 44, 68), problem: Color32::from_rgb(96, 40, 56), comment: Color32::from_rgb(230, 80, 80) }
-        } else {
-            Self { lavender: Color32::from_rgb(234, 234, 250), problem: Color32::from_rgb(255, 214, 226), comment: Color32::from_rgb(220, 30, 30) }
+    /// Tints of the panel background in the accent and error colours of the theme.
+    fn new(v: &egui::Visuals) -> Self {
+        Self {
+            shaded: v.panel_fill.lerp_to_gamma(v.selection.stroke.color, 0.1),
+            problem: v.panel_fill.lerp_to_gamma(v.error_fg_color, 0.25),
+            comment: v.error_fg_color,
         }
     }
 }
 
 pub fn show(app: &mut SusiApp, ui: &mut Ui) {
-    sheet_toolbar(app, ui);
-    ui.separator();
+    crate::panels::panel_header(ui, |ui| sheet_toolbar(app, ui));
     if app.project.is_none() {
         ui.centered_and_justified(|ui| {
             ui.label(t("No project open – File › Open… or File › New project…"));
@@ -63,41 +64,40 @@ pub fn show(app: &mut SusiApp, ui: &mut Ui) {
     apply(app, ev);
 }
 
+/// Contents of the header row of the sheet (see `panels::panel_header`).
 fn sheet_toolbar(app: &mut SusiApp, ui: &mut Ui) {
-    ui.horizontal(|ui| {
-        ui.label(t("Status:"));
-        for s in TranslationStatus::ALL {
-            if ui.add(egui::Button::new(RichText::new("■").color(status_color(s))).small()).on_hover_text(s.label()).clicked() {
-                app.actions.push(Action::SetStatus(s));
-            }
+    ui.label(t("Status:"));
+    for s in TranslationStatus::ALL {
+        if ui.add(egui::Button::new(RichText::new("■").color(status_color(s))).small()).on_hover_text(s.label()).clicked() {
+            app.actions.push(Action::SetStatus(s));
         }
-        ui.separator();
-        for (t, hint, n) in
-            [("⏮", t("First row"), Nav::First), ("◀", t("Previous row"), Nav::Prev), ("▶", t("Next row"), Nav::Next), ("⏭", t("Last row"), Nav::Last)]
-        {
-            if ui.small_button(t).on_hover_text(hint).clicked() {
-                app.actions.push(Action::Nav(n));
-            }
+    }
+    ui.separator();
+    for (t, hint, n) in
+        [("⏮", t("First row"), Nav::First), ("◀", t("Previous row"), Nav::Prev), ("▶", t("Next row"), Nav::Next), ("⏭", t("Last row"), Nav::Last)]
+    {
+        if ui.small_button(t).on_hover_text(hint).clicked() {
+            app.actions.push(Action::Nav(n));
         }
-        ui.separator();
-        if ui.small_button("🔒").on_hover_text(t("Toggle do not translate")).clicked() {
-            app.actions.push(Action::ToggleLocked);
-        }
-        if ui.small_button("★").on_hover_text(t("Toggle mark")).clicked() {
-            app.actions.push(Action::ToggleMarked);
-        }
-        if ui.small_button("✏").on_hover_text(t("Edit in text editor")).clicked() {
-            app.show_bottom = true;
-            app.tab = crate::app::BottomTab::Editor;
-        }
-        ui.separator();
-        let mut count = trn(app.rows.len(), "{n} row", "{n} rows");
-        if app.multi_selection() {
-            count += ", ";
-            count += &susi_core::tf!("{count} selected", count = app.selection.len());
-        }
-        ui.label(count);
-    });
+    }
+    ui.separator();
+    if ui.small_button("🔒").on_hover_text(t("Toggle do not translate")).clicked() {
+        app.actions.push(Action::ToggleLocked);
+    }
+    if ui.small_button("★").on_hover_text(t("Toggle mark")).clicked() {
+        app.actions.push(Action::ToggleMarked);
+    }
+    if ui.small_button("✏").on_hover_text(t("Edit in text editor")).clicked() {
+        app.show_bottom = true;
+        app.tab = crate::app::BottomTab::Editor;
+    }
+    ui.separator();
+    let mut count = trn(app.rows.len(), "{n} row", "{n} rows");
+    if app.multi_selection() {
+        count += ", ";
+        count += &susi_core::tf!("{count} selected", count = app.selection.len());
+    }
+    ui.label(count);
 }
 
 fn one_line(s: &str) -> String {
@@ -125,10 +125,10 @@ fn cell_label(ui: &mut Ui, text: &str) {
 
 fn marker_cell(ui: &mut Ui, row: &Row) {
     let (glyph, color) = match row.status() {
-        RowStatus::New => ("✚", Color32::from_rgb(30, 150, 60)),
-        RowStatus::Changed => ("✏", Color32::from_rgb(230, 140, 20)),
-        RowStatus::Unused => ("✖", Color32::GRAY),
-        RowStatus::InUse => ("", Color32::GRAY),
+        RowStatus::New => ("✚", crate::theme::palette(ui).success),
+        RowStatus::Changed => ("✏", ui.visuals().warn_fg_color),
+        RowStatus::Unused => ("✖", ui.visuals().weak_text_color()),
+        RowStatus::InUse => ("", ui.visuals().weak_text_color()),
     };
     let mut s = glyph.to_string();
     if row.locked() {
@@ -186,7 +186,7 @@ fn lang_cell(ui: &mut Ui, c: &LangCell<'_>, pal: &Palette) {
     let rect = ui.max_rect();
     let data = c.row.is_data();
     if c.lang == c.original_lang {
-        fill_cell(ui, pal.lavender);
+        fill_cell(ui, pal.shaded);
         cell_label(ui, &if data { crate::data_ui::cell_text(c.row, None) } else { c.row.original().to_string() });
         return;
     }
@@ -344,7 +344,7 @@ fn table(app: &mut SusiApp, ui: &mut Ui, langs: &[String]) -> Events {
         cur_lang: app.lang.as_deref(),
         cols: &cols,
         widths: &widths,
-        pal: Palette::new(ui.visuals().dark_mode),
+        pal: Palette::new(ui.visuals()),
         issue_cells: &app.issue_cells,
         shots: &app.shot_index,
     };
@@ -573,7 +573,7 @@ fn plain_cell(ui: &mut Ui, col: &Col, c: &BodyCtx<'_>, r: &RowRef, data: &Row) {
     match col {
         Col::Marker => marker_cell(ui, data),
         Col::Context => {
-            fill_cell(ui, c.pal.lavender);
+            fill_cell(ui, c.pal.shaded);
             cell_label(ui, &c.p.context(r));
             if c.shots.has(r) {
                 crate::shots::camera_marker(ui);
@@ -582,7 +582,7 @@ fn plain_cell(ui: &mut Ui, col: &Col, c: &BodyCtx<'_>, r: &RowRef, data: &Row) {
         Col::Status => status_cell(ui, data, c.cur_lang),
         Col::Original => {
             let problem = c.issue_cells.contains(&(r.clone(), c.p.original_lang(r).to_string()));
-            fill_cell(ui, if problem { c.pal.problem } else { c.pal.lavender });
+            fill_cell(ui, if problem { c.pal.problem } else { c.pal.shaded });
             cell_label(ui, &if data.is_data() { crate::data_ui::cell_text(data, None) } else { data.original().to_string() });
         }
         Col::Note => {

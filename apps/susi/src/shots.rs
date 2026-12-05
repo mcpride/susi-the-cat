@@ -472,7 +472,7 @@ pub fn manager(app: &mut SusiApp, ui: &mut Ui) -> bool {
     ui.heading(t("Screenshots"));
     let Some(store) = app.shots.as_ref() else {
         ui.label(t("Save the project first to add screenshots."));
-        return ui.button(t("Close")).clicked();
+        return crate::dialogs::close_button(ui);
     };
     ui.label(tf!("Folder: {path}", path = store.dir().display()));
     let orphans = store.orphans(&app.shot_index);
@@ -517,7 +517,6 @@ pub fn manager(app: &mut SusiApp, ui: &mut Ui) -> bool {
         ui.label(t("No screenshots yet."));
     }
     ui.separator();
-    let mut close = false;
     ui.horizontal(|ui| {
         if ui.button(t("Import manifest…")).on_hover_text(t("Screenshots of a UI test run (screenshots.json schema)")).clicked() {
             cmds.push(ShotCmd::ImportManifest);
@@ -528,8 +527,8 @@ pub fn manager(app: &mut SusiApp, ui: &mut Ui) -> bool {
         if ui.button(t("Clean up")).on_hover_text(t("Remove links to rows that no longer exist and unused image files")).clicked() {
             cmds.push(ShotCmd::Prune);
         }
-        close = ui.button(t("Close")).clicked();
     });
+    let close = crate::dialogs::close_button(ui);
     push(app, cmds);
     close
 }

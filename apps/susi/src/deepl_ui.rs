@@ -13,7 +13,8 @@ use std::sync::atomic::Ordering;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::Duration;
 
-use egui::{Color32, RichText};
+use egui::RichText;
+use elegance::{Callout, CalloutTone, Checkbox};
 use susi_core::i18n::t;
 use susi_core::model::RowRef;
 use susi_core::settings::DeeplSettings;
@@ -123,16 +124,16 @@ impl Selection {
 
     /// The options; `extra` adds rows to the grid below the formality (label, widget, `end_row`).
     pub(crate) fn show(&mut self, app: &SusiApp, ui: &mut egui::Ui, comments: &str, extra: impl FnOnce(&mut egui::Ui)) {
-        ui.checkbox(&mut self.overwrite, t("Replace existing translations"));
-        ui.checkbox(&mut self.tm_first, t("Take exact matches of the translation memory first"));
-        ui.checkbox(&mut self.only_view, tf!("Only rows of the current view ({count})", count = app.rows.len()));
+        ui.add(Checkbox::new(&mut self.overwrite, t("Replace existing translations")));
+        ui.add(Checkbox::new(&mut self.tm_first, t("Take exact matches of the translation memory first")));
+        ui.add(Checkbox::new(&mut self.only_view, tf!("Only rows of the current view ({count})", count = app.rows.len())));
         let label = SusiApp::lang_label(&self.lang);
         let only = if app.lang.as_deref() == Some(self.lang.as_str()) {
             tf!("Only current language ({lang})", lang = label)
         } else {
             tf!("Only the language {lang}", lang = label)
         };
-        ui.add_enabled(!self.lang.is_empty(), egui::Checkbox::new(&mut self.only_lang, only));
+        ui.add_enabled(!self.lang.is_empty(), Checkbox::new(&mut self.only_lang, only));
         egui::Grid::new("translate-options").num_columns(2).show(ui, |ui| {
             ui.label(t("Formality:"));
             egui::ComboBox::from_id_salt("translate-formality").width(260.0).selected_text(self.formality.label()).show_ui(ui, |ui| {
@@ -143,7 +144,7 @@ impl Selection {
             ui.end_row();
             extra(ui);
         });
-        ui.checkbox(&mut self.use_comments, comments);
+        ui.add(Checkbox::new(&mut self.use_comments, comments));
     }
 
     /// Cells and characters that would be sent.
@@ -309,7 +310,7 @@ pub fn translate_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut DeeplDialo
     let (cells, characters) = d.sel.preview(app);
     ui.label(tf!("At most {cells} cells with {characters} characters are sent to DeepL.", cells = cells, characters = characters));
     if busy(app) {
-        ui.colored_label(Color32::from_rgb(210, 120, 20), t("Please wait until the current DeepL request has finished."));
+        Callout::new(CalloutTone::Warning).title(t("Please wait until the current DeepL request has finished.")).multiline().show(ui, |_| {});
     }
     if ui.link(t("API key and endpoint…")).on_hover_text(t("Tools › Options… › Translation providers")).clicked() {
         app.actions.push(Action::ProviderSettings);
@@ -404,7 +405,7 @@ fn run_plan(app: &mut SusiApp, plan: Plan, opts: Options) {
 }
 
 fn report(app: &mut SusiApp, rep: &Report) {
-    app.info(tf!("DeepL: {details}", details = rep.summary()));
+    app.success(tf!("DeepL: {details}", details = rep.summary()));
     for n in rep.notes() {
         app.warn(n);
     }
@@ -518,7 +519,7 @@ pub fn provider_group(app: &mut SusiApp, ui: &mut egui::Ui, s: &mut DeeplSetting
         });
         match normalize_endpoint(&s.endpoint) {
             Err(e) => {
-                ui.colored_label(Color32::from_rgb(200, 40, 40), e.to_string());
+                Callout::new(CalloutTone::Danger).title(e.to_string()).multiline().show(ui, |_| {});
             }
             Ok(_) => {
                 ui.small(tf!(
@@ -588,7 +589,7 @@ pub fn suggestion(app: &mut SusiApp, ui: &mut egui::Ui, row: &RowRef, lang: &str
             });
         }
         Some((_, Err(e))) => {
-            ui.colored_label(Color32::from_rgb(200, 40, 40), e);
+            ui.colored_label(ui.visuals().error_fg_color, e);
         }
         // Like *Apply* of the TM suggestions: a small button in a row (the columns of the editor
         // would stretch it to their width).
