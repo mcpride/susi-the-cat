@@ -50,3 +50,19 @@ translations or comments for them.
 
 The tab *Output* shows how many translations were imported, kept or skipped. Column headers and
 status values are recognized in every language of the user interface.
+
+### Assigning the columns
+
+For Excel, CSV and text files the dialog has a second tab, *Columns*. On the left it shows the
+columns of the file with their first values, on the right the fields of the project. A line
+connects a column with the field it is imported into. Susi draws the lines for the column headers
+it recognizes. Columns without a line are not imported.
+
+- To connect a column, click it and then click the field, or the other way round.
+- To connect a column with another field, click the column or its field: the line comes loose and
+  follows the mouse pointer. Then click the new partner.
+- A click on a line removes it. `Esc` or a click on an empty spot cancels a line you started.
+- *Restore detected assignment* brings back the lines Susi recognized.
+
+One column must be connected with *Context* or *Original*: with it, Susi finds the rows of the
+project. If none is, or if Susi does not recognize a column, the dialog opens on the tab *Columns*.

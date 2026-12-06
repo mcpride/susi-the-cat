@@ -11,8 +11,9 @@ use susi_core::ops::CopyTargets;
 use crate::actions::{Action, Scope};
 use crate::app::{BottomTab, SusiApp};
 use crate::deepl_ui::{DeeplDialog, KeyState};
-use crate::dialogs::{ClearColumnDialog, CopyDialog, Dialog, ExportDialog, ImportDialog, PseudoDialog, TmDialog};
+use crate::dialogs::{ClearColumnDialog, CopyDialog, Dialog, ExportDialog, PseudoDialog, TmDialog};
 use crate::dialogs::{SettingsDialog, SettingsTab};
+use crate::import_ui::{ImportDialog, ImportTab};
 use crate::workflow_ui::{FetchDialog, PublishDialog, SaveDialog, TokenDialog};
 use susi_core::settings::DeeplSettings;
 use susi_deepl::key::KeySource;
@@ -426,6 +427,17 @@ fn render_all_views_and_dialogs(ui_language: &str) {
     run(&ctx, &mut app, 2);
     app.commit_cell_edit();
 
+    // A table with an unrecognized column opens on the column assignment.
+    std::fs::create_dir_all(&tmp).unwrap();
+    let csv = tmp.join("import.csv");
+    std::fs::write(&csv, "Key;German [de];Übersetzung FR;Screenshot\nhello;Hallo;Bonjour;\n").unwrap();
+    let p = app.project.as_ref().unwrap();
+    let import_columns = ImportDialog::new(csv.clone(), p).unwrap();
+    assert_eq!(import_columns.tab, ImportTab::Columns);
+    let import_options = ImportDialog { tab: ImportTab::Options, ..ImportDialog::new(csv, p).unwrap() };
+    let import_xliff = ImportDialog::new(tmp.join("import.xlf"), p).unwrap();
+    assert!(import_xliff.columns.is_none());
+
     let dialogs = [
         Dialog::About,
         Dialog::Languages { add: String::new(), remove: None },
@@ -488,13 +500,9 @@ fn render_all_views_and_dialogs(ui_language: &str) {
             label_lang: String::new(),
             screenshots: susi_core::exchange::ScreenshotExport::None,
         }),
-        Dialog::Import(ImportDialog {
-            path: tmp.join("import.xlsx"),
-            overwrite: false,
-            check_original: true,
-            comments: true,
-            status: susi_core::status::TranslationStatus::Translated,
-        }),
+        Dialog::Import(import_columns),
+        Dialog::Import(import_options),
+        Dialog::Import(import_xliff),
         Dialog::WorkflowFetch(FetchDialog {
             save_first: true,
             pending: true,

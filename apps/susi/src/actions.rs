@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use susi_core::exchange::{ExportOptions, ImportOptions, ScreenshotExport};
+use susi_core::exchange::{ExportOptions, ScreenshotExport};
 use susi_core::i18n::{t, trn};
 use susi_core::model::{NodeRef, Project, RowRef};
 use susi_core::sds::Scope as ValidationScope;
@@ -13,9 +13,9 @@ use susi_core::{ops, pseudo, slp, stats};
 
 use crate::app::{BottomTab, Nav, SusiApp};
 use crate::dialogs::{
-    ClearColumnDialog, CopyDialog, Dialog, ExcludedDialog, ExportDialog, ImportDialog, PseudoDialog, RowPropsDialog, SettingsDialog, SettingsTab,
-    SourcePropsDialog, TmDialog,
+    ClearColumnDialog, CopyDialog, Dialog, ExcludedDialog, ExportDialog, PseudoDialog, RowPropsDialog, SettingsDialog, SettingsTab, SourcePropsDialog, TmDialog,
 };
+use crate::import_ui::ImportDialog;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Action {
@@ -897,9 +897,13 @@ impl SusiApp {
         else {
             return;
         };
-        let d = ImportOptions::default();
-        self.dialog =
-            Some(Dialog::Import(ImportDialog { path, overwrite: d.overwrite, check_original: d.check_original, comments: d.comments, status: d.status }));
+        let Some(p) = self.project.as_ref() else {
+            return;
+        };
+        match ImportDialog::new(path.clone(), p) {
+            Ok(d) => self.dialog = Some(Dialog::Import(d)),
+            Err(e) => self.error(susi_core::tf!("Import {path}: {details}", path = path.display(), details = e)),
+        }
     }
 
     pub fn import(&mut self, d: &ImportDialog) {
@@ -907,8 +911,7 @@ impl SusiApp {
         let Some(p) = self.project.as_mut() else {
             return;
         };
-        let opts = ImportOptions { overwrite: d.overwrite, check_original: d.check_original, comments: d.comments, status: d.status, ..Default::default() };
-        match susi_core::exchange::import_file(p, &d.path, &opts) {
+        match d.import(p) {
             Ok(rep) => {
                 let details = rep.summary();
                 self.file_success(&d.path, |p| susi_core::tf!("Import {path}: {details}", path = p, details = details));
