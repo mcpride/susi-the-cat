@@ -212,6 +212,11 @@ pub fn show(app: &mut SusiApp, ctx: &egui::Context) {
     if modal.should_close() && !keep_open {
         close = true;
     }
+    if close && matches!(d, Dialog::Settings(_)) {
+        // The options preview the theme they set: closed, the theme of the settings returns (the new one
+        // after OK, the old one after Cancel or Escape).
+        app.apply_theme(ctx);
+    }
     if !close && app.dialog.is_none() {
         app.dialog = Some(d);
     }
@@ -830,9 +835,14 @@ fn settings(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut SettingsDialog) -> boo
         d.tab = TABS[index];
     }
     ui.add_space(4.0);
+    let theme = crate::theme::shown(&d.settings);
     match d.tab {
         SettingsTab::General => general_settings(app, ui, &mut d.settings),
         SettingsTab::TranslationProviders => deepl_ui::provider_group(app, ui, &mut d.settings.deepl, &mut d.deepl),
+    }
+    if crate::theme::shown(&d.settings) != theme {
+        // A preview: when the dialog closes, the theme of the settings returns (see `show`).
+        crate::theme::apply(ui.ctx(), &d.settings);
     }
     let endpoint = susi_deepl::client::normalize_endpoint(&d.settings.deepl.endpoint);
     match ok_cancel(ui, "OK", endpoint.is_ok()) {
@@ -843,7 +853,6 @@ fn settings(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut SettingsDialog) -> boo
                 app.tm = None;
             }
             app.settings = s.clone();
-            app.apply_theme(ui.ctx());
             if let Err(e) = app.settings.save() {
                 app.error(susi_core::tf!("Settings: {error}", error = e));
             }
@@ -876,6 +885,12 @@ fn general_settings(app: &mut SusiApp, ui: &mut egui::Ui, s: &mut Settings) {
         ui.end_row();
         ui.label(t("User interface language:"));
         ui_language_combo(ui, &mut s.ui_language);
+        ui.end_row();
+        ui.label(t("Theme (light):"));
+        crate::theme::combo(ui, s, false);
+        ui.end_row();
+        ui.label(t("Theme (dark):"));
+        crate::theme::combo(ui, s, true);
         ui.end_row();
     });
     if s.ui_language != app.settings.ui_language {

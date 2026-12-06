@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261206164943" scan="23" scanned="20261206164901">
+<document created="20261123194613" version="4.0.374" date="20261206184447" scan="23" scanned="20261206184423">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TPoSource" name="po\messages.pot" original="en" date="20261206164857" compile="0">
+  <source class="TPoSource" name="po\messages.pot" original="en" date="20261206184420" compile="0">
     <outputfile dir="." localized="&lt;iso&gt;.po"/>
     <node class="TPoNode" name="messages.pot" state="0" created="20261123194613">
       <row id="##Last-Translator" created="20261123194613" excluded="1">
@@ -3047,6 +3047,14 @@
         <native>_Automatic (system language)_, _English_ or _Deutsch_. Takes effect immediately.</native>
         <lang id="de" date="20261123194651">_Automatisch (Systemsprache)_, _English_ oder _Deutsch_. Wirkt sofort.</lang>
       </row>
+      <row id="_Theme (light)_,&lt;br&gt;_Theme (dark)_" state="0" created="20261206184423" note="src/options.md" notereadonly="1">
+        <native>_Theme (light)_,&lt;br&gt;_Theme (dark)_</native>
+        <lang id="de" date="20261206184447" status="3">_Design (hell)_,&lt;br&gt;_Design (dunkel)_</lang>
+      </row>
+      <row id="The colors of the light and of the dark theme: _Frost_ or _Paper_, _Slate_ or _Charcoal_." state="0" created="20261206184423" note="src/options.md" notereadonly="1">
+        <native>The colors of the light and of the dark theme: _Frost_ or _Paper_, _Slate_ or _Charcoal_.</native>
+        <lang id="de" date="20261206184447" status="3">Die Farben des hellen und des dunklen Designs: _Frost_ oder _Paper_, _Slate_ oder _Charcoal_.</lang>
+      </row>
       <row id="_Automatically save translated texts&lt;br&gt;to the translation memory when saving_" created="20261126123725" note="src/options.md" notereadonly="1">
         <native>_Automatically save translated texts&lt;br&gt;to the translation memory when saving_</native>
         <lang id="de" date="20261126123813">_Übersetzte Texte beim Speichern automatisch&lt;br&gt;ins Translation Memory übernehmen_</lang>
@@ -3067,9 +3075,9 @@
         <native>_Dark theme_</native>
         <lang id="de" date="20261123194651">_Dunkles Design_</lang>
       </row>
-      <row id="Dark colors instead of light ones." created="20261123194613" note="src/options.md" notereadonly="1">
-        <native>Dark colors instead of light ones.</native>
-        <lang id="de" date="20261123194651">Dunkle statt heller Farben.</lang>
+      <row id="The dark theme instead of the light one." state="0" created="20261206184423" note="src/options.md" notereadonly="1">
+        <native>The dark theme instead of the light one.</native>
+        <lang id="de" date="20261206184447" status="3">Das dunkle Design statt des hellen.</lang>
       </row>
       <row id="_Animate the cat in the top right corner_" created="20261129144432" note="src/options.md" notereadonly="1">
         <native>_Animate the cat in the top right corner_</native>
@@ -3078,6 +3086,10 @@
       <row id="Every 15 to 30 seconds, the cat next to the toolbar blinks, winks, flicks its ears or twitches its whiskers. Off: the cat sits still until you click it." created="20261130141954" note="src/options.md" notereadonly="1">
         <native>Every 15 to 30 seconds, the cat next to the toolbar blinks, winks, flicks its ears or twitches its whiskers. Off: the cat sits still until you click it.</native>
         <lang id="de" date="20261130142124">Alle 15 bis 30 Sekunden blinzelt oder zwinkert die Katze neben der Werkzeugleiste, wackelt mit den Ohren oder zuckt mit den Schnurrhaaren. Aus: Die Katze sitzt still, bis Sie sie anklicken.</lang>
+      </row>
+      <row id="The themes and _Dark theme_ change the colors while the dialog is open, so you can try them out; _Cancel_ brings back the previous colors." state="0" created="20261206184423" note="src/options.md" notereadonly="1">
+        <native>The themes and _Dark theme_ change the colors while the dialog is open, so you can try them out; _Cancel_ brings back the previous colors.</native>
+        <lang id="de" date="20261206184447" status="3">Die Designs und _Dunkles Design_ ändern die Farben schon, während der Dialog offen ist. So können Sie sie ausprobieren; _Abbrechen_ stellt die vorherigen Farben wieder her.</lang>
       </row>
       <row id="The columns and the dark theme can also be switched in the menu _View_, the user interface language in _Tools › User interface language_." created="20261123194613" note="src/options.md" notereadonly="1">
         <native>The columns and the dark theme can also be switched in the menu _View_, the user interface language in _Tools › User interface language_.</native>

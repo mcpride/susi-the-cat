@@ -45,6 +45,10 @@ pub struct Settings {
     pub pseudo: crate::pseudo::PseudoOptions,
     /// Dark UI theme.
     pub dark_mode: bool,
+    /// Theme of the dark variant: `slate` or `charcoal` (the dark themes of egui-elegance).
+    pub dark_theme: String,
+    /// Theme of the light variant: `frost` or `paper` (the light themes of egui-elegance).
+    pub light_theme: String,
     /// The cat top right in the main window blinks, winks, flicks its ears or twitches its whiskers
     /// from time to time (it meows only when clicked).
     pub animate_mascot: bool,
@@ -119,6 +123,8 @@ impl Default for Settings {
             extra_langs: Vec::new(),
             pseudo: crate::pseudo::PseudoOptions::default(),
             dark_mode: false,
+            dark_theme: "charcoal".into(),
+            light_theme: "paper".into(),
             animate_mascot: true,
             ui_language: "auto".into(),
             export_label_language: String::new(),
@@ -154,5 +160,17 @@ impl Settings {
         self.recent.retain(|p| p != &path);
         self.recent.insert(0, path);
         self.recent.truncate(10);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn settings_of_older_versions_get_the_default_themes() {
+        let s: Settings = serde_json::from_str(r#"{"dark_mode": true, "fuzzy_threshold": 80}"#).unwrap();
+        assert!(s.dark_mode);
+        assert_eq!((s.dark_theme.as_str(), s.light_theme.as_str(), s.fuzzy_threshold), ("charcoal", "paper", 80));
     }
 }

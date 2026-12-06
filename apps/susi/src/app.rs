@@ -401,7 +401,7 @@ impl SusiApp {
     }
 
     pub fn apply_theme(&self, ctx: &egui::Context) {
-        crate::theme::apply(ctx, self.settings.dark_mode);
+        crate::theme::apply(ctx, &self.settings);
     }
 
     /// Re-resolves the user interface language from the settings and makes it current.

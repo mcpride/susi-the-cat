@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Susi the CAT – User guide\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-12-06 16:49+0100\n"
+"PO-Revision-Date: 2026-12-06 18:44+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -3821,6 +3821,16 @@ msgid ""
 msgstr "_Automatisch (Systemsprache)_, _English_ oder _Deutsch_. Wirkt sofort."
 
 #: src/options.md
+msgid "_Theme (light)_,<br>_Theme (dark)_"
+msgstr "_Design (hell)_,<br>_Design (dunkel)_"
+
+#: src/options.md
+msgid ""
+"The colors of the light and of the dark theme: _Frost_ or _Paper_, _Slate_ "
+"or _Charcoal_."
+msgstr "Die Farben des hellen und des dunklen Designs: _Frost_ oder _Paper_, _Slate_ oder _Charcoal_."
+
+#: src/options.md
 msgid ""
 "_Automatically save translated texts<br>to the translation memory when "
 "saving_"
@@ -3847,8 +3857,8 @@ msgid "_Dark theme_"
 msgstr "_Dunkles Design_"
 
 #: src/options.md
-msgid "Dark colors instead of light ones."
-msgstr "Dunkle statt heller Farben."
+msgid "The dark theme instead of the light one."
+msgstr "Das dunkle Design statt des hellen."
 
 #: src/options.md
 msgid "_Animate the cat in the top right corner_"
@@ -3860,6 +3870,12 @@ msgid ""
 "its ears or twitches its whiskers. Off: the cat sits still until you click "
 "it."
 msgstr "Alle 15 bis 30 Sekunden blinzelt oder zwinkert die Katze neben der Werkzeugleiste, wackelt mit den Ohren oder zuckt mit den Schnurrhaaren. Aus: Die Katze sitzt still, bis Sie sie anklicken."
+
+#: src/options.md
+msgid ""
+"The themes and _Dark theme_ change the colors while the dialog is open, so "
+"you can try them out; _Cancel_ brings back the previous colors."
+msgstr "Die Designs und _Dunkles Design_ ändern die Farben schon, während der Dialog offen ist. So können Sie sie ausprobieren; _Abbrechen_ stellt die vorherigen Farben wieder her."
 
 #: src/options.md
 msgid ""
