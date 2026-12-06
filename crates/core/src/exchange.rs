@@ -221,25 +221,24 @@ fn table_of(p: &Project, opts: &ExportOptions, rows: &[RowRef], shots: Option<&S
         v
     };
     let ui = opts.label_lang();
-    let mut headers = vec![tr(ui, "Source").to_string(), tr(ui, "Context").to_string()];
+    let mut headers = vec![Column::Source.header(ui), Column::Context.header(ui)];
     if opts.original_column {
-        headers.push(if originals.len() == 1 { format!("Original [{}]", originals[0]) } else { "Original".to_string() });
+        headers.push(if originals.len() == 1 { format!("Original [{}]", originals[0]) } else { Column::Original.header(ui) });
     }
     for l in &langs {
-        let h = lang_header(ui, l);
-        headers.push(h.clone());
+        headers.push(Column::Text(l.clone()).header(ui));
         if opts.status_columns {
-            headers.push(format!("{h} Status"));
+            headers.push(Column::Status(l.clone()).header(ui));
         }
         if opts.comment_columns {
-            headers.push(format!("{h} {}", tr(ui, "Comment")));
+            headers.push(Column::Comment(l.clone()).header(ui));
         }
     }
     if opts.row_status_column {
         headers.push(tr(ui, "Row status").into());
     }
     if opts.row_comment_column {
-        headers.push(tr(ui, "Row comment").into());
+        headers.push(Column::RowComment.header(ui));
     }
     if opts.max_chars_column {
         headers.push(tr(ui, "Max. characters").into());
@@ -288,16 +287,38 @@ fn table_of(p: &Project, opts: &ExportOptions, rows: &[RowRef], shots: Option<&S
     Table { headers, rows: out }
 }
 
-#[derive(Debug, Clone, PartialEq)]
-enum Col {
+/// What a column of an exchange table is imported as.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum Column {
+    /// Name of the source the row belongs to.
     Source,
+    /// Context (key) of the row.
     Context,
+    /// Original text: finds rows without a context column, detects changed originals.
     Original,
+    /// Translation into a language.
     Text(String),
+    /// Translation status of a language.
     Status(String),
+    /// Translator comment of a language.
     Comment(String),
     RowComment,
-    Ignore,
+}
+
+impl Column {
+    /// The header an export writes for the column, in the UI language `ui` (the original column
+    /// without its language).
+    pub fn header(&self, ui: Lang) -> String {
+        match self {
+            Column::Source => tr(ui, "Source").into(),
+            Column::Context => tr(ui, "Context").into(),
+            Column::Original => "Original".into(),
+            Column::Text(l) => lang_header(ui, l),
+            Column::Status(l) => format!("{} Status", lang_header(ui, l)),
+            Column::Comment(l) => format!("{} {}", lang_header(ui, l), tr(ui, "Comment")),
+            Column::RowComment => tr(ui, "Row comment").into(),
+        }
+    }
 }
 
 /// Resolves a language from a header like `Deutsch [de]`, `de`, `Deutsch` or `German`.
@@ -317,37 +338,55 @@ fn strip_suffix_ci<'a>(s: &'a str, suffix: &str) -> Option<&'a str> {
     (s.is_char_boundary(cut) && s[cut..].eq_ignore_ascii_case(suffix)).then(|| &s[..cut])
 }
 
-/// Column of a header written in any UI language (tables may come from another Susi user).
-fn classify(h: &str) -> Col {
+/// Whether `h` is the header of a column an export writes for information only, in any UI
+/// language: row status, maximum characters, screenshots (`Screenshot`, `Screenshot 2`, …). They
+/// are never imported.
+pub fn is_info_column(h: &str) -> bool {
+    let t = h.trim();
+    let unnumbered = t.rsplit_once(' ').filter(|(_, n)| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())).map_or(t, |(base, _)| base.trim_end());
+    ["Row status", "Max. characters", "Screenshot"].iter().any(|e| crate::i18n::matches_any(e, t))
+        || t.eq_ignore_ascii_case("screenshots")
+        || crate::i18n::matches_any("Screenshot", unnumbered)
+}
+
+/// Column of a header written in any UI language (tables may come from another Susi user); `None`
+/// if it is not imported.
+fn classify(h: &str) -> Option<Column> {
     let t = h.trim();
     let lower = t.to_lowercase();
     // Further names used in hand-made tables.
     let is = |english: &str, extra: &[&str]| crate::i18n::matches_any(english, t) || extra.contains(&lower.as_str());
     if is("Source", &["datei", "file"]) {
-        return Col::Source;
+        return Some(Column::Source);
     }
     if is("Context", &["id", "schlüssel", "key"]) {
-        return Col::Context;
+        return Some(Column::Context);
     }
     if is("Row comment", &[]) || is("Comment", &[]) {
-        return Col::RowComment;
+        return Some(Column::RowComment);
     }
-    // Exported for information only (`Screenshot`, `Screenshot 2`, …); never mistaken for a
-    // language column.
-    let unnumbered = t.rsplit_once(' ').filter(|(_, n)| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())).map_or(t, |(base, _)| base.trim_end());
-    if is("Screenshot", &["screenshots"]) || crate::i18n::matches_any("Screenshot", unnumbered) {
-        return Col::Ignore;
+    // Never mistaken for a language column ("Row status" ends like a status column).
+    if is_info_column(t) {
+        return None;
     }
     if lower.starts_with("original") {
-        return Col::Original;
+        return Some(Column::Original);
     }
     if let Some(base) = strip_suffix_ci(t, " Status") {
-        return header_lang(base).map_or(Col::Ignore, Col::Status);
+        return header_lang(base).map(Column::Status);
     }
     if let Some(base) = Lang::all().find_map(|l| strip_suffix_ci(t, &format!(" {}", tr(l, "Comment")))) {
-        return header_lang(base).map_or(Col::Ignore, Col::Comment);
+        return header_lang(base).map(Column::Comment);
     }
-    header_lang(t).map_or(Col::Ignore, Col::Text)
+    header_lang(t).map(Column::Text)
+}
+
+/// The columns recognized from the headers of a table, as [`import_table`] imports them: `None` for
+/// a column that is not imported. If several columns are recognized as the same, only the first
+/// is imported.
+pub fn detect_columns(headers: &[String]) -> Vec<Option<Column>> {
+    let mut seen = std::collections::HashSet::new();
+    headers.iter().map(|h| classify(h).filter(|c| seen.insert(c.clone()))).collect()
 }
 
 fn parse_status(s: &str) -> Option<TranslationStatus> {
@@ -448,21 +487,29 @@ fn import_cell(row: &mut Row, cell: &Cell<'_>, opts: &ImportOptions, rep: &mut I
     rep.updated += 1;
 }
 
-/// Imports a table produced by [`export_table`] (or edited by a translator).
+/// Imports a table produced by [`export_table`] (or edited by a translator), with the columns
+/// recognized by [`detect_columns`].
 pub fn import_table(p: &mut Project, t: &Table, opts: &ImportOptions) -> Result<ImportReport> {
-    let cols: Vec<Col> = t.headers.iter().map(|h| classify(h)).collect();
-    let pos = |c: &Col| cols.iter().position(|x| x == c);
-    let (src_col, ctx_col, orig_col, note_col) = (pos(&Col::Source), pos(&Col::Context), pos(&Col::Original), pos(&Col::RowComment));
+    import_columns(p, t, &detect_columns(&t.headers), opts)
+}
+
+/// Imports a table with the columns given by the caller: `columns[i]` is what column `i` is
+/// imported as (`None` or missing: not imported).
+pub fn import_columns(p: &mut Project, t: &Table, columns: &[Option<Column>], opts: &ImportOptions) -> Result<ImportReport> {
+    let pos = |c: &Column| columns.iter().position(|x| x.as_ref() == Some(c));
+    let (src_col, ctx_col, orig_col, note_col) = (pos(&Column::Source), pos(&Column::Context), pos(&Column::Original), pos(&Column::RowComment));
     if ctx_col.is_none() && orig_col.is_none() {
         return Err(Error::Format(crate::tf!("Column \"{context}\" or \"Original\" is missing", context = crate::i18n::t("Context"))));
     }
     let mut rep = ImportReport::default();
-    let mut langs: Vec<String> = cols.iter().filter_map(|c| if let Col::Text(l) = c { Some(l.clone()) } else { None }).collect();
+    let mut langs: Vec<String> = columns.iter().filter_map(|c| if let Some(Column::Text(l)) = c { Some(l.clone()) } else { None }).collect();
     langs.retain(|l| opts.langs.is_empty() || opts.langs.contains(l));
     rep.unknown_languages = langs.iter().filter(|l| !p.has_language(l)).cloned().collect();
     langs.retain(|l| p.has_language(l));
-    let text_cols: Vec<(String, usize, Option<usize>, Option<usize>)> =
-        langs.iter().filter_map(|l| Some((l.clone(), pos(&Col::Text(l.clone()))?, pos(&Col::Status(l.clone())), pos(&Col::Comment(l.clone()))))).collect();
+    let text_cols: Vec<(String, usize, Option<usize>, Option<usize>)> = langs
+        .iter()
+        .filter_map(|l| Some((l.clone(), pos(&Column::Text(l.clone()))?, pos(&Column::Status(l.clone())), pos(&Column::Comment(l.clone())))))
+        .collect();
     let idx = RowIndex::new(p);
     for rec in &t.rows {
         let get = |i: Option<usize>| i.and_then(|i| rec.get(i)).map(String::as_str);
@@ -525,7 +572,7 @@ struct Workbook<'a> {
 /// Number of leading columns that identify the rows (source, context, original): they stay
 /// visible when scrolling to the right.
 fn key_columns(t: &Table) -> u16 {
-    let n = t.headers.iter().take_while(|h| matches!(classify(h), Col::Source | Col::Context | Col::Original)).count();
+    let n = t.headers.iter().take_while(|h| matches!(classify(h), Some(Column::Source | Column::Context | Column::Original))).count();
     u16::try_from(n).unwrap_or(u16::MAX)
 }
 
@@ -1189,11 +1236,22 @@ pub fn export_file(p: &Project, path: &Path, opts: &ExportOptions, shots: Option
     Ok(out)
 }
 
+/// The table of an Excel, CSV or text file; `None` for formats without columns (XLIFF, TMX).
+pub fn read_table(path: &Path) -> Result<Option<Table>> {
+    Ok(match format_of(path)? {
+        ExchangeFormat::Excel => Some(read_xlsx(path)?),
+        ExchangeFormat::Csv | ExchangeFormat::Text => Some(read_delimited(&read_file(path)?, None)?),
+        ExchangeFormat::Xliff | ExchangeFormat::Tmx => None,
+    })
+}
+
 /// Imports translations from `path` (format by extension).
 pub fn import_file(p: &mut Project, path: &Path, opts: &ImportOptions) -> Result<ImportReport> {
     match format_of(path)? {
-        ExchangeFormat::Excel => import_table(p, &read_xlsx(path)?, opts),
-        ExchangeFormat::Csv | ExchangeFormat::Text => import_table(p, &read_delimited(&read_file(path)?, None)?, opts),
+        ExchangeFormat::Excel | ExchangeFormat::Csv | ExchangeFormat::Text => {
+            let t = read_table(path)?.unwrap_or_default();
+            import_table(p, &t, opts)
+        }
         ExchangeFormat::Xliff => import_xliff(p, &read_file(path)?, opts),
         ExchangeFormat::Tmx => {
             let tm = crate::tm::TranslationMemory::open(path)?;
@@ -1258,6 +1316,25 @@ mod tests {
         let rep = import_table(&mut q, &t, &ImportOptions::default()).unwrap();
         assert_eq!((rep.updated, rep.original_changed, rep.not_found), (1, 0, 0), "{rep:?}");
         assert_eq!(q.row(&r).unwrap().text("fr"), Some("Ligne"));
+    }
+
+    #[test]
+    fn columns_assigned_by_the_caller() {
+        let h = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        // Only the first of several columns recognized as the same is imported.
+        let headers = h(&["Key", "German [de]", "Deutsch", "Übersetzung FR", "Screenshot"]);
+        assert_eq!(detect_columns(&headers), [Some(Column::Context), Some(Column::Text("de".into())), None, None, None]);
+
+        let t = Table { headers, rows: vec![vec!["hello".into(), "Hallo".into(), "Servus".into(), "Bonjour".into(), String::new()]] };
+        let cols = [Some(Column::Context), None, Some(Column::Text("de".into())), Some(Column::Text("fr".into()))];
+        let mut q = project();
+        let rep = import_columns(&mut q, &t, &cols, &ImportOptions::default()).unwrap();
+        assert_eq!(rep.updated, 2, "{rep:?}");
+        let r = q.find_row("hello").unwrap();
+        assert_eq!((q.row(&r).unwrap().text("de"), q.row(&r).unwrap().text("fr")), (Some("Servus"), Some("Bonjour")));
+
+        let no_key = [None, Some(Column::Text("de".into()))];
+        assert!(import_columns(&mut q, &t, &no_key, &ImportOptions::default()).is_err());
     }
 
     #[test]
@@ -1445,7 +1522,8 @@ mod tests {
             let rep = import_file(&mut q, &f, &ImportOptions::default()).unwrap();
             assert_eq!((rep.not_found, rep.unknown_languages.len()), (0, 0), "{mode:?}: {rep:?}");
         }
-        assert_eq!(classify("Screenshot 12"), Col::Ignore);
+        assert_eq!(classify("Screenshot 12"), None);
+        assert!(is_info_column("Screenshot 12"));
     }
 
     #[test]
@@ -1476,7 +1554,7 @@ mod tests {
         let mut q = project();
         let rep = import_file(&mut q, &xlf, &ImportOptions::default()).unwrap();
         assert_eq!(rep.not_found, 0, "{rep:?}");
-        assert_eq!(classify("Screenshot"), Col::Ignore);
+        assert_eq!(classify("Screenshot"), None);
     }
 
     /// Copied images: one framed copy per marked area (shared by links with the same area), the

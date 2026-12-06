@@ -2795,6 +2795,34 @@
         <native>The tab _Output_ shows how many translations were imported, kept or skipped. Column headers and status values are recognized in every language of the user interface.</native>
         <lang id="de" date="20261123194651">Der Reiter _Ausgabe_ zeigt, wie viele Übersetzungen importiert, behalten oder übersprungen wurden. Spaltenüberschriften und Statuswerte werden in jeder Sprache der Benutzeroberfläche erkannt.</lang>
       </row>
+      <row id="Assigning the columns" state="0" created="20261206164901" note="src/exchange.md" notereadonly="1">
+        <native>Assigning the columns</native>
+        <lang id="de" date="20261206164943" status="3">Spalten zuordnen</lang>
+      </row>
+      <row id="For Excel, CSV and text files the dialog has a second tab, _Columns_. On the left it shows the columns of the file with their first values, on the right the fields of the project. A line connects a column with the field it is imported into. Susi draws the lines for the column headers it recognizes. Columns without a line are not imported." state="0" created="20261206164901" note="src/exchange.md" notereadonly="1">
+        <native>For Excel, CSV and text files the dialog has a second tab, _Columns_. On the left it shows the columns of the file with their first values, on the right the fields of the project. A line connects a column with the field it is imported into. Susi draws the lines for the column headers it recognizes. Columns without a line are not imported.</native>
+        <lang id="de" date="20261206164943" status="3">Bei Excel-, CSV- und Textdateien hat der Dialog einen zweiten Reiter, _Spalten_. Links zeigt er die Spalten der Datei mit ihren ersten Werten, rechts die Felder des Projekts. Eine Linie verbindet eine Spalte mit dem Feld, in das sie importiert wird. Für die Spaltenüberschriften, die Susi erkennt, zieht Susi die Linien selbst. Spalten ohne Linie werden nicht importiert.</lang>
+      </row>
+      <row id="To connect a column, click it and then click the field, or the other way round." state="0" created="20261206164901" note="src/exchange.md" notereadonly="1">
+        <native>To connect a column, click it and then click the field, or the other way round.</native>
+        <lang id="de" date="20261206164943" status="3">Um eine Spalte zu verbinden, klicken Sie auf die Spalte und dann auf das Feld, oder umgekehrt.</lang>
+      </row>
+      <row id="To connect a column with another field, click the column or its field: the line comes loose and follows the mouse pointer. Then click the new partner." state="0" created="20261206164901" note="src/exchange.md" notereadonly="1">
+        <native>To connect a column with another field, click the column or its field: the line comes loose and follows the mouse pointer. Then click the new partner.</native>
+        <lang id="de" date="20261206164943" status="3">Um eine Spalte mit einem anderen Feld zu verbinden, klicken Sie auf die Spalte oder ihr Feld: Die Linie löst sich und folgt dem Mauszeiger. Klicken Sie dann auf das neue Gegenstück.</lang>
+      </row>
+      <row id="A click on a line removes it. `Esc` or a click on an empty spot cancels a line you started." state="0" created="20261206164901" note="src/exchange.md" notereadonly="1">
+        <native>A click on a line removes it. `Esc` or a click on an empty spot cancels a line you started.</native>
+        <lang id="de" date="20261206164943" status="3">Ein Klick auf eine Linie entfernt sie. `Esc` oder ein Klick auf eine freie Stelle bricht eine begonnene Linie ab.</lang>
+      </row>
+      <row id="_Restore detected assignment_ brings back the lines Susi recognized." state="0" created="20261206164901" note="src/exchange.md" notereadonly="1">
+        <native>_Restore detected assignment_ brings back the lines Susi recognized.</native>
+        <lang id="de" date="20261206164943" status="3">_Erkannte Zuordnung wiederherstellen_ stellt die Linien wieder her, die Susi erkannt hat.</lang>
+      </row>
+      <row id="One column must be connected with _Context_ or _Original_: with it, Susi finds the rows of the project. If none is, or if Susi does not recognize a column, the dialog opens on the tab _Columns_." state="0" created="20261206164901" note="src/exchange.md" notereadonly="1">
+        <native>One column must be connected with _Context_ or _Original_: with it, Susi finds the rows of the project. If none is, or if Susi does not recognize a column, the dialog opens on the tab _Columns_.</native>
+        <lang id="de" date="20261206164943" status="3">Eine Spalte muss mit _Kontext_ oder _Original_ verbunden sein: Darüber findet Susi die Zeilen des Projekts. Ist keine verbunden oder erkennt Susi eine Spalte nicht, öffnet sich der Dialog auf dem Reiter _Spalten_.</lang>
+      </row>
       <row id="Many programs are developed with git, on a server such as GitLab or GitHub. Susi can exchange your translations with this server for you, without any git knowledge. A developer prepares this once; afterwards Susi shows the menu _Workflow_ and three buttons in the toolbar." created="20261123194613" note="src/git-workflow.md" notereadonly="1">
         <native>Many programs are developed with git, on a server such as GitLab or GitHub. Susi can exchange your translations with this server for you, without any git knowledge. A developer prepares this once; afterwards Susi shows the menu _Workflow_ and three buttons in the toolbar.</native>
         <lang id="de" date="20261123194651">Viele Programme werden mit Git entwickelt, auf einem Server wie GitLab oder GitHub. Susi kann Ihre Übersetzungen für Sie mit diesem Server austauschen, ganz ohne Git-Kenntnisse. Ein Entwickler bereitet das einmal vor; danach zeigt Susi das Menü _Workflow_ und drei Schaltflächen in der Werkzeugleiste.</lang>

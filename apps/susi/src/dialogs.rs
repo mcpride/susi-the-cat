@@ -21,6 +21,7 @@ use crate::actions::Action;
 use crate::app::SusiApp;
 use crate::chat_ui::ChatDialog;
 use crate::deepl_ui::{self, DeeplDialog, KeyState};
+use crate::import_ui::ImportDialog;
 use crate::workflow_ui::{self, FetchDialog, PublishDialog, SaveDialog, TokenDialog};
 
 pub struct SourcePropsDialog {
@@ -67,14 +68,6 @@ pub struct ExportDialog {
     pub label_lang: String,
     /// Screenshots of the exported rows.
     pub screenshots: ScreenshotExport,
-}
-
-pub struct ImportDialog {
-    pub path: PathBuf,
-    pub overwrite: bool,
-    pub check_original: bool,
-    pub comments: bool,
-    pub status: TranslationStatus,
 }
 
 pub struct TmDialog {
@@ -196,7 +189,7 @@ pub fn show(app: &mut SusiApp, ctx: &egui::Context) {
             Dialog::RemoveSource(i) => remove_source(app, ui, *i),
             Dialog::RowProps(r) => row_props(app, ui, r),
             Dialog::Export(e) => export(app, ui, e),
-            Dialog::Import(i) => import(app, ui, i),
+            Dialog::Import(i) => crate::import_ui::dialog(app, ui, i),
             Dialog::TmTranslate(t) => tm_translate(app, ui, t),
             Dialog::Deepl(d) => deepl_ui::translate_dialog(app, ui, d),
             Dialog::Chat(c) => crate::chat_ui::dialog(app, ui, c),
@@ -718,33 +711,12 @@ fn label_language_combo(ui: &mut egui::Ui, value: &mut String) {
     });
 }
 
-fn status_combo(ui: &mut egui::Ui, id: &str, value: &mut TranslationStatus) {
+pub fn status_combo(ui: &mut egui::Ui, id: &str, value: &mut TranslationStatus) {
     egui::ComboBox::from_id_salt(id).selected_text(value.label()).show_ui(ui, |ui| {
         for s in TranslationStatus::ALL {
             ui.selectable_value(value, s, s.label());
         }
     });
-}
-
-fn import(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ImportDialog) -> bool {
-    ui.heading(t("Import"));
-    ui.label(susi_core::tf!("File: {path}", path = d.path.display()));
-    ui.separator();
-    ui.add(Checkbox::new(&mut d.overwrite, t("Overwrite existing translations")));
-    ui.add(Checkbox::new(&mut d.check_original, t("Skip rows whose original has changed")));
-    ui.add(Checkbox::new(&mut d.comments, t("Import comments")));
-    ui.horizontal(|ui| {
-        ui.label(t("Status for imported texts without a status:"));
-        status_combo(ui, "imp-status", &mut d.status);
-    });
-    match ok_cancel(ui, t("Import"), true) {
-        Some(true) => {
-            app.import(d);
-            true
-        }
-        Some(false) => true,
-        None => false,
-    }
 }
 
 fn tm_translate(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut TmDialog) -> bool {

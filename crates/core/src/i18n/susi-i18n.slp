@@ -2307,6 +2307,42 @@
         <native>Status for imported texts without a status:</native>
         <lang id="de" date="20261103155355" status="3">Status für importierte Texte ohne Statusangabe:</lang>
       </row>
+      <row id="Columns" state="0" created="20261206164411" note="Dialogs" notereadonly="1">
+        <native>Columns</native>
+        <lang id="de" date="20261206164411" status="3">Spalten</lang>
+      </row>
+      <row id="Connect each column of the file to the field it is imported into: click the one, then the other. Columns without a connection are not imported." state="0" created="20261206164411" note="Dialogs" notereadonly="1">
+        <native>Connect each column of the file to the field it is imported into: click the one, then the other. Columns without a connection are not imported.</native>
+        <lang id="de" date="20261206164411" status="3">Verbinden Sie jede Spalte der Datei mit dem Feld, in das sie importiert wird: erst das eine anklicken, dann das andere. Spalten ohne Verbindung werden nicht importiert.</lang>
+      </row>
+      <row id="Columns of the file" state="0" created="20261206164411" note="Dialogs" notereadonly="1">
+        <native>Columns of the file</native>
+        <lang id="de" date="20261206164411" status="3">Spalten der Datei</lang>
+      </row>
+      <row id="Fields of the project" state="0" created="20261206164411" note="Dialogs" notereadonly="1">
+        <native>Fields of the project</native>
+        <lang id="de" date="20261206164411" status="3">Felder des Projekts</lang>
+      </row>
+      <row id="Restore detected assignment" state="0" created="20261206164411" note="Dialogs" notereadonly="1">
+        <native>Restore detected assignment</native>
+        <lang id="de" date="20261206164411" status="3">Erkannte Zuordnung wiederherstellen</lang>
+      </row>
+      <row id="Connect a column to &quot;Context&quot; or &quot;Original&quot;: they find the rows of the project." state="0" created="20261206164411" note="Dialogs" notereadonly="1">
+        <native>Connect a column to "Context" or "Original": they find the rows of the project.</native>
+        <lang id="de" date="20261206164411" status="3">Verbinden Sie eine Spalte mit „Kontext“ oder „Original“: Darüber werden die Zeilen des Projekts gefunden.</lang>
+      </row>
+      <row id="Column {n}" state="0" created="20261206164411" note="Dialogs" notereadonly="1">
+        <native>Column {n}</native>
+        <lang id="de" date="20261206164411" status="3">Spalte {n}</lang>
+      </row>
+      <row id="(empty)" state="0" created="20261206164411" note="Dialogs" notereadonly="1">
+        <native>(empty)</native>
+        <lang id="de" date="20261206164411" status="3">(leer)</lang>
+      </row>
+      <row id="Language not in the project: {lang}" state="0" created="20261206164411" note="Dialogs" notereadonly="1">
+        <native>Language not in the project: {lang}</native>
+        <lang id="de" date="20261206164411" status="3">Sprache nicht im Projekt: {lang}</lang>
+      </row>
       <row id="Translation memory: {details}" created="20261103155355" note="Dialogs" notereadonly="1">
         <native>Translation memory: {details}</native>
         <lang id="de" date="20261103155355" status="3">Translation Memory: {details}</lang>
