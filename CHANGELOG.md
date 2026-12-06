@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.26.1](https://github.com/mcpride/susi-the-cat/compare/v0.26.0...v0.26.1) (2026-12-06)
+
+### Bug Fixes
+
+* **core:** tests no longer overwrite the user's settings ([6039d28](https://github.com/mcpride/susi-the-cat/commit/6039d286373c8b05b4abf43324f32e4469e39717))
+
 ## [0.26.0](https://github.com/mcpride/susi-the-cat/compare/v0.25.0...v0.26.0) (2026-12-06)
 
 ### Features
