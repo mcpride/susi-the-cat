@@ -64,6 +64,11 @@ pub struct Settings {
     pub deepl: DeeplSettings,
     /// Translation with a chat assistant by copy and paste (last choices).
     pub chat: ChatSettings,
+    /// The file the settings were loaded from and are saved to. Settings made in code, as in
+    /// the tests, have none: saving them writes nothing, so they never replace the user's
+    /// settings.
+    #[serde(skip)]
+    pub file: Option<PathBuf>,
 }
 
 /// Choices of the last translation with a chat assistant.
@@ -131,6 +136,7 @@ impl Default for Settings {
             export_screenshots: "auto".into(),
             deepl: DeeplSettings::default(),
             chat: ChatSettings::default(),
+            file: None,
         }
     }
 }
@@ -140,15 +146,24 @@ impl Settings {
         config_dir().join("settings.json")
     }
 
-    /// Loads the settings; missing or unreadable files yield the defaults.
+    /// Loads the user's settings ([`Self::path`]); a missing or unreadable file yields the defaults.
     pub fn load() -> Self {
-        let path = Self::path();
-        read_file(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+        Self::load_from(Self::path())
     }
 
+    /// Loads the settings from `path`, where [`Self::save`] writes them back; a missing or
+    /// unreadable file yields the defaults.
+    pub fn load_from(path: PathBuf) -> Self {
+        let settings: Self = read_file(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        Self { file: Some(path), ..settings }
+    }
+
+    /// Writes the settings to the file they were loaded from; settings without one (made in
+    /// code) are not written.
     pub fn save(&self) -> Result<()> {
+        let Some(path) = &self.file else { return Ok(()) };
         let data = serde_json::to_vec_pretty(self).map_err(|e| Error::Json(e.to_string()))?;
-        write_file(&Self::path(), &data)
+        write_file(path, &data)
     }
 
     pub fn tm_path(&self) -> PathBuf {
@@ -172,5 +187,26 @@ mod tests {
         let s: Settings = serde_json::from_str(r#"{"dark_mode": true, "fuzzy_threshold": 80}"#).unwrap();
         assert!(s.dark_mode);
         assert_eq!((s.dark_theme.as_str(), s.light_theme.as_str(), s.fuzzy_threshold), ("charcoal", "paper", 80));
+    }
+
+    /// Settings made in code (as in the tests of the GUI) never replace the user's settings;
+    /// loaded settings are written back to their file, without the file name in it.
+    #[test]
+    fn only_loaded_settings_are_saved() {
+        let user = || std::fs::read(Settings::path()).ok();
+        let before = user();
+        Settings { fuzzy_threshold: 90, ..Settings::default() }.save().unwrap();
+        assert_eq!(user(), before, "the user's settings are untouched");
+
+        let dir = std::env::temp_dir().join(format!("susi-settings-{}", std::process::id()));
+        let path = dir.join("settings.json");
+        let mut s = Settings::load_from(path.clone());
+        assert_eq!((s.fuzzy_threshold, s.file.as_deref()), (75, Some(path.as_path())));
+        s.fuzzy_threshold = 90;
+        s.save().unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert!(json.get("file").is_none());
+        assert_eq!(Settings::load_from(path.clone()).fuzzy_threshold, 90);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
