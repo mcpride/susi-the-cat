@@ -3780,6 +3780,16 @@ msgid ""
 msgstr ""
 
 #: src/options.md
+msgid "_Theme (light)_,<br>_Theme (dark)_"
+msgstr ""
+
+#: src/options.md
+msgid ""
+"The colors of the light and of the dark theme: _Frost_ or _Paper_, _Slate_ "
+"or _Charcoal_."
+msgstr ""
+
+#: src/options.md
 msgid ""
 "_Automatically save translated texts<br>to the translation memory when "
 "saving_"
@@ -3806,7 +3816,7 @@ msgid "_Dark theme_"
 msgstr ""
 
 #: src/options.md
-msgid "Dark colors instead of light ones."
+msgid "The dark theme instead of the light one."
 msgstr ""
 
 #: src/options.md
@@ -3818,6 +3828,12 @@ msgid ""
 "Every 15 to 30 seconds, the cat next to the toolbar blinks, winks, flicks "
 "its ears or twitches its whiskers. Off: the cat sits still until you click "
 "it."
+msgstr ""
+
+#: src/options.md
+msgid ""
+"The themes and _Dark theme_ change the colors while the dialog is open, so "
+"you can try them out; _Cancel_ brings back the previous colors."
 msgstr ""
 
 #: src/options.md

@@ -347,6 +347,7 @@ lives in one struct, `SusiApp` (`app.rs`); the UI is re-rendered from that state
 |------------------|---------------------------------------------------------------------------------|
 | `main.rs`        | Window setup, starts `SusiApp` with an optional `.slp` argument                 |
 | `window.rs`      | Window geometry restored from `window.ron` (eframe persistence), window fitted to the monitor on the first start |
+| `theme.rs`       | Look: the elegance theme chosen in the settings for the light and the dark variant (`light_theme`: frost or paper, `dark_theme`: slate or charcoal), made compact for dense sheets; the options preview it |
 | `help.rs`        | Context help: `F1` maps the open dialog or the pointed pane (output tab) to a page of the user guide (`docs/user`), local guide first, then online |
 | `app.rs`         | `SusiApp` state: project, TM, selection, filter, sort, log, issues, dialogs, settings |
 | `panels.rs`      | Menu bar, toolbar, project tree, filter panel, status bar; the row and column commands shared with the context menus |
