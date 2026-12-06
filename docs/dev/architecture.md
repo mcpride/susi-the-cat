@@ -184,7 +184,7 @@ flowchart TB
 | `ops`       | `add_source`, `scan_source`/`scan_project`, `merge_rows`, `build_project`, output path resolution; cell commands for many rows: `copy_cells` (from the original or another language, with `copy_targets` as dry run) and `clear_translations` |
 | `formats::*`| One module per source type with `scan`, `build` and (where applicable) `translations` to import existing localized files |
 | `tm`        | TMX 1.4 translation memory: exact and fuzzy lookup, `translate_project`, `save_to_tm`             |
-| `exchange`  | Export/import of a project table to Excel, delimited text, XLIFF 1.2 and TMX, including the screenshots of the exported rows |
+| `exchange`  | Export/import of a project table to Excel, delimited text, XLIFF 1.2 and TMX, including the screenshots of the exported rows; the columns of a table are detected from their headers (`detect_columns`) or given by the caller (`import_columns`) |
 | `screenshots` | `ScreenshotStore`: screenshots linked to rows (with areas) in `<project>.files/`, never in the `.slp`; manifest import, refresh, prune; `ScreenshotIndex` resolves links to rows |
 | `keys`      | `RowKeys`: rows by context, row id or wildcard pattern (screenshot links, MCP)                    |
 | `custom_data` | Pictures and binary data (Sisulizer *Custom Data*): hex codec and 78-column wrapping, `thumbnail`, picture formats and sizes, `merge_data` for the data nodes of a scan, linked translation files (`load_translation_file`, `refresh_linked`), the `data` check |
@@ -354,7 +354,9 @@ lives in one struct, `SusiApp` (`app.rs`); the UI is re-rendered from that state
 | `grid.rs`        | Translation sheet with its toolbar: columns, in-cell editing, sorting, column widths, context menus of cells and column headers |
 | `bottom.rs`      | Tabs of the output area: output, validation, search, statistics, comments, editor with TM suggestions |
 | `list.rs`        | Reusable scrollable/resizable list used by the output tabs                      |
-| `dialogs.rs`     | Modal dialogs: languages, add source, source/row properties, export, import, TM, pseudo, options |
+| `dialogs.rs`     | Modal dialogs: languages, add source, source/row properties, export, TM, pseudo, options |
+| `import_ui.rs`   | Import dialog: options and, for tables, the tab *Columns* that assigns the file's columns to the project's fields (`ColumnAssignment`, prefilled from `exchange::detect_columns`); imports the table read when the dialog opened |
+| `pairing.rs`     | One-to-one pairing widget (columns ↔ fields): a copy of `elegance::Pairing` without its limit of 64 items per side, with `Esc` that does not close the dialog, text cut to the node and a column that stays put while a pairing is pending; to be replaced by elegance's widget once it has these |
 | `actions.rs`     | `Action` enum and `run_actions`: the only place that mutates the project         |
 | `workflow_ui.rs` | Git workflow state display, background jobs and the workflow dialogs           |
 | `deepl_ui.rs`    | DeepL: dialog *Translate with DeepL* (also for a column), translating the selected cells, group *DeepL* of the options (key looked up in a background thread, endpoint), background job with progress and cancel in the status bar, suggestion in the editor; `Selection`, the options shared with the chat dialog |

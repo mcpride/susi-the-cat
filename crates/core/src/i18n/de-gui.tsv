@@ -238,6 +238,15 @@
 	Skip rows whose original has changed	Zeilen mit geändertem Original überspringen
 	Import comments	Kommentare importieren
 	Status for imported texts without a status:	Status für importierte Texte ohne Statusangabe:
+	Columns	Spalten
+	Connect each column of the file to the field it is imported into: click the one, then the other. Columns without a connection are not imported.	Verbinden Sie jede Spalte der Datei mit dem Feld, in das sie importiert wird: erst das eine anklicken, dann das andere. Spalten ohne Verbindung werden nicht importiert.
+	Columns of the file	Spalten der Datei
+	Fields of the project	Felder des Projekts
+	Restore detected assignment	Erkannte Zuordnung wiederherstellen
+	Connect a column to "Context" or "Original": they find the rows of the project.	Verbinden Sie eine Spalte mit „Kontext“ oder „Original“: Darüber werden die Zeilen des Projekts gefunden.
+	Column {n}	Spalte {n}
+	(empty)	(leer)
+	Language not in the project: {lang}	Sprache nicht im Projekt: {lang}
 	Translation memory: {details}	Translation Memory: {details}
 	Replace existing translations	Vorhandene Übersetzungen ersetzen
 	Accept fuzzy matches from {percent} % as "Best guess"	Unscharfe Treffer ab {percent} % als „Vermutung“ übernehmen
