@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.26.0](https://github.com/mcpride/susi-the-cat/compare/v0.25.0...v0.26.0) (2026-12-06)
+
+### Features
+
+* **gui:** choose the light and the dark theme in the options ([aec8afe](https://github.com/mcpride/susi-the-cat/commit/aec8afee4ef70bf12936c543484456ce91471516))
+
 ## [0.25.0](https://github.com/mcpride/susi-the-cat/compare/v0.24.0...v0.25.0) (2026-12-06)
 
 ### Features
