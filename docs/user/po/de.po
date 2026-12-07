@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Susi the CAT – User guide\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-12-07 09:54+0100\n"
+"PO-Revision-Date: 2026-12-07 10:34+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -527,16 +527,6 @@ msgid "Frequently used commands and the current language."
 msgstr "Häufig verwendete Befehle und die aktuelle Sprache."
 
 #: src/main-window.md
-msgid "Cat (top right)"
-msgstr "Katze (oben rechts)"
-
-#: src/main-window.md
-msgid ""
-"Susi, the cat of the logo. From time to time it winks or flicks its ears. "
-"Click it to pet it: it meows. To keep it still, see [Options](options.md)."
-msgstr "Susi, die Katze aus dem Logo. Ab und zu zwinkert sie oder wackelt mit den Ohren. Ein Klick streichelt sie: Sie miaut. Damit sie stillhält, siehe [Einstellungen](options.md)."
-
-#: src/main-window.md
 msgid "[Project tree](project-tree.md) (left)"
 msgstr "[Projektbaum](project-tree.md) (links)"
 
@@ -547,8 +537,8 @@ msgid ""
 msgstr "Die Dateien des Projekts und ihr Aufbau. Ein Klick zeigt nur die Texte dieses Teils."
 
 #: src/main-window.md
-msgid "[Translation sheet](sheet.md) (center)"
-msgstr "[Übersetzungstabelle](sheet.md) (Mitte)"
+msgid "[Translation sheet](sheet.md)<br>(center)"
+msgstr "[Übersetzungstabelle](sheet.md)<br>(Mitte)"
 
 #: src/main-window.md
 msgid ""
@@ -796,16 +786,16 @@ msgid "What it does"
 msgstr "Wirkung"
 
 #: src/project-tree.md
-msgid "_Status (current language)_"
-msgstr "_Status (aktuelle Sprache)_"
+msgid "_Status<br>(current language)_"
+msgstr "_Status<br>(aktuelle Sprache)_"
 
 #: src/project-tree.md
 msgid "Sets the status of the translations in the current language."
 msgstr "Setzt den Status der Übersetzungen in der aktuellen Sprache."
 
 #: src/project-tree.md
-msgid "_Do not translate_ / _Allow translation_"
-msgstr "_Nicht übersetzen_ / _Übersetzen erlauben_"
+msgid "_Do not translate_ /<br>_Allow translation_"
+msgstr "_Nicht übersetzen_ /<br>_Übersetzen erlauben_"
 
 #: src/project-tree.md
 msgid "Locks the rows against translation, or unlocks them."
@@ -820,8 +810,8 @@ msgid "Removes the mark _New_ from the rows."
 msgstr "Entfernt die Kennzeichnung _Neu_ von den Zeilen."
 
 #: src/project-tree.md
-msgid "_Add screenshot to all rows…_"
-msgstr "_Screenshot zu allen Zeilen hinzufügen…_"
+msgid "_Add screenshot<br>to all rows…_"
+msgstr "_Screenshot zu allen<br>Zeilen hinzufügen…_"
 
 #: src/project-tree.md
 msgid "Links an image with all rows, see [Screenshots](screenshots.md)."
@@ -1750,8 +1740,8 @@ msgid "Option"
 msgstr "Option"
 
 #: src/translation-memory.md src/machine-translation.md
-msgid "_Replace existing translations_"
-msgstr "_Vorhandene Übersetzungen ersetzen_"
+msgid "_Replace existing<br>translations_"
+msgstr "_Vorhandene Übersetzungen<br>ersetzen_"
 
 #: src/translation-memory.md
 msgid ""
@@ -1760,16 +1750,16 @@ msgid ""
 msgstr "Ersetzt auch Übersetzungen, die schon da sind. Ohne diese Option werden nur leere Zellen gefüllt."
 
 #: src/translation-memory.md
-msgid "_Accept fuzzy matches from … % as \"Best guess\"_"
-msgstr "_Unscharfe Treffer ab … % als „Vermutung“ übernehmen_"
+msgid "_Accept fuzzy matches<br>from … % as \"Best guess\"_"
+msgstr "_Unscharfe Treffer<br>ab … % als „Vermutung“<br>übernehmen_"
 
 #: src/translation-memory.md
 msgid "Also takes over similar texts, with the status _Best guess_."
 msgstr "Übernimmt auch ähnliche Texte, mit dem Status _Vermutung_."
 
 #: src/translation-memory.md src/machine-translation.md src/exchange.md
-msgid "_Only rows of the current view_"
-msgstr "_Nur Zeilen der aktuellen Ansicht_"
+msgid "_Only rows of the<br>current view_"
+msgstr "_Nur Zeilen der<br>aktuellen Ansicht_"
 
 #: src/translation-memory.md src/machine-translation.md
 msgid "Only the rows the sheet shows now."
@@ -1898,8 +1888,8 @@ msgid ""
 msgstr "Übersetzt auch Zellen, die schon eine Übersetzung haben. Ohne diese Option werden nur leere Zellen gefüllt."
 
 #: src/machine-translation.md
-msgid "_Take exact matches of the translation memory first_"
-msgstr "_Zuerst exakte Treffer aus dem Translation Memory übernehmen_"
+msgid "_Take exact matches<br>of the translation<br>memory first_"
+msgstr "_Zuerst exakte Treffer<br>aus dem Translation<br>Memory übernehmen_"
 
 #: src/machine-translation.md
 msgid ""
@@ -1932,8 +1922,8 @@ msgid ""
 msgstr "ID eines Glossars in Ihrem DeepL-Konto (optional): DeepL verwendet dann dessen Begriffe."
 
 #: src/machine-translation.md
-msgid "_Send row comments as context_"
-msgstr "_Zeilenkommentare als Kontext senden_"
+msgid "_Send row comments<br>as context_"
+msgstr "_Zeilenkommentare als<br>Kontext senden_"
 
 #: src/machine-translation.md
 msgid ""
@@ -2261,8 +2251,8 @@ msgid "Texts without a translation (only with _including missing translations_).
 msgstr "Texte ohne Übersetzung (nur mit _inkl. fehlender Übersetzungen_)."
 
 #: src/validation.md
-msgid "_Inconsistent format string_"
-msgstr "_Inkonsistente Formatzeichenfolge_"
+msgid "_Inconsistent<br>format string_"
+msgstr "_Inkonsistente<br>Formatzeichenfolge_"
 
 #: src/validation.md
 msgid ""
@@ -2280,24 +2270,24 @@ msgid ""
 msgstr "Auszeichnungen wie `<b>`, die vom Original abweichen. Ein einzelnes `<Name>` wie in `<Projekt>.files` ist ein Platzhalter: Er darf übersetzt, aber nicht weggelassen werden."
 
 #: src/validation.md
-msgid "_Invalid number of spaces_"
-msgstr "_Ungültige Anzahl von Leerzeichen_"
+msgid "_Invalid number<br>of spaces_"
+msgstr "_Ungültige Anzahl<br>von Leerzeichen_"
 
 #: src/validation.md
 msgid "Different leading or trailing spaces."
 msgstr "Abweichende Leerzeichen am Anfang oder Ende."
 
 #: src/validation.md
-msgid "_Invalid number of line breaks_"
-msgstr "_Ungültige Anzahl von Zeilenumbrüchen_"
+msgid "_Invalid number<br>of line breaks_"
+msgstr "_Ungültige Anzahl<br>von Zeilenumbrüchen_"
 
 #: src/validation.md
 msgid "A different number of line breaks."
 msgstr "Eine abweichende Anzahl von Zeilenumbrüchen."
 
 #: src/validation.md
-msgid "_Missing period_, _colon_, _exclamation mark_, _question mark_"
-msgstr "_Fehlender Punkt_, _Doppelpunkt_, _Ausrufezeichen_, _Fragezeichen_"
+msgid "_Missing period_,<br>_colon_,<br>_exclamation mark_,<br>_question mark_"
+msgstr "_Fehlender Punkt_,<br>_Doppelpunkt_,<br>_Ausrufezeichen_,<br>_Fragezeichen_"
 
 #: src/validation.md
 msgid "The original ends with the sign, the translation does not."
@@ -2312,16 +2302,16 @@ msgid "Translations longer than the maximum of the row (_Max. characters_)."
 msgstr "Übersetzungen, die länger sind als das Maximum der Zeile (_Max. Zeichen_)."
 
 #: src/validation.md
-msgid "_Translation consists of spaces only_"
-msgstr "_Übersetzung besteht nur aus Leerzeichen_"
+msgid "_Translation consists<br>of spaces only_"
+msgstr "_Übersetzung besteht<br>nur aus Leerzeichen_"
 
 #: src/validation.md
 msgid "Translations without visible text."
 msgstr "Übersetzungen ohne sichtbaren Text."
 
 #: src/validation.md
-msgid "_Invalid number of hotkeys_"
-msgstr "_Ungültige Anzahl von Tastenkürzeln_"
+msgid "_Invalid number<br>of hotkeys_"
+msgstr "_Ungültige Anzahl<br>von Tastenkürzeln_"
 
 #: src/validation.md
 msgid "A different number of `&` hotkeys, as in `&File`."
@@ -2336,7 +2326,7 @@ msgid "The same original translated differently."
 msgstr "Dasselbe Original ist unterschiedlich übersetzt."
 
 #: src/validation.md
-msgid "_Invalid control characters_"
+msgid "_Invalid control<br>characters_"
 msgstr "_Ungültige Steuerzeichen_"
 
 #: src/validation.md
@@ -2344,8 +2334,8 @@ msgid "Invisible control characters."
 msgstr "Unsichtbare Steuerzeichen."
 
 #: src/validation.md
-msgid "_Invalid ICU message_, _Incomplete ICU cases_"
-msgstr "_Ungültige ICU-Nachricht_, _Unvollständige ICU-Fälle_"
+msgid "_Invalid ICU message_,<br>_Incomplete ICU cases_"
+msgstr "_Ungültige ICU-Nachricht_,<br>_Unvollständige ICU-Fälle_"
 
 #: src/validation.md
 msgid ""
@@ -2720,7 +2710,7 @@ msgstr "Wählen Sie die Zeile aus und öffnen Sie den [Texteditor](text-editor.m
 
 #: src/pictures.md
 msgid "_Save as…_ (left)"
-msgstr "_Speichern unter…_ (links)"
+msgstr "_Speichern unter…_<br>(links)"
 
 #: src/pictures.md
 msgid "Saves the original, for example as a template for the translated picture."
@@ -2746,7 +2736,7 @@ msgstr "Übernimmt eine Datei als Übersetzung und hält sie verknüpft: Ändert
 
 #: src/pictures.md
 msgid "_Remove file link_"
-msgstr "_Dateiverknüpfung entfernen_"
+msgstr "_Dateiverknüpfung<br>entfernen_"
 
 #: src/pictures.md
 msgid "Keeps the translation, but no longer reads the file."
@@ -2754,7 +2744,7 @@ msgstr "Behält die Übersetzung, liest die Datei aber nicht mehr ein."
 
 #: src/pictures.md
 msgid "_Save as…_ (right)"
-msgstr "_Speichern unter…_ (rechts)"
+msgstr "_Speichern unter…_<br>(rechts)"
 
 #: src/pictures.md
 msgid "Saves the translation as a file."
@@ -3137,7 +3127,7 @@ msgstr "Die Sprache der Texte in der Datei."
 
 #: src/sources.md
 msgid "_Localized files contain_"
-msgstr "_Lokalisierte Dateien enthalten_"
+msgstr "_Lokalisierte Dateien<br>enthalten_"
 
 #: src/sources.md
 msgid ""
@@ -3146,8 +3136,8 @@ msgid ""
 msgstr "_Unterschiedliche_: nur Texte, deren Übersetzung vom Original abweicht. _Übersetzte_: nur übersetzte Texte. _Alle_: alle Texte."
 
 #: src/sources.md
-msgid "_Output directory_ and _File pattern_"
-msgstr "_Ausgabeverzeichnis_ und _Dateimuster_"
+msgid "_Output directory_<br>and _File pattern_"
+msgstr "_Ausgabeverzeichnis_<br>und _Dateimuster_"
 
 #: src/sources.md
 msgid ""
@@ -3175,7 +3165,7 @@ msgstr "Bei gettext-Dateien: Kommentare einlesen, `.mo`\\-Dateien erzeugen und m
 
 #: src/sources.md
 msgid "_Excluded data types_"
-msgstr "_Ausgeschlossene Datentypen_"
+msgstr "_Ausgeschlossene<br>Datentypen_"
 
 #: src/sources.md
 msgid ""
@@ -3246,7 +3236,7 @@ msgstr "Macht die Texte länger, denn viele Sprachen brauchen mehr Platz als Eng
 
 #: src/pseudo-translation.md
 msgid "_Enclose in delimiters_"
-msgstr "_Mit Begrenzungszeichen einschließen_"
+msgstr "_Mit Begrenzungszeichen<br>einschließen_"
 
 #: src/pseudo-translation.md
 msgid "Puts delimiters around every text, so cut-off texts are easy to spot."
@@ -3261,8 +3251,8 @@ msgid "Leaves the case unchanged, alternates it or uses upper case."
 msgstr "Lässt die Schreibung unverändert, wechselt sie ab oder verwendet Großbuchstaben."
 
 #: src/pseudo-translation.md src/exchange.md
-msgid "_Overwrite existing translations_"
-msgstr "_Vorhandene Übersetzungen überschreiben_"
+msgid "_Overwrite existing<br>translations_"
+msgstr "_Vorhandene Übersetzungen<br>überschreiben_"
 
 #: src/pseudo-translation.md
 msgid ""
@@ -3406,8 +3396,8 @@ msgid ""
 msgstr "Die Originaltexte (Excel, CSV und Text; XLIFF enthält sie immer). Ohne sie kann der Import keine Originale erkennen, die sich seit dem Export geändert haben."
 
 #: src/exchange.md
-msgid "_Status columns_,<br>_Translation comment columns_"
-msgstr "_Statusspalten_, <br>_Übersetzungskommentarspalten_"
+msgid "_Status columns_,<br>_Translation comment<br>columns_"
+msgstr "_Statusspalten_,<br>_Übersetzungskommentarspalten_"
 
 #: src/exchange.md
 msgid "A status and a translation comment column for every language."
@@ -3423,16 +3413,16 @@ msgid "More information on the rows."
 msgstr "Weitere Angaben zu den Zeilen."
 
 #: src/exchange.md
-msgid "_Include \"Do not translate\" rows_"
-msgstr "_„Nicht übersetzen“-Zeilen einschließen_"
+msgid "_Include<br>\"Do not translate\" rows_"
+msgstr "_„Nicht übersetzen“-<br>Zeilen einschließen_"
 
 #: src/exchange.md
 msgid "Also exports the rows that must not be translated."
 msgstr "Exportiert auch die Zeilen, die nicht übersetzt werden dürfen."
 
 #: src/exchange.md
-msgid "_Language of column headers<br>and status values_"
-msgstr "_Sprache der Spaltenüberschriften<br>und Statuswerte_"
+msgid "_Language of<br>column headers<br>and status values_"
+msgstr "_Sprache der<br>Spaltenüberschriften<br>und Statuswerte_"
 
 #: src/exchange.md
 msgid ""
@@ -3471,8 +3461,8 @@ msgid ""
 msgstr "Ersetzt Übersetzungen, die schon im Projekt sind. Ohne diese Option werden nur leere Zellen gefüllt."
 
 #: src/exchange.md
-msgid "_Skip rows whose original has changed_"
-msgstr "_Zeilen mit geändertem Original überspringen_"
+msgid "_Skip rows whose<br>original has changed_"
+msgstr "_Zeilen mit geändertem<br>Original überspringen_"
 
 #: src/exchange.md
 msgid ""
@@ -3481,8 +3471,8 @@ msgid ""
 msgstr "Lässt Zeilen aus, deren Original sich seit dem Export geändert hat, weil die Übersetzung vielleicht nicht mehr passt."
 
 #: src/exchange.md
-msgid "_Import translation comments_"
-msgstr "_Übersetzungskommentare importieren_"
+msgid "_Import translation<br>comments_"
+msgstr "_Übersetzungskommentare<br>importieren_"
 
 #: src/exchange.md
 msgid "Takes over the translation comments of the file."
@@ -3490,7 +3480,7 @@ msgstr "Übernimmt die Übersetzungskommentare der Datei."
 
 #: src/exchange.md
 msgid "_Import row comments_"
-msgstr "_Zeilenkommentare importieren_"
+msgstr "_Zeilenkommentare<br>importieren_"
 
 #: src/exchange.md
 msgid ""
@@ -3499,8 +3489,8 @@ msgid ""
 msgstr "Übernimmt auch die Zeilenkommentare der Datei (Excel-, CSV- und Textdateien). Standardmäßig ausgeschaltet."
 
 #: src/exchange.md
-msgid "_Status for imported texts without a status_"
-msgstr "_Status für importierte Texte ohne Statusangabe_"
+msgid "_Status for imported<br>texts without a status_"
+msgstr "_Status für importierte<br>Texte ohne Statusangabe_"
 
 #: src/exchange.md
 msgid "The status for translations that come without a status column."
@@ -3715,8 +3705,8 @@ msgid "A newer version is on the server: get the translation project."
 msgstr "Auf dem Server gibt es eine neuere Version: Holen Sie das Übersetzungsprojekt."
 
 #: src/git-workflow.md
-msgid "_Changes not saved on the server_"
-msgstr "_Änderungen nicht auf dem Server gespeichert_"
+msgid "_Changes not saved<br>on the server_"
+msgstr "_Änderungen nicht auf<br>dem Server gespeichert_"
 
 #: src/git-workflow.md
 msgid "Save your changes."
@@ -3724,7 +3714,7 @@ msgstr "Speichern Sie Ihre Änderungen zwischen."
 
 #: src/git-workflow.md
 msgid "_Saved, not published_"
-msgstr "_Zwischengespeichert, nicht veröffentlicht_"
+msgstr "_Zwischengespeichert,<br>nicht veröffentlicht_"
 
 #: src/git-workflow.md
 msgid "When you are done, prepare the publication."
@@ -3820,7 +3810,7 @@ msgstr "Die Datei des [Translation Memory](translation-memory.md). Leer: die Sta
 
 #: src/options.md
 msgid "_Minimum fuzzy match_"
-msgstr "_Mindestwert unscharfe Treffer_"
+msgstr "_Mindestwert<br>unscharfe Treffer_"
 
 #: src/options.md
 msgid ""
@@ -3830,7 +3820,7 @@ msgstr "Wie ähnlich ein Text in Prozent sein muss, damit er als Vorschlag aus d
 
 #: src/options.md
 msgid "_User interface language_"
-msgstr "_Sprache der Benutzeroberfläche_"
+msgstr "_Sprache der<br>Benutzeroberfläche_"
 
 #: src/options.md
 msgid ""
@@ -3850,9 +3840,9 @@ msgstr "Die Farben des hellen und des dunklen Designs: _Frost_ oder _Paper_, _Sl
 
 #: src/options.md
 msgid ""
-"_Automatically save translated texts<br>to the translation memory when "
+"_Automatically save<br>translated texts to the<br>translation memory<br>when "
 "saving_"
-msgstr "_Übersetzte Texte beim Speichern automatisch<br>ins Translation Memory übernehmen_"
+msgstr "_Übersetzte Texte beim<br>Speichern automatisch<br>ins Translation Memory<br>übernehmen_"
 
 #: src/options.md
 msgid ""
@@ -3862,9 +3852,9 @@ msgstr "Übernimmt Ihre Übersetzungen bei jedem Speichern des Projekts in das T
 
 #: src/options.md
 msgid ""
-"_Show \"Context\" column_,<br>_Show \"Row comment\" column_,<br>_Show "
-"\"Translated on\" column_"
-msgstr "_Spalte „Kontext“ anzeigen_,<br>_Spalte „Zeilenkommentar“ anzeigen_,<br> _Spalte „Übersetzt am“ anzeigen_"
+"_Show \"Context\" column_,<br>_Show \"Row comment\"<br>column_,<br>_Show "
+"\"Translated on\"<br>column_"
+msgstr "_Spalte „Kontext“<br>anzeigen_,<br>_Spalte „Zeilenkommentar“<br>anzeigen_,<br>_Spalte „Übersetzt am“<br>anzeigen_"
 
 #: src/options.md
 msgid "The optional columns of the [translation sheet](sheet.md)."
@@ -3877,17 +3867,6 @@ msgstr "_Dunkles Design_"
 #: src/options.md
 msgid "The dark theme instead of the light one."
 msgstr "Das dunkle Design statt des hellen."
-
-#: src/options.md
-msgid "_Animate the cat in the top right corner_"
-msgstr "_Katze oben rechts animieren_"
-
-#: src/options.md
-msgid ""
-"Every 15 to 30 seconds, the cat next to the toolbar blinks, winks, flicks "
-"its ears or twitches its whiskers. Off: the cat sits still until you click "
-"it."
-msgstr "Alle 15 bis 30 Sekunden blinzelt oder zwinkert die Katze neben der Werkzeugleiste, wackelt mit den Ohren oder zuckt mit den Schnurrhaaren. Aus: Die Katze sitzt still, bis Sie sie anklicken."
 
 #: src/options.md
 msgid ""
@@ -3912,8 +3891,8 @@ msgid ""
 msgstr "Die Gruppe _DeepL_ enthält den API-Schlüssel und den Endpunkt für die [maschinelle Übersetzung mit DeepL](machine-translation.md):"
 
 #: src/options.md
-msgid "_New key_, _Check and store_"
-msgstr "_Neuer Schlüssel_, _Prüfen und speichern_"
+msgid "_New key_,<br>_Check and store_"
+msgstr "_Neuer Schlüssel_,<br>_Prüfen und speichern_"
 
 #: src/options.md
 msgid ""
@@ -3933,7 +3912,7 @@ msgstr "Leer: der Server von DeepL, der zum Schlüssel passt. Sonst ein anderer 
 
 #: src/options.md
 msgid "_Show characters used_"
-msgstr "_Verbrauchte Zeichen anzeigen_"
+msgstr "_Verbrauchte Zeichen<br>anzeigen_"
 
 #: src/options.md
 msgid "How many characters of the current billing period are used."
@@ -3941,7 +3920,7 @@ msgstr "Wie viele Zeichen im laufenden Abrechnungszeitraum verbraucht sind."
 
 #: src/options.md
 msgid "_Remove stored key_"
-msgstr "_Gespeicherten Schlüssel entfernen_"
+msgstr "_Gespeicherten Schlüssel<br>entfernen_"
 
 #: src/options.md
 msgid "Removes the key from the credential manager."

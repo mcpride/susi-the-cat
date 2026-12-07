@@ -34,13 +34,13 @@ server compatible with DeepL that needs none. The servers of DeepL itself always
 
 | Option | Meaning |
 |---|---|
-| *Replace existing translations* | Also translates cells that already have a translation. Without it, only empty cells are filled. |
-| *Take exact matches of the translation memory first* | Takes over equal texts from the [translation memory](translation-memory.md) first. Only the rest is sent to DeepL: this saves characters and keeps your own wording. |
-| *Only rows of the current view* | Only the rows the sheet shows now. |
+| *Replace existing<br>translations* | Also translates cells that already have a translation. Without it, only empty cells are filled. |
+| *Take exact matches<br>of the translation<br>memory first* | Takes over equal texts from the [translation memory](translation-memory.md) first. Only the rest is sent to DeepL: this saves characters and keeps your own wording. |
+| *Only rows of the<br>current view* | Only the rows the sheet shows now. |
 | *Only current language* | Only the current language instead of all languages. On by default. |
 | *Formality* | Formal or informal address, for example "Sie" or "du" in German, for the languages DeepL supports it for. Other languages are translated as usual. |
 | *Glossary ID* | ID of a glossary in your DeepL account (optional): DeepL then uses its terms. |
-| *Send row comments as context* | The row comment helps DeepL to understand a short text such as "Open", for example "Button that opens a file". The comment is not translated and not charged. |
+| *Send row comments<br>as context* | The row comment helps DeepL to understand a short text such as "Open", for example "Button that opens a file". The comment is not translated and not charged. |
 
 The dialog shows how many cells and characters are sent at most. An equal text is sent only once
 per language.

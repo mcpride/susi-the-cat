@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261207095316" scan="26" scanned="20261207095316">
+<document created="20261123194613" version="4.0.374" date="20261207103422" scan="27" scanned="20261207103411">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TPoSource" name="po\messages.pot" original="en" date="20261207095308" compile="0">
+  <source class="TPoSource" name="po\messages.pot" original="en" date="20261207103252" compile="0">
     <outputfile dir="." localized="&lt;iso&gt;.po"/>
     <node class="TPoNode" name="messages.pot" state="0" created="20261123194613">
       <row id="##Last-Translator" created="20261123194613" excluded="1">
@@ -439,14 +439,6 @@
         <native>Frequently used commands and the current language.</native>
         <lang id="de" date="20261123194651">Häufig verwendete Befehle und die aktuelle Sprache.</lang>
       </row>
-      <row id="Cat (top right)" created="20261129144432" note="src/main-window.md" notereadonly="1">
-        <native>Cat (top right)</native>
-        <lang id="de" date="20261129144441">Katze (oben rechts)</lang>
-      </row>
-      <row id="Susi, the cat of the logo. From time to time it winks or flicks its ears. Click it to pet it: it meows. To keep it still, see [Options](options.md)." created="20261129144432" note="src/main-window.md" notereadonly="1">
-        <native>Susi, the cat of the logo. From time to time it winks or flicks its ears. Click it to pet it: it meows. To keep it still, see [Options](options.md).</native>
-        <lang id="de" date="20261129144441">Susi, die Katze aus dem Logo. Ab und zu zwinkert sie oder wackelt mit den Ohren. Ein Klick streichelt sie: Sie miaut. Damit sie stillhält, siehe [Einstellungen](options.md).</lang>
-      </row>
       <row id="[Project tree](project-tree.md) (left)" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>[Project tree](project-tree.md) (left)</native>
         <lang id="de" date="20261123194651">[Projektbaum](project-tree.md) (links)</lang>
@@ -455,9 +447,9 @@
         <native>The files of the project and their structure. A click shows only the texts of that part.</native>
         <lang id="de" date="20261123194651">Die Dateien des Projekts und ihr Aufbau. Ein Klick zeigt nur die Texte dieses Teils.</lang>
       </row>
-      <row id="[Translation sheet](sheet.md) (center)" created="20261123194613" note="src/main-window.md" notereadonly="1">
-        <native>[Translation sheet](sheet.md) (center)</native>
-        <lang id="de" date="20261123194651">[Übersetzungstabelle](sheet.md) (Mitte)</lang>
+      <row id="[Translation sheet](sheet.md)&lt;br&gt;(center)" state="0" created="20261207103411" note="src/main-window.md" notereadonly="1">
+        <native>[Translation sheet](sheet.md)&lt;br&gt;(center)</native>
+        <lang id="de" date="20261207103412" status="3">[Übersetzungstabelle](sheet.md)&lt;br&gt;(Mitte)</lang>
       </row>
       <row id="The texts with original, translations and status. This is where you translate." created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>The texts with original, translations and status. This is where you translate.</native>
@@ -663,17 +655,17 @@
         <native>What it does</native>
         <lang id="de" date="20261123194651">Wirkung</lang>
       </row>
-      <row id="_Status (current language)_" created="20261123194613" note="src/project-tree.md" notereadonly="1">
-        <native>_Status (current language)_</native>
-        <lang id="de" date="20261123194651">_Status (aktuelle Sprache)_</lang>
+      <row id="_Status&lt;br&gt;(current language)_" state="0" created="20261207103411" note="src/project-tree.md" notereadonly="1">
+        <native>_Status&lt;br&gt;(current language)_</native>
+        <lang id="de" date="20261207103412" status="3">_Status&lt;br&gt;(aktuelle Sprache)_</lang>
       </row>
       <row id="Sets the status of the translations in the current language." created="20261123194613" note="src/project-tree.md" notereadonly="1">
         <native>Sets the status of the translations in the current language.</native>
         <lang id="de" date="20261123194651">Setzt den Status der Übersetzungen in der aktuellen Sprache.</lang>
       </row>
-      <row id="_Do not translate_ / _Allow translation_" created="20261123194613" note="src/project-tree.md" notereadonly="1">
-        <native>_Do not translate_ / _Allow translation_</native>
-        <lang id="de" date="20261123194651">_Nicht übersetzen_ / _Übersetzen erlauben_</lang>
+      <row id="_Do not translate_ /&lt;br&gt;_Allow translation_" state="0" created="20261207103411" note="src/project-tree.md" notereadonly="1">
+        <native>_Do not translate_ /&lt;br&gt;_Allow translation_</native>
+        <lang id="de" date="20261207103412" status="3">_Nicht übersetzen_ /&lt;br&gt;_Übersetzen erlauben_</lang>
       </row>
       <row id="Locks the rows against translation, or unlocks them." created="20261123194613" note="src/project-tree.md" notereadonly="1">
         <native>Locks the rows against translation, or unlocks them.</native>
@@ -687,9 +679,9 @@
         <native>Removes the mark _New_ from the rows.</native>
         <lang id="de" date="20261123194651">Entfernt die Kennzeichnung _Neu_ von den Zeilen.</lang>
       </row>
-      <row id="_Add screenshot to all rows…_" created="20261123194613" note="src/project-tree.md" notereadonly="1">
-        <native>_Add screenshot to all rows…_</native>
-        <lang id="de" date="20261123194651">_Screenshot zu allen Zeilen hinzufügen…_</lang>
+      <row id="_Add screenshot&lt;br&gt;to all rows…_" state="0" created="20261207103411" note="src/project-tree.md" notereadonly="1">
+        <native>_Add screenshot&lt;br&gt;to all rows…_</native>
+        <lang id="de" date="20261207103412" status="3">_Screenshot zu allen&lt;br&gt;Zeilen hinzufügen…_</lang>
       </row>
       <row id="Links an image with all rows, see [Screenshots](screenshots.md)." created="20261123194613" note="src/project-tree.md" notereadonly="1">
         <native>Links an image with all rows, see [Screenshots](screenshots.md).</native>
@@ -1435,25 +1427,25 @@
         <native>Option</native>
         <lang id="de" date="20261123194651">Option</lang>
       </row>
-      <row id="_Replace existing translations_" created="20261123194613" note="src/translation-memory.md src/machine-translation.md" notereadonly="1">
-        <native>_Replace existing translations_</native>
-        <lang id="de" date="20261123194651">_Vorhandene Übersetzungen ersetzen_</lang>
+      <row id="_Replace existing&lt;br&gt;translations_" state="0" created="20261207103411" note="src/translation-memory.md src/machine-translation.md" notereadonly="1">
+        <native>_Replace existing&lt;br&gt;translations_</native>
+        <lang id="de" date="20261207103412" status="3">_Vorhandene Übersetzungen&lt;br&gt;ersetzen_</lang>
       </row>
       <row id="Also replaces translations that are already there. Without it, only empty cells are filled." created="20261123194613" note="src/translation-memory.md" notereadonly="1">
         <native>Also replaces translations that are already there. Without it, only empty cells are filled.</native>
         <lang id="de" date="20261123194651">Ersetzt auch Übersetzungen, die schon da sind. Ohne diese Option werden nur leere Zellen gefüllt.</lang>
       </row>
-      <row id="_Accept fuzzy matches from … % as &quot;Best guess&quot;_" created="20261123194613" note="src/translation-memory.md" notereadonly="1">
-        <native>_Accept fuzzy matches from … % as "Best guess"_</native>
-        <lang id="de" date="20261123194651">_Unscharfe Treffer ab … % als „Vermutung“ übernehmen_</lang>
+      <row id="_Accept fuzzy matches&lt;br&gt;from … % as &quot;Best guess&quot;_" state="0" created="20261207103411" note="src/translation-memory.md" notereadonly="1">
+        <native>_Accept fuzzy matches&lt;br&gt;from … % as "Best guess"_</native>
+        <lang id="de" date="20261207103412" status="3">_Unscharfe Treffer&lt;br&gt;ab … % als „Vermutung“&lt;br&gt;übernehmen_</lang>
       </row>
       <row id="Also takes over similar texts, with the status _Best guess_." created="20261123194613" note="src/translation-memory.md" notereadonly="1">
         <native>Also takes over similar texts, with the status _Best guess_.</native>
         <lang id="de" date="20261123194651">Übernimmt auch ähnliche Texte, mit dem Status _Vermutung_.</lang>
       </row>
-      <row id="_Only rows of the current view_" created="20261123194613" note="src/translation-memory.md src/machine-translation.md src/exchange.md" notereadonly="1">
-        <native>_Only rows of the current view_</native>
-        <lang id="de" date="20261123194651">_Nur Zeilen der aktuellen Ansicht_</lang>
+      <row id="_Only rows of the&lt;br&gt;current view_" state="0" created="20261207103411" note="src/translation-memory.md src/machine-translation.md src/exchange.md" notereadonly="1">
+        <native>_Only rows of the&lt;br&gt;current view_</native>
+        <lang id="de" date="20261207103412" status="3">_Nur Zeilen der&lt;br&gt;aktuellen Ansicht_</lang>
       </row>
       <row id="Only the rows the sheet shows now." created="20261123194613" note="src/translation-memory.md src/machine-translation.md" notereadonly="1">
         <native>Only the rows the sheet shows now.</native>
@@ -1539,9 +1531,9 @@
         <native>Also translates cells that already have a translation. Without it, only empty cells are filled.</native>
         <lang id="de" date="20261129180208">Übersetzt auch Zellen, die schon eine Übersetzung haben. Ohne diese Option werden nur leere Zellen gefüllt.</lang>
       </row>
-      <row id="_Take exact matches of the translation memory first_" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
-        <native>_Take exact matches of the translation memory first_</native>
-        <lang id="de" date="20261129180208">_Zuerst exakte Treffer aus dem Translation Memory übernehmen_</lang>
+      <row id="_Take exact matches&lt;br&gt;of the translation&lt;br&gt;memory first_" state="0" created="20261207103411" note="src/machine-translation.md" notereadonly="1">
+        <native>_Take exact matches&lt;br&gt;of the translation&lt;br&gt;memory first_</native>
+        <lang id="de" date="20261207103412" status="3">_Zuerst exakte Treffer&lt;br&gt;aus dem Translation&lt;br&gt;Memory übernehmen_</lang>
       </row>
       <row id="Takes over equal texts from the [translation memory](translation-memory.md) first. Only the rest is sent to DeepL: this saves characters and keeps your own wording." created="20261129180017" note="src/machine-translation.md" notereadonly="1">
         <native>Takes over equal texts from the [translation memory](translation-memory.md) first. Only the rest is sent to DeepL: this saves characters and keeps your own wording.</native>
@@ -1567,9 +1559,9 @@
         <native>ID of a glossary in your DeepL account (optional): DeepL then uses its terms.</native>
         <lang id="de" date="20261129180208">ID eines Glossars in Ihrem DeepL-Konto (optional): DeepL verwendet dann dessen Begriffe.</lang>
       </row>
-      <row id="_Send row comments as context_" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
-        <native>_Send row comments as context_</native>
-        <lang id="de" date="20261129180208">_Zeilenkommentare als Kontext senden_</lang>
+      <row id="_Send row comments&lt;br&gt;as context_" state="0" created="20261207103411" note="src/machine-translation.md" notereadonly="1">
+        <native>_Send row comments&lt;br&gt;as context_</native>
+        <lang id="de" date="20261207103412" status="3">_Zeilenkommentare als&lt;br&gt;Kontext senden_</lang>
       </row>
       <row id="The row comment helps DeepL to understand a short text such as &quot;Open&quot;, for example &quot;Button that opens a file&quot;. The comment is not translated and not charged." created="20261129180017" note="src/machine-translation.md" notereadonly="1">
         <native>The row comment helps DeepL to understand a short text such as "Open", for example "Button that opens a file". The comment is not translated and not charged.</native>
@@ -1791,9 +1783,9 @@
         <native>Texts without a translation (only with _including missing translations_).</native>
         <lang id="de" date="20261123194651">Texte ohne Übersetzung (nur mit _inkl. fehlender Übersetzungen_).</lang>
       </row>
-      <row id="_Inconsistent format string_" created="20261123194613" note="src/validation.md" notereadonly="1">
-        <native>_Inconsistent format string_</native>
-        <lang id="de" date="20261123194651">_Inkonsistente Formatzeichenfolge_</lang>
+      <row id="_Inconsistent&lt;br&gt;format string_" state="0" created="20261207103411" note="src/validation.md" notereadonly="1">
+        <native>_Inconsistent&lt;br&gt;format string_</native>
+        <lang id="de" date="20261207103412" status="3">_Inkonsistente&lt;br&gt;Formatzeichenfolge_</lang>
       </row>
       <row id="Placeholders such as `{0}`, `%s` or `{name}` that differ from the original." created="20261123194613" note="src/validation.md" notereadonly="1">
         <native>Placeholders such as `{0}`, `%s` or `{name}` that differ from the original.</native>
@@ -1807,25 +1799,25 @@
         <native>Markup such as `&lt;b&gt;` that differs from the original. A lone `&lt;name&gt;`, as in `&lt;project&gt;.files`, is a placeholder: it may be translated, but not left out.</native>
         <lang id="de" date="20261126163558">Auszeichnungen wie `&lt;b&gt;`, die vom Original abweichen. Ein einzelnes `&lt;Name&gt;` wie in `&lt;Projekt&gt;.files` ist ein Platzhalter: Er darf übersetzt, aber nicht weggelassen werden.</lang>
       </row>
-      <row id="_Invalid number of spaces_" created="20261123194613" note="src/validation.md" notereadonly="1">
-        <native>_Invalid number of spaces_</native>
-        <lang id="de" date="20261123194651">_Ungültige Anzahl von Leerzeichen_</lang>
+      <row id="_Invalid number&lt;br&gt;of spaces_" state="0" created="20261207103411" note="src/validation.md" notereadonly="1">
+        <native>_Invalid number&lt;br&gt;of spaces_</native>
+        <lang id="de" date="20261207103412" status="3">_Ungültige Anzahl&lt;br&gt;von Leerzeichen_</lang>
       </row>
       <row id="Different leading or trailing spaces." created="20261123194613" note="src/validation.md" notereadonly="1">
         <native>Different leading or trailing spaces.</native>
         <lang id="de" date="20261123194651">Abweichende Leerzeichen am Anfang oder Ende.</lang>
       </row>
-      <row id="_Invalid number of line breaks_" created="20261123194613" note="src/validation.md" notereadonly="1">
-        <native>_Invalid number of line breaks_</native>
-        <lang id="de" date="20261123194651">_Ungültige Anzahl von Zeilenumbrüchen_</lang>
+      <row id="_Invalid number&lt;br&gt;of line breaks_" state="0" created="20261207103411" note="src/validation.md" notereadonly="1">
+        <native>_Invalid number&lt;br&gt;of line breaks_</native>
+        <lang id="de" date="20261207103412" status="3">_Ungültige Anzahl&lt;br&gt;von Zeilenumbrüchen_</lang>
       </row>
       <row id="A different number of line breaks." created="20261123194613" note="src/validation.md" notereadonly="1">
         <native>A different number of line breaks.</native>
         <lang id="de" date="20261123194651">Eine abweichende Anzahl von Zeilenumbrüchen.</lang>
       </row>
-      <row id="_Missing period_, _colon_, _exclamation mark_, _question mark_" created="20261123194613" note="src/validation.md" notereadonly="1">
-        <native>_Missing period_, _colon_, _exclamation mark_, _question mark_</native>
-        <lang id="de" date="20261123194651">_Fehlender Punkt_, _Doppelpunkt_, _Ausrufezeichen_, _Fragezeichen_</lang>
+      <row id="_Missing period_,&lt;br&gt;_colon_,&lt;br&gt;_exclamation mark_,&lt;br&gt;_question mark_" state="0" created="20261207103411" note="src/validation.md" notereadonly="1">
+        <native>_Missing period_,&lt;br&gt;_colon_,&lt;br&gt;_exclamation mark_,&lt;br&gt;_question mark_</native>
+        <lang id="de" date="20261207103412" status="3">_Fehlender Punkt_,&lt;br&gt;_Doppelpunkt_,&lt;br&gt;_Ausrufezeichen_,&lt;br&gt;_Fragezeichen_</lang>
       </row>
       <row id="The original ends with the sign, the translation does not." created="20261123194613" note="src/validation.md" notereadonly="1">
         <native>The original ends with the sign, the translation does not.</native>
@@ -1839,17 +1831,17 @@
         <native>Translations longer than the maximum of the row (_Max. characters_).</native>
         <lang id="de" date="20261123194651">Übersetzungen, die länger sind als das Maximum der Zeile (_Max. Zeichen_).</lang>
       </row>
-      <row id="_Translation consists of spaces only_" created="20261123194613" note="src/validation.md" notereadonly="1">
-        <native>_Translation consists of spaces only_</native>
-        <lang id="de" date="20261123194651">_Übersetzung besteht nur aus Leerzeichen_</lang>
+      <row id="_Translation consists&lt;br&gt;of spaces only_" state="0" created="20261207103411" note="src/validation.md" notereadonly="1">
+        <native>_Translation consists&lt;br&gt;of spaces only_</native>
+        <lang id="de" date="20261207103412" status="3">_Übersetzung besteht&lt;br&gt;nur aus Leerzeichen_</lang>
       </row>
       <row id="Translations without visible text." created="20261123194613" note="src/validation.md" notereadonly="1">
         <native>Translations without visible text.</native>
         <lang id="de" date="20261123194651">Übersetzungen ohne sichtbaren Text.</lang>
       </row>
-      <row id="_Invalid number of hotkeys_" created="20261123194613" note="src/validation.md" notereadonly="1">
-        <native>_Invalid number of hotkeys_</native>
-        <lang id="de" date="20261123194651">_Ungültige Anzahl von Tastenkürzeln_</lang>
+      <row id="_Invalid number&lt;br&gt;of hotkeys_" state="0" created="20261207103411" note="src/validation.md" notereadonly="1">
+        <native>_Invalid number&lt;br&gt;of hotkeys_</native>
+        <lang id="de" date="20261207103412" status="3">_Ungültige Anzahl&lt;br&gt;von Tastenkürzeln_</lang>
       </row>
       <row id="A different number of `&amp;` hotkeys, as in `&amp;File`." created="20261123194613" note="src/validation.md" notereadonly="1">
         <native>A different number of `&amp;` hotkeys, as in `&amp;File`.</native>
@@ -1863,17 +1855,17 @@
         <native>The same original translated differently.</native>
         <lang id="de" date="20261123194651">Dasselbe Original ist unterschiedlich übersetzt.</lang>
       </row>
-      <row id="_Invalid control characters_" created="20261123194613" note="src/validation.md" notereadonly="1">
-        <native>_Invalid control characters_</native>
-        <lang id="de" date="20261123194651">_Ungültige Steuerzeichen_</lang>
+      <row id="_Invalid control&lt;br&gt;characters_" state="0" created="20261207103411" note="src/validation.md" notereadonly="1">
+        <native>_Invalid control&lt;br&gt;characters_</native>
+        <lang id="de" date="20261207103412" status="3">_Ungültige Steuerzeichen_</lang>
       </row>
       <row id="Invisible control characters." created="20261123194613" note="src/validation.md" notereadonly="1">
         <native>Invisible control characters.</native>
         <lang id="de" date="20261123194651">Unsichtbare Steuerzeichen.</lang>
       </row>
-      <row id="_Invalid ICU message_, _Incomplete ICU cases_" created="20261123194613" note="src/validation.md" notereadonly="1">
-        <native>_Invalid ICU message_, _Incomplete ICU cases_</native>
-        <lang id="de" date="20261123194651">_Ungültige ICU-Nachricht_, _Unvollständige ICU-Fälle_</lang>
+      <row id="_Invalid ICU message_,&lt;br&gt;_Incomplete ICU cases_" state="0" created="20261207103411" note="src/validation.md" notereadonly="1">
+        <native>_Invalid ICU message_,&lt;br&gt;_Incomplete ICU cases_</native>
+        <lang id="de" date="20261207103412" status="3">_Ungültige ICU-Nachricht_,&lt;br&gt;_Unvollständige ICU-Fälle_</lang>
       </row>
       <row id="Errors in messages with plural or select forms, for example missing plural forms of the language." created="20261123194613" note="src/validation.md" notereadonly="1">
         <native>Errors in messages with plural or select forms, for example missing plural forms of the language.</native>
@@ -2141,7 +2133,7 @@
       </row>
       <row id="_Save as…_ (left)" created="20261123194613" note="src/pictures.md" notereadonly="1">
         <native>_Save as…_ (left)</native>
-        <lang id="de" date="20261123194651">_Speichern unter…_ (links)</lang>
+        <lang id="de" date="20261207103412" status="3">_Speichern unter…_&lt;br&gt;(links)</lang>
       </row>
       <row id="Saves the original, for example as a template for the translated picture." created="20261123194613" note="src/pictures.md" notereadonly="1">
         <native>Saves the original, for example as a template for the translated picture.</native>
@@ -2165,7 +2157,7 @@
       </row>
       <row id="_Remove file link_" created="20261123194613" note="src/pictures.md" notereadonly="1">
         <native>_Remove file link_</native>
-        <lang id="de" date="20261123194651">_Dateiverknüpfung entfernen_</lang>
+        <lang id="de" date="20261207103412" status="3">_Dateiverknüpfung&lt;br&gt;entfernen_</lang>
       </row>
       <row id="Keeps the translation, but no longer reads the file." created="20261123194613" note="src/pictures.md" notereadonly="1">
         <native>Keeps the translation, but no longer reads the file.</native>
@@ -2173,7 +2165,7 @@
       </row>
       <row id="_Save as…_ (right)" created="20261123194613" note="src/pictures.md" notereadonly="1">
         <native>_Save as…_ (right)</native>
-        <lang id="de" date="20261123194651">_Speichern unter…_ (rechts)</lang>
+        <lang id="de" date="20261207103412" status="3">_Speichern unter…_&lt;br&gt;(rechts)</lang>
       </row>
       <row id="Saves the translation as a file." created="20261123194613" note="src/pictures.md" notereadonly="1">
         <native>Saves the translation as a file.</native>
@@ -2477,15 +2469,15 @@
       </row>
       <row id="_Localized files contain_" created="20261123194613" note="src/sources.md" notereadonly="1">
         <native>_Localized files contain_</native>
-        <lang id="de" date="20261123194651">_Lokalisierte Dateien enthalten_</lang>
+        <lang id="de" date="20261207103412" status="3">_Lokalisierte Dateien&lt;br&gt;enthalten_</lang>
       </row>
       <row id="_Different_: only texts whose translation differs from the original. _Translated_: only translated texts. _All_: all texts." created="20261123194613" note="src/sources.md" notereadonly="1">
         <native>_Different_: only texts whose translation differs from the original. _Translated_: only translated texts. _All_: all texts.</native>
         <lang id="de" date="20261123194651">_Unterschiedliche_: nur Texte, deren Übersetzung vom Original abweicht. _Übersetzte_: nur übersetzte Texte. _Alle_: alle Texte.</lang>
       </row>
-      <row id="_Output directory_ and _File pattern_" created="20261123194613" note="src/sources.md" notereadonly="1">
-        <native>_Output directory_ and _File pattern_</native>
-        <lang id="de" date="20261123194651">_Ausgabeverzeichnis_ und _Dateimuster_</lang>
+      <row id="_Output directory_&lt;br&gt;and _File pattern_" state="0" created="20261207103411" note="src/sources.md" notereadonly="1">
+        <native>_Output directory_&lt;br&gt;and _File pattern_</native>
+        <lang id="de" date="20261207103412" status="3">_Ausgabeverzeichnis_&lt;br&gt;und _Dateimuster_</lang>
       </row>
       <row id="Where the translated files are written and how they are named. Placeholders such as `&lt;iso&gt;` (language code), `&lt;file&gt;` (file name) or `&lt;body&gt;` (name without extension) are replaced." created="20261123194613" note="src/sources.md" notereadonly="1">
         <native>Where the translated files are written and how they are named. Placeholders such as `&lt;iso&gt;` (language code), `&lt;file&gt;` (file name) or `&lt;body&gt;` (name without extension) are replaced.</native>
@@ -2509,7 +2501,7 @@
       </row>
       <row id="_Excluded data types_" created="20261123194613" note="src/sources.md" notereadonly="1">
         <native>_Excluded data types_</native>
-        <lang id="de" date="20261123194651">_Ausgeschlossene Datentypen_</lang>
+        <lang id="de" date="20261207103412" status="3">_Ausgeschlossene&lt;br&gt;Datentypen_</lang>
       </row>
       <row id="For `.resx` files: pictures, binary data or text files that are not to be translated." created="20261123194613" note="src/sources.md" notereadonly="1">
         <native>For `.resx` files: pictures, binary data or text files that are not to be translated.</native>
@@ -2565,7 +2557,7 @@
       </row>
       <row id="_Enclose in delimiters_" created="20261123194613" note="src/pseudo-translation.md" notereadonly="1">
         <native>_Enclose in delimiters_</native>
-        <lang id="de" date="20261123194651">_Mit Begrenzungszeichen einschließen_</lang>
+        <lang id="de" date="20261207103412" status="3">_Mit Begrenzungszeichen&lt;br&gt;einschließen_</lang>
       </row>
       <row id="Puts delimiters around every text, so cut-off texts are easy to spot." created="20261123194613" note="src/pseudo-translation.md" notereadonly="1">
         <native>Puts delimiters around every text, so cut-off texts are easy to spot.</native>
@@ -2579,9 +2571,9 @@
         <native>Leaves the case unchanged, alternates it or uses upper case.</native>
         <lang id="de" date="20261123194651">Lässt die Schreibung unverändert, wechselt sie ab oder verwendet Großbuchstaben.</lang>
       </row>
-      <row id="_Overwrite existing translations_" created="20261123194613" note="src/pseudo-translation.md src/exchange.md" notereadonly="1">
-        <native>_Overwrite existing translations_</native>
-        <lang id="de" date="20261123194651">_Vorhandene Übersetzungen überschreiben_</lang>
+      <row id="_Overwrite existing&lt;br&gt;translations_" state="0" created="20261207103411" note="src/pseudo-translation.md src/exchange.md" notereadonly="1">
+        <native>_Overwrite existing&lt;br&gt;translations_</native>
+        <lang id="de" date="20261207103412" status="3">_Vorhandene Übersetzungen&lt;br&gt;überschreiben_</lang>
       </row>
       <row id="Also replaces real translations of the language. Existing pseudo translations are always renewed." created="20261123194613" note="src/pseudo-translation.md" notereadonly="1">
         <native>Also replaces real translations of the language. Existing pseudo translations are always renewed.</native>
@@ -2707,9 +2699,9 @@
         <native>The original texts (Excel, CSV and text; XLIFF always contains them). Without them, the import cannot recognize originals that have changed since the export.</native>
         <lang id="de" date="20261127160406">Die Originaltexte (Excel, CSV und Text; XLIFF enthält sie immer). Ohne sie kann der Import keine Originale erkennen, die sich seit dem Export geändert haben.</lang>
       </row>
-      <row id="_Status columns_,&lt;br&gt;_Translation comment columns_" created="20261127215222" note="src/exchange.md" notereadonly="1">
-        <native>_Status columns_,&lt;br&gt;_Translation comment columns_</native>
-        <lang id="de" date="20261127215351">_Statusspalten_, &lt;br&gt;_Übersetzungskommentarspalten_</lang>
+      <row id="_Status columns_,&lt;br&gt;_Translation comment&lt;br&gt;columns_" state="0" created="20261207103411" note="src/exchange.md" notereadonly="1">
+        <native>_Status columns_,&lt;br&gt;_Translation comment&lt;br&gt;columns_</native>
+        <lang id="de" date="20261207103412" status="3">_Statusspalten_,&lt;br&gt;_Übersetzungskommentarspalten_</lang>
       </row>
       <row id="A status and a translation comment column for every language." created="20261127151628" note="src/exchange.md" notereadonly="1">
         <native>A status and a translation comment column for every language.</native>
@@ -2723,17 +2715,17 @@
         <native>More information on the rows.</native>
         <lang id="de" date="20261123194651">Weitere Angaben zu den Zeilen.</lang>
       </row>
-      <row id="_Include &quot;Do not translate&quot; rows_" created="20261123194613" note="src/exchange.md" notereadonly="1">
-        <native>_Include "Do not translate" rows_</native>
-        <lang id="de" date="20261123194651">_„Nicht übersetzen“-Zeilen einschließen_</lang>
+      <row id="_Include&lt;br&gt;&quot;Do not translate&quot; rows_" state="0" created="20261207103411" note="src/exchange.md" notereadonly="1">
+        <native>_Include&lt;br&gt;"Do not translate" rows_</native>
+        <lang id="de" date="20261207103412" status="3">_„Nicht übersetzen“-&lt;br&gt;Zeilen einschließen_</lang>
       </row>
       <row id="Also exports the rows that must not be translated." created="20261123194613" note="src/exchange.md" notereadonly="1">
         <native>Also exports the rows that must not be translated.</native>
         <lang id="de" date="20261123194651">Exportiert auch die Zeilen, die nicht übersetzt werden dürfen.</lang>
       </row>
-      <row id="_Language of column headers&lt;br&gt;and status values_" created="20261127215222" note="src/exchange.md" notereadonly="1">
-        <native>_Language of column headers&lt;br&gt;and status values_</native>
-        <lang id="de" date="20261127215526">_Sprache der Spaltenüberschriften&lt;br&gt;und Statuswerte_</lang>
+      <row id="_Language of&lt;br&gt;column headers&lt;br&gt;and status values_" state="0" created="20261207103411" note="src/exchange.md" notereadonly="1">
+        <native>_Language of&lt;br&gt;column headers&lt;br&gt;and status values_</native>
+        <lang id="de" date="20261207103412" status="3">_Sprache der&lt;br&gt;Spaltenüberschriften&lt;br&gt;und Statuswerte_</lang>
       </row>
       <row id="The language of the column titles and status values: English unless you choose another one, for example the language of the user interface." state="0" created="20261207092016" note="src/exchange.md" notereadonly="1">
         <native>The language of the column titles and status values: English unless you choose another one, for example the language of the user interface.</native>
@@ -2763,17 +2755,17 @@
         <native>Replaces translations that are already in the project. Without it, only empty cells are filled.</native>
         <lang id="de" date="20261123194651">Ersetzt Übersetzungen, die schon im Projekt sind. Ohne diese Option werden nur leere Zellen gefüllt.</lang>
       </row>
-      <row id="_Skip rows whose original has changed_" created="20261123194613" note="src/exchange.md" notereadonly="1">
-        <native>_Skip rows whose original has changed_</native>
-        <lang id="de" date="20261123194651">_Zeilen mit geändertem Original überspringen_</lang>
+      <row id="_Skip rows whose&lt;br&gt;original has changed_" state="0" created="20261207103411" note="src/exchange.md" notereadonly="1">
+        <native>_Skip rows whose&lt;br&gt;original has changed_</native>
+        <lang id="de" date="20261207103412" status="3">_Zeilen mit geändertem&lt;br&gt;Original überspringen_</lang>
       </row>
       <row id="Ignores rows whose original has changed since the export, because the translation may no longer fit." created="20261123194613" note="src/exchange.md" notereadonly="1">
         <native>Ignores rows whose original has changed since the export, because the translation may no longer fit.</native>
         <lang id="de" date="20261123194651">Lässt Zeilen aus, deren Original sich seit dem Export geändert hat, weil die Übersetzung vielleicht nicht mehr passt.</lang>
       </row>
-      <row id="_Import translation comments_" state="0" created="20261207093538" note="src/exchange.md" notereadonly="1">
-        <native>_Import translation comments_</native>
-        <lang id="de" date="20261207093600" status="3">_Übersetzungskommentare importieren_</lang>
+      <row id="_Import translation&lt;br&gt;comments_" state="0" created="20261207103411" note="src/exchange.md" notereadonly="1">
+        <native>_Import translation&lt;br&gt;comments_</native>
+        <lang id="de" date="20261207103412" status="3">_Übersetzungskommentare&lt;br&gt;importieren_</lang>
       </row>
       <row id="Takes over the translation comments of the file." state="0" created="20261207093538" note="src/exchange.md" notereadonly="1">
         <native>Takes over the translation comments of the file.</native>
@@ -2781,15 +2773,15 @@
       </row>
       <row id="_Import row comments_" state="0" created="20261207093538" note="src/exchange.md" notereadonly="1">
         <native>_Import row comments_</native>
-        <lang id="de" date="20261207093600" status="3">_Zeilenkommentare importieren_</lang>
+        <lang id="de" date="20261207103412" status="3">_Zeilenkommentare&lt;br&gt;importieren_</lang>
       </row>
       <row id="Takes over the row comments of the file as well (Excel, CSV and text files). Off by default." state="0" created="20261207093538" note="src/exchange.md" notereadonly="1">
         <native>Takes over the row comments of the file as well (Excel, CSV and text files). Off by default.</native>
         <lang id="de" date="20261207093600" status="3">Übernimmt auch die Zeilenkommentare der Datei (Excel-, CSV- und Textdateien). Standardmäßig ausgeschaltet.</lang>
       </row>
-      <row id="_Status for imported texts without a status_" created="20261123194613" note="src/exchange.md" notereadonly="1">
-        <native>_Status for imported texts without a status_</native>
-        <lang id="de" date="20261123194651">_Status für importierte Texte ohne Statusangabe_</lang>
+      <row id="_Status for imported&lt;br&gt;texts without a status_" state="0" created="20261207103411" note="src/exchange.md" notereadonly="1">
+        <native>_Status for imported&lt;br&gt;texts without a status_</native>
+        <lang id="de" date="20261207103412" status="3">_Status für importierte&lt;br&gt;Texte ohne Statusangabe_</lang>
       </row>
       <row id="The status for translations that come without a status column." created="20261123194613" note="src/exchange.md" notereadonly="1">
         <native>The status for translations that come without a status column.</native>
@@ -2959,9 +2951,9 @@
         <native>A newer version is on the server: get the translation project.</native>
         <lang id="de" date="20261123194651">Auf dem Server gibt es eine neuere Version: Holen Sie das Übersetzungsprojekt.</lang>
       </row>
-      <row id="_Changes not saved on the server_" created="20261123194613" note="src/git-workflow.md" notereadonly="1">
-        <native>_Changes not saved on the server_</native>
-        <lang id="de" date="20261123194651">_Änderungen nicht auf dem Server gespeichert_</lang>
+      <row id="_Changes not saved&lt;br&gt;on the server_" state="0" created="20261207103411" note="src/git-workflow.md" notereadonly="1">
+        <native>_Changes not saved&lt;br&gt;on the server_</native>
+        <lang id="de" date="20261207103412" status="3">_Änderungen nicht auf&lt;br&gt;dem Server gespeichert_</lang>
       </row>
       <row id="Save your changes." created="20261123194613" note="src/git-workflow.md" notereadonly="1">
         <native>Save your changes.</native>
@@ -2969,7 +2961,7 @@
       </row>
       <row id="_Saved, not published_" created="20261123194613" note="src/git-workflow.md" notereadonly="1">
         <native>_Saved, not published_</native>
-        <lang id="de" date="20261123194651">_Zwischengespeichert, nicht veröffentlicht_</lang>
+        <lang id="de" date="20261207103412" status="3">_Zwischengespeichert,&lt;br&gt;nicht veröffentlicht_</lang>
       </row>
       <row id="When you are done, prepare the publication." created="20261123194613" note="src/git-workflow.md" notereadonly="1">
         <native>When you are done, prepare the publication.</native>
@@ -3045,7 +3037,7 @@
       </row>
       <row id="_Minimum fuzzy match_" created="20261123194613" note="src/options.md" notereadonly="1">
         <native>_Minimum fuzzy match_</native>
-        <lang id="de" date="20261123194651">_Mindestwert unscharfe Treffer_</lang>
+        <lang id="de" date="20261207103412" status="3">_Mindestwert&lt;br&gt;unscharfe Treffer_</lang>
       </row>
       <row id="How similar a text must be, in percent, to be offered as a suggestion from the translation memory." created="20261123194613" note="src/options.md" notereadonly="1">
         <native>How similar a text must be, in percent, to be offered as a suggestion from the translation memory.</native>
@@ -3053,7 +3045,7 @@
       </row>
       <row id="_User interface language_" created="20261123194613" note="src/options.md" notereadonly="1">
         <native>_User interface language_</native>
-        <lang id="de" date="20261123194651">_Sprache der Benutzeroberfläche_</lang>
+        <lang id="de" date="20261207103412" status="3">_Sprache der&lt;br&gt;Benutzeroberfläche_</lang>
       </row>
       <row id="_Automatic (system language)_, _English_ or _Deutsch_. Takes effect immediately." created="20261123194613" note="src/options.md" notereadonly="1">
         <native>_Automatic (system language)_, _English_ or _Deutsch_. Takes effect immediately.</native>
@@ -3067,17 +3059,17 @@
         <native>The colors of the light and of the dark theme: _Frost_ or _Paper_, _Slate_ or _Charcoal_.</native>
         <lang id="de" date="20261206184447" status="3">Die Farben des hellen und des dunklen Designs: _Frost_ oder _Paper_, _Slate_ oder _Charcoal_.</lang>
       </row>
-      <row id="_Automatically save translated texts&lt;br&gt;to the translation memory when saving_" created="20261126123725" note="src/options.md" notereadonly="1">
-        <native>_Automatically save translated texts&lt;br&gt;to the translation memory when saving_</native>
-        <lang id="de" date="20261126123813">_Übersetzte Texte beim Speichern automatisch&lt;br&gt;ins Translation Memory übernehmen_</lang>
+      <row id="_Automatically save&lt;br&gt;translated texts to the&lt;br&gt;translation memory&lt;br&gt;when saving_" state="0" created="20261207103411" note="src/options.md" notereadonly="1">
+        <native>_Automatically save&lt;br&gt;translated texts to the&lt;br&gt;translation memory&lt;br&gt;when saving_</native>
+        <lang id="de" date="20261207103412" status="3">_Übersetzte Texte beim&lt;br&gt;Speichern automatisch&lt;br&gt;ins Translation Memory&lt;br&gt;übernehmen_</lang>
       </row>
       <row id="Adds your translations to the translation memory every time you save the project." created="20261123194613" note="src/options.md" notereadonly="1">
         <native>Adds your translations to the translation memory every time you save the project.</native>
         <lang id="de" date="20261123194651">Übernimmt Ihre Übersetzungen bei jedem Speichern des Projekts in das Translation Memory.</lang>
       </row>
-      <row id="_Show &quot;Context&quot; column_,&lt;br&gt;_Show &quot;Row comment&quot; column_,&lt;br&gt;_Show &quot;Translated on&quot; column_" created="20261126114539" note="src/options.md" notereadonly="1">
-        <native>_Show "Context" column_,&lt;br&gt;_Show "Row comment" column_,&lt;br&gt;_Show "Translated on" column_</native>
-        <lang id="de" date="20261126123907">_Spalte „Kontext“ anzeigen_,&lt;br&gt;_Spalte „Zeilenkommentar“ anzeigen_,&lt;br&gt; _Spalte „Übersetzt am“ anzeigen_</lang>
+      <row id="_Show &quot;Context&quot; column_,&lt;br&gt;_Show &quot;Row comment&quot;&lt;br&gt;column_,&lt;br&gt;_Show &quot;Translated on&quot;&lt;br&gt;column_" state="0" created="20261207103411" note="src/options.md" notereadonly="1">
+        <native>_Show "Context" column_,&lt;br&gt;_Show "Row comment"&lt;br&gt;column_,&lt;br&gt;_Show "Translated on"&lt;br&gt;column_</native>
+        <lang id="de" date="20261207103412" status="3">_Spalte „Kontext“&lt;br&gt;anzeigen_,&lt;br&gt;_Spalte „Zeilenkommentar“&lt;br&gt;anzeigen_,&lt;br&gt;_Spalte „Übersetzt am“&lt;br&gt;anzeigen_</lang>
       </row>
       <row id="The optional columns of the [translation sheet](sheet.md)." created="20261123194613" note="src/options.md" notereadonly="1">
         <native>The optional columns of the [translation sheet](sheet.md).</native>
@@ -3090,14 +3082,6 @@
       <row id="The dark theme instead of the light one." state="0" created="20261206184423" note="src/options.md" notereadonly="1">
         <native>The dark theme instead of the light one.</native>
         <lang id="de" date="20261206184447" status="3">Das dunkle Design statt des hellen.</lang>
-      </row>
-      <row id="_Animate the cat in the top right corner_" created="20261129144432" note="src/options.md" notereadonly="1">
-        <native>_Animate the cat in the top right corner_</native>
-        <lang id="de" date="20261129144441">_Katze oben rechts animieren_</lang>
-      </row>
-      <row id="Every 15 to 30 seconds, the cat next to the toolbar blinks, winks, flicks its ears or twitches its whiskers. Off: the cat sits still until you click it." created="20261130141954" note="src/options.md" notereadonly="1">
-        <native>Every 15 to 30 seconds, the cat next to the toolbar blinks, winks, flicks its ears or twitches its whiskers. Off: the cat sits still until you click it.</native>
-        <lang id="de" date="20261130142124">Alle 15 bis 30 Sekunden blinzelt oder zwinkert die Katze neben der Werkzeugleiste, wackelt mit den Ohren oder zuckt mit den Schnurrhaaren. Aus: Die Katze sitzt still, bis Sie sie anklicken.</lang>
       </row>
       <row id="The themes and _Dark theme_ change the colors while the dialog is open, so you can try them out; _Cancel_ brings back the previous colors." state="0" created="20261206184423" note="src/options.md" notereadonly="1">
         <native>The themes and _Dark theme_ change the colors while the dialog is open, so you can try them out; _Cancel_ brings back the previous colors.</native>
@@ -3115,9 +3099,9 @@
         <native>The group _DeepL_ holds the API key and the endpoint for [machine translation with DeepL](machine-translation.md):</native>
         <lang id="de" date="20261130102153">Die Gruppe _DeepL_ enthält den API-Schlüssel und den Endpunkt für die [maschinelle Übersetzung mit DeepL](machine-translation.md):</lang>
       </row>
-      <row id="_New key_, _Check and store_" created="20261130102110" note="src/options.md" notereadonly="1">
-        <native>_New key_, _Check and store_</native>
-        <lang id="de" date="20261130102153">_Neuer Schlüssel_, _Prüfen und speichern_</lang>
+      <row id="_New key_,&lt;br&gt;_Check and store_" state="0" created="20261207103411" note="src/options.md" notereadonly="1">
+        <native>_New key_,&lt;br&gt;_Check and store_</native>
+        <lang id="de" date="20261207103412" status="3">_Neuer Schlüssel_,&lt;br&gt;_Prüfen und speichern_</lang>
       </row>
       <row id="Susi checks the key with DeepL and stores it in the credential manager of the operating system, not in the settings." created="20261130102110" note="src/options.md" notereadonly="1">
         <native>Susi checks the key with DeepL and stores it in the credential manager of the operating system, not in the settings.</native>
@@ -3133,7 +3117,7 @@
       </row>
       <row id="_Show characters used_" created="20261130102110" note="src/options.md" notereadonly="1">
         <native>_Show characters used_</native>
-        <lang id="de" date="20261130102153">_Verbrauchte Zeichen anzeigen_</lang>
+        <lang id="de" date="20261207103412" status="3">_Verbrauchte Zeichen&lt;br&gt;anzeigen_</lang>
       </row>
       <row id="How many characters of the current billing period are used." created="20261130102110" note="src/options.md" notereadonly="1">
         <native>How many characters of the current billing period are used.</native>
@@ -3141,7 +3125,7 @@
       </row>
       <row id="_Remove stored key_" created="20261130102110" note="src/options.md" notereadonly="1">
         <native>_Remove stored key_</native>
-        <lang id="de" date="20261130102153">_Gespeicherten Schlüssel entfernen_</lang>
+        <lang id="de" date="20261207103412" status="3">_Gespeicherten Schlüssel&lt;br&gt;entfernen_</lang>
       </row>
       <row id="Removes the key from the credential manager." created="20261130102110" note="src/options.md" notereadonly="1">
         <native>Removes the key from the credential manager.</native>

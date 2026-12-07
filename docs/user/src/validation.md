@@ -18,17 +18,17 @@ are pink in the translation sheet.
 | Check | Finds |
 |---|---|
 | *Missing translation* | Texts without a translation (only with *including missing translations*). |
-| *Inconsistent format string* | Placeholders such as `{0}`, `%s` or `{name}` that differ from the original. |
+| *Inconsistent<br>format string* | Placeholders such as `{0}`, `%s` or `{name}` that differ from the original. |
 | *Inconsistent tags* | Markup such as `<b>` that differs from the original. A lone `<name>`, as in `<project>.files`, is a placeholder: it may be translated, but not left out. |
-| *Invalid number of spaces* | Different leading or trailing spaces. |
-| *Invalid number of line breaks* | A different number of line breaks. |
-| *Missing period*, *colon*, *exclamation mark*, *question mark* | The original ends with the sign, the translation does not. |
+| *Invalid number<br>of spaces* | Different leading or trailing spaces. |
+| *Invalid number<br>of line breaks* | A different number of line breaks. |
+| *Missing period*,<br>*colon*,<br>*exclamation mark*,<br>*question mark* | The original ends with the sign, the translation does not. |
 | *Length in characters* | Translations longer than the maximum of the row (*Max. characters*). |
-| *Translation consists of spaces only* | Translations without visible text. |
-| *Invalid number of hotkeys* | A different number of `&` hotkeys, as in `&File`. |
+| *Translation consists<br>of spaces only* | Translations without visible text. |
+| *Invalid number<br>of hotkeys* | A different number of `&` hotkeys, as in `&File`. |
 | *Duplicate translation* | The same original translated differently. |
-| *Invalid control characters* | Invisible control characters. |
-| *Invalid ICU message*, *Incomplete ICU cases* | Errors in messages with plural or select forms, for example missing plural forms of the language. |
+| *Invalid control<br>characters* | Invisible control characters. |
+| *Invalid ICU message*,<br>*Incomplete ICU cases* | Errors in messages with plural or select forms, for example missing plural forms of the language. |
 | *Missing screenshot* | A linked screenshot whose image file is missing. |
 | *Custom data* | Missing linked files, or translated pictures with another format or size than the original. |
 

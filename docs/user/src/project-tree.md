@@ -16,10 +16,10 @@ Right-click an entry for commands that apply to all of its rows:
 
 | Command | What it does |
 |---|---|
-| *Status (current language)* | Sets the status of the translations in the current language. |
-| *Do not translate* / *Allow translation* | Locks the rows against translation, or unlocks them. |
+| *Status<br>(current language)* | Sets the status of the translations in the current language. |
+| *Do not translate* /<br>*Allow translation* | Locks the rows against translation, or unlocks them. |
 | *Clear new status* | Removes the mark *New* from the rows. |
-| *Add screenshot to all rows…* | Links an image with all rows, see [Screenshots](screenshots.md). |
+| *Add screenshot<br>to all rows…* | Links an image with all rows, see [Screenshots](screenshots.md). |
 | *Statistics* | Shows the statistics. |
 | *Validate* | Checks the translations. |
 

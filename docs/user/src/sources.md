@@ -55,7 +55,7 @@ Right-click the source in the project tree and choose *Properties…*:
 |---|---|
 | *Original language* | The language of the texts in the file. |
 | *Localized files contain* | *Different*: only texts whose translation differs from the original. *Translated*: only translated texts. *All*: all texts. |
-| *Output directory* and *File pattern* | Where the translated files are written and how they are named. Placeholders such as `<iso>` (language code), `<file>` (file name) or `<body>` (name without extension) are replaced. |
+| *Output directory*<br>and *File pattern* | Where the translated files are written and how they are named. Placeholders such as `<iso>` (language code), `<file>` (file name) or `<body>` (name without extension) are replaced. |
 | *Encoding* | For Java `.properties` files: the character encoding of the translated files. |
 | *PO options* | For gettext files: read comments, create `.mo` files and more. |
 | *Excluded data types* | For `.resx` files: pictures, binary data or text files that are not to be translated. |

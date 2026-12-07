@@ -44,7 +44,7 @@ in the browser* (or *pull request*) shows it on the server.
 |---|---|
 | *Up to date* | Translate, then save your changes. |
 | *Update available* | A newer version is on the server: get the translation project. |
-| *Changes not saved on the server* | Save your changes. |
+| *Changes not saved<br>on the server* | Save your changes. |
 | *Saved, not published* | When you are done, prepare the publication. |
 | *In review* | The reviewer checks your changes. You can still save further changes. |
 | *Published* | Your changes were accepted. Get the translation project to continue with the latest version. |

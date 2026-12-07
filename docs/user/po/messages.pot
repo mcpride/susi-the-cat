@@ -528,16 +528,6 @@ msgid "Frequently used commands and the current language."
 msgstr ""
 
 #: src/main-window.md
-msgid "Cat (top right)"
-msgstr ""
-
-#: src/main-window.md
-msgid ""
-"Susi, the cat of the logo. From time to time it winks or flicks its ears. "
-"Click it to pet it: it meows. To keep it still, see [Options](options.md)."
-msgstr ""
-
-#: src/main-window.md
 msgid "[Project tree](project-tree.md) (left)"
 msgstr ""
 
@@ -548,7 +538,7 @@ msgid ""
 msgstr ""
 
 #: src/main-window.md
-msgid "[Translation sheet](sheet.md) (center)"
+msgid "[Translation sheet](sheet.md)<br>(center)"
 msgstr ""
 
 #: src/main-window.md
@@ -797,7 +787,7 @@ msgid "What it does"
 msgstr ""
 
 #: src/project-tree.md
-msgid "_Status (current language)_"
+msgid "_Status<br>(current language)_"
 msgstr ""
 
 #: src/project-tree.md
@@ -805,7 +795,7 @@ msgid "Sets the status of the translations in the current language."
 msgstr ""
 
 #: src/project-tree.md
-msgid "_Do not translate_ / _Allow translation_"
+msgid "_Do not translate_ /<br>_Allow translation_"
 msgstr ""
 
 #: src/project-tree.md
@@ -821,7 +811,7 @@ msgid "Removes the mark _New_ from the rows."
 msgstr ""
 
 #: src/project-tree.md
-msgid "_Add screenshot to all rows…_"
+msgid "_Add screenshot<br>to all rows…_"
 msgstr ""
 
 #: src/project-tree.md
@@ -1751,7 +1741,7 @@ msgid "Option"
 msgstr ""
 
 #: src/translation-memory.md src/machine-translation.md
-msgid "_Replace existing translations_"
+msgid "_Replace existing<br>translations_"
 msgstr ""
 
 #: src/translation-memory.md
@@ -1761,7 +1751,7 @@ msgid ""
 msgstr ""
 
 #: src/translation-memory.md
-msgid "_Accept fuzzy matches from … % as \"Best guess\"_"
+msgid "_Accept fuzzy matches<br>from … % as \"Best guess\"_"
 msgstr ""
 
 #: src/translation-memory.md
@@ -1769,7 +1759,7 @@ msgid "Also takes over similar texts, with the status _Best guess_."
 msgstr ""
 
 #: src/translation-memory.md src/machine-translation.md src/exchange.md
-msgid "_Only rows of the current view_"
+msgid "_Only rows of the<br>current view_"
 msgstr ""
 
 #: src/translation-memory.md src/machine-translation.md
@@ -1899,7 +1889,7 @@ msgid ""
 msgstr ""
 
 #: src/machine-translation.md
-msgid "_Take exact matches of the translation memory first_"
+msgid "_Take exact matches<br>of the translation<br>memory first_"
 msgstr ""
 
 #: src/machine-translation.md
@@ -1933,7 +1923,7 @@ msgid ""
 msgstr ""
 
 #: src/machine-translation.md
-msgid "_Send row comments as context_"
+msgid "_Send row comments<br>as context_"
 msgstr ""
 
 #: src/machine-translation.md
@@ -2262,7 +2252,7 @@ msgid "Texts without a translation (only with _including missing translations_).
 msgstr ""
 
 #: src/validation.md
-msgid "_Inconsistent format string_"
+msgid "_Inconsistent<br>format string_"
 msgstr ""
 
 #: src/validation.md
@@ -2281,7 +2271,7 @@ msgid ""
 msgstr ""
 
 #: src/validation.md
-msgid "_Invalid number of spaces_"
+msgid "_Invalid number<br>of spaces_"
 msgstr ""
 
 #: src/validation.md
@@ -2289,7 +2279,7 @@ msgid "Different leading or trailing spaces."
 msgstr ""
 
 #: src/validation.md
-msgid "_Invalid number of line breaks_"
+msgid "_Invalid number<br>of line breaks_"
 msgstr ""
 
 #: src/validation.md
@@ -2297,7 +2287,7 @@ msgid "A different number of line breaks."
 msgstr ""
 
 #: src/validation.md
-msgid "_Missing period_, _colon_, _exclamation mark_, _question mark_"
+msgid "_Missing period_,<br>_colon_,<br>_exclamation mark_,<br>_question mark_"
 msgstr ""
 
 #: src/validation.md
@@ -2313,7 +2303,7 @@ msgid "Translations longer than the maximum of the row (_Max. characters_)."
 msgstr ""
 
 #: src/validation.md
-msgid "_Translation consists of spaces only_"
+msgid "_Translation consists<br>of spaces only_"
 msgstr ""
 
 #: src/validation.md
@@ -2321,7 +2311,7 @@ msgid "Translations without visible text."
 msgstr ""
 
 #: src/validation.md
-msgid "_Invalid number of hotkeys_"
+msgid "_Invalid number<br>of hotkeys_"
 msgstr ""
 
 #: src/validation.md
@@ -2337,7 +2327,7 @@ msgid "The same original translated differently."
 msgstr ""
 
 #: src/validation.md
-msgid "_Invalid control characters_"
+msgid "_Invalid control<br>characters_"
 msgstr ""
 
 #: src/validation.md
@@ -2345,7 +2335,7 @@ msgid "Invisible control characters."
 msgstr ""
 
 #: src/validation.md
-msgid "_Invalid ICU message_, _Incomplete ICU cases_"
+msgid "_Invalid ICU message_,<br>_Incomplete ICU cases_"
 msgstr ""
 
 #: src/validation.md
@@ -3147,7 +3137,7 @@ msgid ""
 msgstr ""
 
 #: src/sources.md
-msgid "_Output directory_ and _File pattern_"
+msgid "_Output directory_<br>and _File pattern_"
 msgstr ""
 
 #: src/sources.md
@@ -3262,7 +3252,7 @@ msgid "Leaves the case unchanged, alternates it or uses upper case."
 msgstr ""
 
 #: src/pseudo-translation.md src/exchange.md
-msgid "_Overwrite existing translations_"
+msgid "_Overwrite existing<br>translations_"
 msgstr ""
 
 #: src/pseudo-translation.md
@@ -3407,7 +3397,7 @@ msgid ""
 msgstr ""
 
 #: src/exchange.md
-msgid "_Status columns_,<br>_Translation comment columns_"
+msgid "_Status columns_,<br>_Translation comment<br>columns_"
 msgstr ""
 
 #: src/exchange.md
@@ -3424,7 +3414,7 @@ msgid "More information on the rows."
 msgstr ""
 
 #: src/exchange.md
-msgid "_Include \"Do not translate\" rows_"
+msgid "_Include<br>\"Do not translate\" rows_"
 msgstr ""
 
 #: src/exchange.md
@@ -3432,7 +3422,7 @@ msgid "Also exports the rows that must not be translated."
 msgstr ""
 
 #: src/exchange.md
-msgid "_Language of column headers<br>and status values_"
+msgid "_Language of<br>column headers<br>and status values_"
 msgstr ""
 
 #: src/exchange.md
@@ -3472,7 +3462,7 @@ msgid ""
 msgstr ""
 
 #: src/exchange.md
-msgid "_Skip rows whose original has changed_"
+msgid "_Skip rows whose<br>original has changed_"
 msgstr ""
 
 #: src/exchange.md
@@ -3482,7 +3472,7 @@ msgid ""
 msgstr ""
 
 #: src/exchange.md
-msgid "_Import translation comments_"
+msgid "_Import translation<br>comments_"
 msgstr ""
 
 #: src/exchange.md
@@ -3500,7 +3490,7 @@ msgid ""
 msgstr ""
 
 #: src/exchange.md
-msgid "_Status for imported texts without a status_"
+msgid "_Status for imported<br>texts without a status_"
 msgstr ""
 
 #: src/exchange.md
@@ -3716,7 +3706,7 @@ msgid "A newer version is on the server: get the translation project."
 msgstr ""
 
 #: src/git-workflow.md
-msgid "_Changes not saved on the server_"
+msgid "_Changes not saved<br>on the server_"
 msgstr ""
 
 #: src/git-workflow.md
@@ -3851,7 +3841,7 @@ msgstr ""
 
 #: src/options.md
 msgid ""
-"_Automatically save translated texts<br>to the translation memory when "
+"_Automatically save<br>translated texts to the<br>translation memory<br>when "
 "saving_"
 msgstr ""
 
@@ -3863,8 +3853,8 @@ msgstr ""
 
 #: src/options.md
 msgid ""
-"_Show \"Context\" column_,<br>_Show \"Row comment\" column_,<br>_Show "
-"\"Translated on\" column_"
+"_Show \"Context\" column_,<br>_Show \"Row comment\"<br>column_,<br>_Show "
+"\"Translated on\"<br>column_"
 msgstr ""
 
 #: src/options.md
@@ -3877,17 +3867,6 @@ msgstr ""
 
 #: src/options.md
 msgid "The dark theme instead of the light one."
-msgstr ""
-
-#: src/options.md
-msgid "_Animate the cat in the top right corner_"
-msgstr ""
-
-#: src/options.md
-msgid ""
-"Every 15 to 30 seconds, the cat next to the toolbar blinks, winks, flicks "
-"its ears or twitches its whiskers. Off: the cat sits still until you click "
-"it."
 msgstr ""
 
 #: src/options.md
@@ -3913,7 +3892,7 @@ msgid ""
 msgstr ""
 
 #: src/options.md
-msgid "_New key_, _Check and store_"
+msgid "_New key_,<br>_Check and store_"
 msgstr ""
 
 #: src/options.md

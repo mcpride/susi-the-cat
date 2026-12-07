@@ -17,7 +17,7 @@ displayed correctly.
 | *Expand text* | Makes the texts longer, as many languages need more space than English. |
 | *Enclose in delimiters* | Puts delimiters around every text, so cut-off texts are easy to spot. |
 | *Case* | Leaves the case unchanged, alternates it or uses upper case. |
-| *Overwrite existing translations* | Also replaces real translations of the language. Existing pseudo translations are always renewed. |
+| *Overwrite existing<br>translations* | Also replaces real translations of the language. Existing pseudo translations are always renewed. |
 
 *Sample* shows the effect on an example text. Click *Create*, then build the project and start the
 program with the pseudo language.

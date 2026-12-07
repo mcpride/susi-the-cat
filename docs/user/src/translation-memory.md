@@ -16,9 +16,9 @@ many rows:
 
 | Option | Meaning |
 |---|---|
-| *Replace existing translations* | Also replaces translations that are already there. Without it, only empty cells are filled. |
-| *Accept fuzzy matches from … % as "Best guess"* | Also takes over similar texts, with the status *Best guess*. |
-| *Only rows of the current view* | Only the rows the sheet shows now. |
+| *Replace existing<br>translations* | Also replaces translations that are already there. Without it, only empty cells are filled. |
+| *Accept fuzzy matches<br>from … % as "Best guess"* | Also takes over similar texts, with the status *Best guess*. |
+| *Only rows of the<br>current view* | Only the rows the sheet shows now. |
 | *Only current language* | Only the current language instead of all languages. |
 
 Exact matches get the status *Auto translated*. Check the results, for example with the filter

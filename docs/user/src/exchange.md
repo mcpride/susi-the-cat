@@ -23,12 +23,12 @@ translator or an agency, and import the translated file again.
 | Option | Meaning |
 |---|---|
 | *Languages* | The languages to export. *All languages* above the list selects or clears all of them at once. |
-| *Only rows of the current view* | Only the rows the sheet shows now, otherwise all rows. |
+| *Only rows of the<br>current view* | Only the rows the sheet shows now, otherwise all rows. |
 | *"Original" column* | The original texts (Excel, CSV and text; XLIFF always contains them). Without them, the import cannot recognize originals that have changed since the export. |
-| *Status columns*,<br>*Translation comment columns* | A status and a translation comment column for every language. |
+| *Status columns*,<br>*Translation comment<br>columns* | A status and a translation comment column for every language. |
 | *Row status column*,<br>*Row comment column*,<br>*"Max. characters" column* | More information on the rows. |
-| *Include "Do not translate" rows* | Also exports the rows that must not be translated. |
-| *Language of column headers<br>and status values* | The language of the column titles and status values: English unless you choose another one, for example the language of the user interface. |
+| *Include<br>"Do not translate" rows* | Also exports the rows that must not be translated. |
+| *Language of<br>column headers<br>and status values* | The language of the column titles and status values: English unless you choose another one, for example the language of the user interface. |
 | *Screenshots* | Whether screenshots are embedded (Excel, on a second worksheet), copied as files next to the export with links, or left out. |
 
 Tell the translators to keep the columns *Source*, *Context* and *Original* unchanged: Susi needs
@@ -40,11 +40,11 @@ Choose *File › Import…* and select the translated file. Then decide:
 
 | Option | Meaning |
 |---|---|
-| *Overwrite existing translations* | Replaces translations that are already in the project. Without it, only empty cells are filled. |
-| *Skip rows whose original has changed* | Ignores rows whose original has changed since the export, because the translation may no longer fit. |
-| *Import translation comments* | Takes over the translation comments of the file. |
+| *Overwrite existing<br>translations* | Replaces translations that are already in the project. Without it, only empty cells are filled. |
+| *Skip rows whose<br>original has changed* | Ignores rows whose original has changed since the export, because the translation may no longer fit. |
+| *Import translation<br>comments* | Takes over the translation comments of the file. |
 | *Import row comments* | Takes over the row comments of the file as well (Excel, CSV and text files). Off by default. |
-| *Status for imported texts without a status* | The status for translations that come without a status column. |
+| *Status for imported<br>texts without a status* | The status for translations that come without a status column. |
 
 Rows marked *Do not translate* and excluded rows stay unchanged, even if the file contains
 translations or comments for them.
