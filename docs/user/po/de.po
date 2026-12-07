@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Susi the CAT – User guide\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-12-07 09:20+0100\n"
+"PO-Revision-Date: 2026-12-07 09:36+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -3481,12 +3481,22 @@ msgid ""
 msgstr "Lässt Zeilen aus, deren Original sich seit dem Export geändert hat, weil die Übersetzung vielleicht nicht mehr passt."
 
 #: src/exchange.md
-msgid "_Import comments_"
-msgstr "_Kommentare importieren_"
+msgid "_Import translation comments_"
+msgstr "_Übersetzungskommentare importieren_"
 
 #: src/exchange.md
-msgid "Takes over the comments of the file."
-msgstr "Übernimmt die Kommentare der Datei."
+msgid "Takes over the translation comments of the file."
+msgstr "Übernimmt die Übersetzungskommentare der Datei."
+
+#: src/exchange.md
+msgid "_Import row comments_"
+msgstr "_Zeilenkommentare importieren_"
+
+#: src/exchange.md
+msgid ""
+"Takes over the row comments of the file as well (Excel, CSV and text files). "
+"Off by default."
+msgstr "Übernimmt auch die Zeilenkommentare der Datei (Excel-, CSV- und Textdateien). Standardmäßig ausgeschaltet."
 
 #: src/exchange.md
 msgid "_Status for imported texts without a status_"

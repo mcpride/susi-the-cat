@@ -130,7 +130,6 @@ fn ignored_options(task: &str) -> &'static [&'static str] {
         ],
         "import" => &[
             "status",
-            "tcomment",
             "onlystrings",
             "empty",
             "noequal",
@@ -459,7 +458,9 @@ fn import(t: &TaskArgs, st: &mut State, o: &mut Output<'_>) -> Result<(), String
         overwrite: t.number("overwrite")? != Some(0),
         status,
         check_original: !t.flag("nomatch"),
-        comments: t.number("rcomment")? != Some(0),
+        translation_comments: t.number("tcomment")? != Some(0),
+        // Only on request; `-rcomment` without a value asks for them as well.
+        row_comments: t.flag("rcomment") && t.number("rcomment")? != Some(0),
     };
     let rep = exchange::import_file(p, &file, &opts).map_err(|e| o.core(&e))?;
     st.changed |= rep.updated > 0;

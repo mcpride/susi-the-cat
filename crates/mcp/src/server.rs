@@ -9,6 +9,7 @@ use rmcp::model::{CallToolResult, ContentBlock, Implementation, ServerCapabiliti
 use rmcp::{ServerHandler, tool, tool_handler, tool_router};
 use schemars::JsonSchema;
 use serde::Deserialize;
+use susi_core::exchange::ImportOptions;
 
 use crate::session::{
     DeeplTranslateInput, ListRowsInput, ScreenshotKeyInput, Session, ToolResult, TranslationInput, WorkflowFetchInput, WorkflowPublishInput, WorkflowSaveInput,
@@ -248,6 +249,10 @@ pub struct ImportInput {
     pub langs: Vec<String>,
     /// Overwrite existing different translations (default true).
     pub overwrite: Option<bool>,
+    /// Import the translation comments (default true).
+    pub translation_comments: Option<bool>,
+    /// Import the row comments of .xlsx, .csv and .txt files (default false).
+    pub row_comments: Option<bool>,
 }
 
 fn text(r: ToolResult) -> Result<String, String> {
@@ -432,7 +437,15 @@ impl SusiServer {
 
     #[tool(description = "Import translations from an exchange file (.xlsx, .csv, .txt, .xlf, .tmx).")]
     fn import(&self, Parameters(i): Parameters<ImportInput>) -> Result<String, String> {
-        self.run(|s| s.import(&PathBuf::from(&i.path), &i.langs, i.overwrite.unwrap_or(true)))
+        let d = ImportOptions::default();
+        let opts = ImportOptions {
+            langs: i.langs,
+            overwrite: i.overwrite.unwrap_or(d.overwrite),
+            translation_comments: i.translation_comments.unwrap_or(d.translation_comments),
+            row_comments: i.row_comments.unwrap_or(d.row_comments),
+            ..d
+        };
+        self.run(|s| s.import(&PathBuf::from(&i.path), &opts))
     }
 
     #[tool(

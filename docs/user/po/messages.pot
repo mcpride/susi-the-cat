@@ -3482,11 +3482,21 @@ msgid ""
 msgstr ""
 
 #: src/exchange.md
-msgid "_Import comments_"
+msgid "_Import translation comments_"
 msgstr ""
 
 #: src/exchange.md
-msgid "Takes over the comments of the file."
+msgid "Takes over the translation comments of the file."
+msgstr ""
+
+#: src/exchange.md
+msgid "_Import row comments_"
+msgstr ""
+
+#: src/exchange.md
+msgid ""
+"Takes over the row comments of the file as well (Excel, CSV and text files). "
+"Off by default."
 msgstr ""
 
 #: src/exchange.md

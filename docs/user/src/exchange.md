@@ -42,7 +42,8 @@ Choose *File › Import…* and select the translated file. Then decide:
 |---|---|
 | *Overwrite existing translations* | Replaces translations that are already in the project. Without it, only empty cells are filled. |
 | *Skip rows whose original has changed* | Ignores rows whose original has changed since the export, because the translation may no longer fit. |
-| *Import comments* | Takes over the comments of the file. |
+| *Import translation comments* | Takes over the translation comments of the file. |
+| *Import row comments* | Takes over the row comments of the file as well (Excel, CSV and text files). Off by default. |
 | *Status for imported texts without a status* | The status for translations that come without a status column. |
 
 Rows marked *Do not translate* and excluded rows stay unchanged, even if the file contains

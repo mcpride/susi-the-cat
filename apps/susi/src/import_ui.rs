@@ -29,7 +29,9 @@ pub struct ImportDialog {
     pub path: PathBuf,
     pub overwrite: bool,
     pub check_original: bool,
-    pub comments: bool,
+    pub translation_comments: bool,
+    /// Tables only: XLIFF and TMX have no row comments to import.
+    pub row_comments: bool,
     pub status: TranslationStatus,
     /// Columns of a table file; `None` for XLIFF and TMX.
     pub columns: Option<ColumnAssignment>,
@@ -43,7 +45,16 @@ impl ImportDialog {
         let d = ImportOptions::default();
         let columns = exchange::read_table(&path)?.map(|table| ColumnAssignment::new(table, p));
         let tab = if columns.as_ref().is_some_and(ColumnAssignment::needs_review) { ImportTab::Columns } else { ImportTab::Options };
-        Ok(Self { path, overwrite: d.overwrite, check_original: d.check_original, comments: d.comments, status: d.status, columns, tab })
+        Ok(Self {
+            path,
+            overwrite: d.overwrite,
+            check_original: d.check_original,
+            translation_comments: d.translation_comments,
+            row_comments: d.row_comments,
+            status: d.status,
+            columns,
+            tab,
+        })
     }
 
     /// Imports into `p`: a table with the assigned columns, other files as they are.
@@ -51,7 +62,8 @@ impl ImportDialog {
         let opts = ImportOptions {
             overwrite: self.overwrite,
             check_original: self.check_original,
-            comments: self.comments,
+            translation_comments: self.translation_comments,
+            row_comments: self.row_comments,
             status: self.status,
             ..Default::default()
         };
@@ -207,7 +219,11 @@ pub fn dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ImportDialog) -> boo
 fn options_tab(ui: &mut egui::Ui, d: &mut ImportDialog) {
     ui.add(Checkbox::new(&mut d.overwrite, t("Overwrite existing translations")));
     ui.add(Checkbox::new(&mut d.check_original, t("Skip rows whose original has changed")));
-    ui.add(Checkbox::new(&mut d.comments, t("Import comments")));
+    ui.add(Checkbox::new(&mut d.translation_comments, t("Import translation comments")));
+    // XLIFF and TMX have no row comments to import.
+    if d.columns.is_some() {
+        ui.add(Checkbox::new(&mut d.row_comments, t("Import row comments")));
+    }
     ui.horizontal(|ui| {
         ui.label(t("Status for imported texts without a status:"));
         status_combo(ui, "imp-status", &mut d.status);
@@ -270,6 +286,33 @@ mod tests {
         assert!(!c.is_detected());
         c.pairs.retain(|(col, _)| col != "0");
         assert!(!c.has_key());
+    }
+
+    /// The dialog imports translation comments and row comments separately: the translation
+    /// comments unless switched off, the row comments only when switched on.
+    #[test]
+    fn comments_are_imported_separately() {
+        let dir = std::env::temp_dir().join(format!("susi-gui-import-comments-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("import.csv");
+        let t = Table {
+            headers: ["Context", "German [de]", "German [de] Comment", "Row comment"].map(String::from).to_vec(),
+            rows: vec![["hello", "Hallo", "Frage", "Notiz"].map(String::from).to_vec()],
+        };
+        std::fs::write(&path, exchange::write_delimited(&t, ';')).unwrap();
+        let imported = |set: &dyn Fn(&mut ImportDialog)| {
+            let mut p = project();
+            let mut d = ImportDialog::new(path.clone(), &p).unwrap();
+            set(&mut d);
+            d.import(&mut p).unwrap();
+            let row = p.row(&p.find_row("hello").unwrap()).unwrap();
+            (row.translation("de").map(|t| t.comment().to_string()).unwrap_or_default(), row.note().to_string())
+        };
+        assert_eq!(imported(&|_| {}), ("Frage".into(), String::new()));
+        assert_eq!(imported(&|d| d.row_comments = true), ("Frage".into(), "Notiz".into()));
+        assert_eq!(imported(&|d| (d.translation_comments, d.row_comments) = (false, true)), (String::new(), "Notiz".into()));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

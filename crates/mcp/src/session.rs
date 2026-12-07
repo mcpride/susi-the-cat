@@ -793,9 +793,8 @@ impl Session {
         Ok(json!({ "files": files }))
     }
 
-    pub fn import(&mut self, path: &Path, langs: &[String], overwrite: bool) -> ToolResult {
-        let opts = ImportOptions { langs: langs.to_vec(), overwrite, ..Default::default() };
-        let rep = exchange::import_file(self.project_mut()?, path, &opts).map_err(err)?;
+    pub fn import(&mut self, path: &Path, opts: &ImportOptions) -> ToolResult {
+        let rep = exchange::import_file(self.project_mut()?, path, opts).map_err(err)?;
         self.dirty |= rep.updated > 0;
         let mut v = serde_json::to_value(&rep).map_err(err)?;
         v["summary"] = json!(rep.summary());

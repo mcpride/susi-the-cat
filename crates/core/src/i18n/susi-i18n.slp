@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261103155355" version="4.0.374" date="20261206184350" scan="45" scanned="20261206184350">
+<document created="20261103155355" version="4.0.374" date="20261207093520" scan="46" scanned="20261207093515">
   <lang id="en"/>
   <lang id="de"/>
   <source class="TTsvSource" name="de-core.tsv" original="en" date="20261130151951">
@@ -571,7 +571,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-cli.tsv" original="en" date="20261130114048">
+  <source class="TTsvSource" name="de-cli.tsv" original="en" date="20261207093426">
     <outputfile dir="." localized="&lt;iso&gt;-cli.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-cli.tsv" state="0" created="20261103155355">
       <row id="susi-cli {version} – Susi the CAT (SlMake compatible)" created="20261103162607" note="Help: general" notereadonly="1">
@@ -762,9 +762,13 @@
         <native>Import even if the original has changed.</native>
         <lang id="de" date="20261103155355" status="3">Auch importieren, wenn sich das Original geändert hat.</lang>
       </row>
-      <row id="Do not import comments." created="20261103155355" note="Help: tasks" notereadonly="1">
-        <native>Do not import comments.</native>
-        <lang id="de" date="20261103155355" status="3">Keine Kommentare importieren.</lang>
+      <row id="Import translation comments: 0 = no, 1 = yes (default)" state="0" created="20261207093515" note="Help: tasks" notereadonly="1">
+        <native>Import translation comments: 0 = no, 1 = yes (default)</native>
+        <lang id="de" date="20261207093515" status="3">Übersetzungskommentare importieren: 0 = nein, 1 = ja (Standard)</lang>
+      </row>
+      <row id="Import row comments (.xlsx, .csv, .txt): 0 = no (default), 1 = yes" state="0" created="20261207093515" note="Help: tasks" notereadonly="1">
+        <native>Import row comments (.xlsx, .csv, .txt): 0 = no (default), 1 = yes</native>
+        <lang id="de" date="20261207093515" status="3">Zeilenkommentare importieren (.xlsx, .csv, .txt): 0 = nein (Standard), 1 = ja</lang>
       </row>
       <row id="Fills empty cells with pseudo translations (Column | Pseudo translation).\nUnknown languages are added as pseudo languages." created="20261103155355" note="Help: tasks" notereadonly="1">
         <native>Fills empty cells with pseudo translations (Column | Pseudo translation).#lUnknown languages are added as pseudo languages.</native>
@@ -1392,7 +1396,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261206184233">
+  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261207093426">
     <outputfile dir="." localized="&lt;iso&gt;-gui.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-gui.tsv" state="0" created="20261103155355">
       <row id="Information" created="20261103155355" note="Application, log" notereadonly="1">
@@ -2299,9 +2303,13 @@
         <native>Skip rows whose original has changed</native>
         <lang id="de" date="20261103155355" status="3">Zeilen mit geändertem Original überspringen</lang>
       </row>
-      <row id="Import comments" created="20261103155355" note="Dialogs" notereadonly="1">
-        <native>Import comments</native>
-        <lang id="de" date="20261103155355" status="3">Kommentare importieren</lang>
+      <row id="Import translation comments" state="0" created="20261207093515" note="Dialogs" notereadonly="1">
+        <native>Import translation comments</native>
+        <lang id="de" date="20261207093515" status="3">Übersetzungskommentare importieren</lang>
+      </row>
+      <row id="Import row comments" state="0" created="20261207093515" note="Dialogs" notereadonly="1">
+        <native>Import row comments</native>
+        <lang id="de" date="20261207093515" status="3">Zeilenkommentare importieren</lang>
       </row>
       <row id="Status for imported texts without a status:" created="20261103155355" note="Dialogs" notereadonly="1">
         <native>Status for imported texts without a status:</native>

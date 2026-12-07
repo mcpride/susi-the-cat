@@ -236,7 +236,8 @@
 	Import	Importieren
 	Overwrite existing translations	Vorhandene Übersetzungen überschreiben
 	Skip rows whose original has changed	Zeilen mit geändertem Original überspringen
-	Import comments	Kommentare importieren
+	Import translation comments	Übersetzungskommentare importieren
+	Import row comments	Zeilenkommentare importieren
 	Status for imported texts without a status:	Status für importierte Texte ohne Statusangabe:
 	Columns	Spalten
 	Connect each column of the file to the field it is imported into: click the one, then the other. Columns without a connection are not imported.	Verbinden Sie jede Spalte der Datei mit dem Feld, in das sie importiert wird: erst das eine anklicken, dann das andere. Spalten ohne Verbindung werden nicht importiert.
