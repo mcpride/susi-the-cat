@@ -334,6 +334,8 @@ pub struct SusiApp {
     pub watch: crate::watch::FileWatch,
     /// The animated cat top right.
     pub mascot: crate::mascot::Mascot,
+    /// What the toolbar measured in the last frame: by it, its groups break into rows.
+    pub toolbar: crate::panels::ToolbarLayout,
     title: String,
 }
 
@@ -390,6 +392,7 @@ impl SusiApp {
             help_area: Default::default(),
             watch: Default::default(),
             mascot: Default::default(),
+            toolbar: Default::default(),
             title: String::new(),
         };
         app.apply_theme(ctx);

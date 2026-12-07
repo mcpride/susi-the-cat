@@ -51,6 +51,9 @@ start. Susi remembers the arrangement for the next start.
 If the project is part of a prepared git working copy, the toolbar also shows the buttons of the
 [git workflow](git-workflow.md).
 
+If the window is too narrow for all buttons, the toolbar continues in further rows. Buttons that
+belong together stay in one row.
+
 ## The status bar
 
 - `12 / 340`: the selected row and the number of rows shown.

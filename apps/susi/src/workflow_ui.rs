@@ -496,12 +496,8 @@ pub fn menu(app: &SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>) {
     });
 }
 
-/// Toolbar buttons (only for configured working copies).
+/// Toolbar buttons: a group of the toolbar, which shows it only for configured working copies.
 pub fn toolbar(app: &SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>) {
-    if app.workflow.is_none() {
-        return;
-    }
-    ui.separator();
     let idle = !busy(app);
     let buttons = [
         ("📥", t("Get"), t("Get translation project: latest version from the server"), Command::FetchDialog),

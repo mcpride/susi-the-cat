@@ -350,7 +350,7 @@ lives in one struct, `SusiApp` (`app.rs`); the UI is re-rendered from that state
 | `theme.rs`       | Look: the elegance theme chosen in the settings for the light and the dark variant (`light_theme`: frost or paper, `dark_theme`: slate or charcoal), made compact for dense sheets; the options preview it |
 | `help.rs`        | Context help: `F1` maps the open dialog or the pointed pane (output tab) to a page of the user guide (`docs/user`), local guide first, then online |
 | `app.rs`         | `SusiApp` state: project, TM, selection, filter, sort, log, issues, dialogs, settings |
-| `panels.rs`      | Menu bar, toolbar, project tree, filter panel, status bar; the row and column commands shared with the context menus |
+| `panels.rs`      | Menu bar, toolbar (in a narrow window its groups break into further rows, by the widths measured in the last frame), project tree, filter panel, status bar; the row and column commands shared with the context menus |
 | `dock.rs`        | Body of the window: an `elegance::Dock` of panes (`Pane`: tree, sheet, filter, each `BottomTab`), default layout, reopening closed panes, layout saved in `window.ron` |
 | `grid.rs`        | Translation sheet with its toolbar: columns, in-cell editing, sorting, column widths, context menus of cells and column headers |
 | `bottom.rs`      | Tabs of the output area: output, validation, search, statistics, comments, editor with TM suggestions |

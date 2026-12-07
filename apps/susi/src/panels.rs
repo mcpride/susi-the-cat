@@ -1,5 +1,7 @@
 //! Window layout: menu bar and toolbar (with the cat, see `mascot`), the dock (see `dock`) with project tree and filter bar, and status bar.
 
+use std::ops::Range;
+
 use egui::{Color32, RichText};
 use elegance::{Accent, Badge, BadgeTone, Button, Callout, CalloutTone, Checkbox};
 use susi_core::filter::SearchIn;
@@ -39,23 +41,49 @@ pub fn show(app: &mut SusiApp, ui: &mut egui::Ui) {
     egui::CentralPanel::default().frame(frame).show(ui, |ui| crate::dock::show(app, ui));
 }
 
-/// Menu bar and toolbar, separated by a line, and right of both the cat (square, as high as both).
+/// Menu bar and toolbar, separated by a line, and right of them the cat: square, as high as the
+/// menu bar and the first row of the toolbar. Groups of the toolbar that do not fit beside the cat
+/// go to further rows below, which have the width of the window.
 fn header(app: &mut SusiApp, ui: &mut egui::Ui) {
     let full = ui.available_rect_before_wrap();
-    // The side length of the cat is the height of the bars: known from the last frame.
+    // The side length of the cat is the height of the bars beside it: known from the last frame.
     let bars_rect = full.with_max_x(full.right() - app.mascot.side(ui) - ui.spacing().item_spacing.x);
     let mut bars = ui.new_child(egui::UiBuilder::new().max_rect(bars_rect).layout(egui::Layout::top_down(egui::Align::Min)));
-    // A narrow window cuts the toolbar off instead of letting it run under the cat. Only at the
+    // A group wider than the first row is cut off instead of running under the cat. Only at the
     // side: the panel's margin below the toolbar takes the outline of a hovered or pressed control.
     bars.shrink_clip_rect(egui::Rect::from_x_y_ranges(bars_rect.x_range(), ui.clip_rect().y_range()));
     // As before as two panels: 2 points margin above and below the line.
     bars.spacing_mut().item_spacing.y = 0.0;
     menu_bar(app, &mut bars);
     bars.add(egui::Separator::default().spacing(5.0));
-    toolbar(app, &mut bars);
-    let height = bars.min_rect().height();
-    ui.advance_cursor_after_rect(full.with_max_y(full.top() + height));
-    let cat = egui::Rect::from_min_size(egui::pos2(full.right() - height, full.top()), egui::Vec2::splat(height));
+
+    let groups = tool_groups(app);
+    let spacing = ui.spacing().item_spacing;
+    let rows = app.toolbar.rows(&groups, spacing.x, bars_rect.width(), full.width());
+    // Every row is as high as the highest one of the last frame: the cat beside the first row
+    // keeps its size, whatever groups that row has.
+    let row_height = std::mem::take(&mut app.toolbar.row_height);
+    let mut acts = Vec::new();
+    toolbar_row(app, &mut bars, &mut acts, &groups[rows[0].clone()], row_height);
+    let side = bars.min_rect().height();
+    let mut bottom = full.top() + side;
+    if rows.len() > 1 {
+        let below = full.with_min_y(bottom + spacing.y);
+        let mut more = ui.new_child(egui::UiBuilder::new().id_salt("toolbar-rows").max_rect(below).layout(egui::Layout::top_down(egui::Align::Min)));
+        for row in &rows[1..] {
+            toolbar_row(app, &mut more, &mut acts, &groups[row.clone()], row_height);
+        }
+        bottom = more.min_rect().bottom();
+    }
+    if app.toolbar.rows(&groups, spacing.x, bars_rect.width(), full.width()) != rows || app.toolbar.row_height != row_height {
+        // The rows follow what the last frame measured (nothing in the first one): the groups
+        // have changed since, for example with the language of the user interface.
+        ui.ctx().request_repaint();
+    }
+    app.actions.extend(acts);
+
+    ui.advance_cursor_after_rect(full.with_max_y(bottom));
+    let cat = egui::Rect::from_min_size(egui::pos2(full.right() - side, full.top()), egui::Vec2::splat(side));
     crate::mascot::show(app, ui, cat);
 }
 
@@ -373,31 +401,128 @@ fn tool(ui: &mut egui::Ui, acts: &mut Vec<Action>, text: &str, hint: &str, a: Ac
     }
 }
 
-fn toolbar(app: &mut SusiApp, ui: &mut egui::Ui) {
-    let mut acts = Vec::new();
-    ui.horizontal(|ui| {
-        tool(ui, &mut acts, "🗋", &format!("{} (Ctrl+N)", t("New project")), Action::New);
-        tool(ui, &mut acts, "🗁", &format!("{} (Ctrl+O)", t("Open project")), Action::Open);
-        tool(ui, &mut acts, "💾", &format!("{} (Ctrl+S)", t("Save")), Action::Save);
-        ui.separator();
-        tool(ui, &mut acts, &format!("➕ {}", t("Source")), t("Add source"), Action::AddSource);
-        tool(ui, &mut acts, &format!("⟳ {}", t("Scan")), &format!("{} (F5)", t("Scan sources")), Action::Scan);
-        tool(ui, &mut acts, &format!("🔨 {}", t("Build")), &format!("{} (F9)", t("Build localized files")), Action::Build);
-        ui.separator();
-        ui.label(t("Language:"));
-        language_combo(app, ui);
-        if ui.selectable_label(app.all_langs, t("All languages")).on_hover_text(t("Show all languages side by side or only the selected language")).clicked() {
-            app.all_langs = !app.all_langs;
-            app.rows_stale = true;
+/// A group of the toolbar: its controls stay together in one row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ToolGroup {
+    Project,
+    Sources,
+    Language,
+    Tools,
+    /// The git workflow, only for configured working copies.
+    Workflow,
+}
+
+impl ToolGroup {
+    const COUNT: usize = 5;
+}
+
+/// The groups of the toolbar from left to right.
+fn tool_groups(app: &SusiApp) -> Vec<ToolGroup> {
+    let mut groups = vec![ToolGroup::Project, ToolGroup::Sources, ToolGroup::Language, ToolGroup::Tools];
+    if app.workflow.is_some() {
+        groups.push(ToolGroup::Workflow);
+    }
+    groups
+}
+
+/// What the toolbar measured when it was drawn last. In the next frame its groups break into rows
+/// by these widths: they are only known once the groups are drawn.
+#[derive(Default)]
+pub struct ToolbarLayout {
+    /// Width of each group in points (0: not drawn yet).
+    widths: [f32; ToolGroup::COUNT],
+    /// Width of the line between two groups (0: none drawn yet).
+    separator: f32,
+    /// Height of the highest row, before the rows are made equally high.
+    row_height: f32,
+}
+
+impl ToolbarLayout {
+    /// The rows of `groups`: the first one is `first` points wide, the rows below `other`.
+    /// `spacing` lies between two controls.
+    fn rows(&self, groups: &[ToolGroup], spacing: f32, first: f32, other: f32) -> Vec<Range<usize>> {
+        let widths: Vec<f32> = groups.iter().map(|g| self.widths[*g as usize]).collect();
+        break_rows(&widths, self.separator + 2.0 * spacing, first, other)
+    }
+}
+
+/// Breaks groups of the given widths into rows: a group that does not fit behind the groups of
+/// its row starts the next one. `gap` lies between two groups of a row; the first row is `first`
+/// wide, the rows below `other`. A group wider than its row has it to itself.
+fn break_rows(widths: &[f32], gap: f32, first: f32, other: f32) -> Vec<Range<usize>> {
+    let mut rows = Vec::new();
+    let mut start = 0;
+    let mut used = 0.0;
+    for (i, &width) in widths.iter().enumerate() {
+        if i == start {
+            used = width;
+            continue;
         }
-        ui.separator();
-        tool(ui, &mut acts, &format!("✔ {}", t("Validate")), t("Validate translations"), Action::Validate { missing: false });
-        tool(ui, &mut acts, "🗄 TM", t("Translate with translation memory"), Action::TmTranslate);
-        tool(ui, &mut acts, "🌐 DeepL", t("Translate with DeepL"), Action::DeeplTranslate);
-        tool(ui, &mut acts, "📊", t("Statistics"), Action::Statistics);
-        crate::workflow_ui::toolbar(app, ui, &mut acts);
+        let available = if rows.is_empty() { first } else { other };
+        if used + gap + width > available {
+            rows.push(start..i);
+            start = i;
+            used = width;
+        } else {
+            used += gap + width;
+        }
+    }
+    rows.push(start..widths.len());
+    rows
+}
+
+/// Where the tests find the rectangles of the toolbar's rows: of all frames, one after the other.
+pub(crate) const TOOLBAR_ROWS: &str = "toolbar-rows";
+
+/// One row of the toolbar: `groups` with a line between them, at least `height` points high.
+/// Remembers how wide the groups are and how high the row is by itself.
+fn toolbar_row(app: &mut SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>, groups: &[ToolGroup], height: f32) {
+    let row = ui.horizontal(|ui| {
+        for (i, &group) in groups.iter().enumerate() {
+            if i > 0 {
+                app.toolbar.separator = ui.separator().rect.width();
+            }
+            let left = ui.cursor().left();
+            tool_group(app, ui, acts, group);
+            app.toolbar.widths[group as usize] = ui.min_rect().right() - left;
+        }
+        app.toolbar.row_height = app.toolbar.row_height.max(ui.min_rect().height());
+        ui.set_min_height(height);
     });
-    app.actions.extend(acts);
+    if cfg!(test) {
+        ui.ctx().data_mut(|data| data.get_temp_mut_or_default::<Vec<egui::Rect>>(egui::Id::unique(TOOLBAR_ROWS)).push(row.response.rect));
+    }
+}
+
+fn tool_group(app: &mut SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>, group: ToolGroup) {
+    match group {
+        ToolGroup::Project => {
+            tool(ui, acts, "🗋", &format!("{} (Ctrl+N)", t("New project")), Action::New);
+            tool(ui, acts, "🗁", &format!("{} (Ctrl+O)", t("Open project")), Action::Open);
+            tool(ui, acts, "💾", &format!("{} (Ctrl+S)", t("Save")), Action::Save);
+        }
+        ToolGroup::Sources => {
+            tool(ui, acts, &format!("➕ {}", t("Source")), t("Add source"), Action::AddSource);
+            tool(ui, acts, &format!("⟳ {}", t("Scan")), &format!("{} (F5)", t("Scan sources")), Action::Scan);
+            tool(ui, acts, &format!("🔨 {}", t("Build")), &format!("{} (F9)", t("Build localized files")), Action::Build);
+        }
+        ToolGroup::Language => {
+            ui.label(t("Language:"));
+            language_combo(app, ui);
+            let hint = t("Show all languages side by side or only the selected language");
+            if ui.selectable_label(app.all_langs, t("All languages")).on_hover_text(hint).clicked() {
+                app.all_langs = !app.all_langs;
+                app.rows_stale = true;
+            }
+        }
+        ToolGroup::Tools => {
+            tool(ui, acts, &format!("✔ {}", t("Validate")), t("Validate translations"), Action::Validate { missing: false });
+            tool(ui, acts, "🗄 TM", t("Translate with translation memory"), Action::TmTranslate);
+            tool(ui, acts, "🌐 DeepL", t("Translate with DeepL"), Action::DeeplTranslate);
+            tool(ui, acts, "📊", t("Statistics"), Action::Statistics);
+        }
+        ToolGroup::Workflow => crate::workflow_ui::toolbar(app, ui, acts),
+    }
 }
 
 fn language_combo(app: &mut SusiApp, ui: &mut egui::Ui) {
@@ -643,4 +768,46 @@ pub fn filter_panel(app: &mut SusiApp, ui: &mut egui::Ui) {
             app.rows_stale = true;
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::break_rows;
+
+    /// Five groups, 20 points apart: 1200 points in one row.
+    const WIDTHS: [f32; 5] = [90.0, 220.0, 360.0, 250.0, 200.0];
+
+    /// The number of groups in each row, for groups 20 points apart. Every group is in one row, in its order.
+    fn rows(widths: &[f32], first: f32, other: f32) -> Vec<usize> {
+        let rows = break_rows(widths, 20.0, first, other);
+        assert_eq!((rows[0].start, rows[rows.len() - 1].end), (0, widths.len()), "{rows:?}");
+        assert!(rows.windows(2).all(|r| r[0].end == r[1].start), "{rows:?}");
+        rows.iter().map(|r| r.len()).collect()
+    }
+
+    #[test]
+    fn groups_that_do_not_fit_start_the_next_row() {
+        assert_eq!(rows(&WIDTHS, 1200.0, 1200.0), [5]);
+        assert_eq!(rows(&WIDTHS, 1199.0, 1199.0), [4, 1]);
+        assert_eq!(rows(&WIDTHS, 600.0, 600.0), [2, 1, 2]);
+    }
+
+    #[test]
+    fn rows_below_the_first_have_their_own_width() {
+        assert_eq!(rows(&WIDTHS, 600.0, 1000.0), [2, 3]);
+        assert_eq!(rows(&WIDTHS, 700.0, 760.0), [2, 2, 1]);
+    }
+
+    #[test]
+    fn a_group_wider_than_its_row_has_it_to_itself() {
+        assert_eq!(rows(&WIDTHS, 50.0, 100.0), [1, 1, 1, 1, 1]);
+        assert_eq!(rows(&[400.0, 50.0, 50.0], 100.0, 200.0), [1, 2]);
+    }
+
+    /// Before the first frame no group is measured: they are drawn in one row.
+    #[test]
+    fn groups_without_a_width_stay_in_one_row() {
+        assert_eq!(rows(&[0.0; 4], 300.0, 300.0), [4]);
+        assert_eq!(rows(&[], 300.0, 300.0), [0]);
+    }
 }
