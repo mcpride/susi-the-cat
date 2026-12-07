@@ -59,6 +59,9 @@ columns of the file with their first values, on the right the fields of the proj
 connects a column with the field it is imported into. Susi draws the lines for the column headers
 it recognizes. Columns without a line are not imported.
 
+Columns with translation comments or row comments get their line only while the option to import
+them is on. If you connect such a column yourself, Susi switches the option on.
+
 - To connect a column, click it and then click the field, or the other way round.
 - To connect a column with another field, click the column or its field: the line comes loose and
   follows the mouse pointer. Then click the new partner.

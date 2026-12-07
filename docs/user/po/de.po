@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Susi the CAT – User guide\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-12-07 09:36+0100\n"
+"PO-Revision-Date: 2026-12-07 09:54+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -3531,6 +3531,13 @@ msgid ""
 "imported into. Susi draws the lines for the column headers it recognizes. "
 "Columns without a line are not imported."
 msgstr "Bei Excel-, CSV- und Textdateien hat der Dialog einen zweiten Reiter, _Spalten_. Links zeigt er die Spalten der Datei mit ihren ersten Werten, rechts die Felder des Projekts. Eine Linie verbindet eine Spalte mit dem Feld, in das sie importiert wird. Für die Spaltenüberschriften, die Susi erkennt, zieht Susi die Linien selbst. Spalten ohne Linie werden nicht importiert."
+
+#: src/exchange.md
+msgid ""
+"Columns with translation comments or row comments get their line only while "
+"the option to import them is on. If you connect such a column yourself, Susi "
+"switches the option on."
+msgstr "Spalten mit Übersetzungskommentaren oder Zeilenkommentaren erhalten ihre Linie nur, solange die Option für ihren Import eingeschaltet ist. Wenn Sie eine solche Spalte selbst verbinden, schaltet Susi die Option ein."
 
 #: src/exchange.md
 msgid ""

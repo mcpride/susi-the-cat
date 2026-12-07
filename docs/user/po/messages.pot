@@ -3535,6 +3535,13 @@ msgstr ""
 
 #: src/exchange.md
 msgid ""
+"Columns with translation comments or row comments get their line only while "
+"the option to import them is on. If you connect such a column yourself, Susi "
+"switches the option on."
+msgstr ""
+
+#: src/exchange.md
+msgid ""
 "To connect a column, click it and then click the field, or the other way "
 "round."
 msgstr ""
