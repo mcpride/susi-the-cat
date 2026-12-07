@@ -34,6 +34,22 @@ translator or an agency, and import the translated file again.
 Tell the translators to keep the columns *Source*, *Context* and *Original* unchanged: Susi needs
 them to find the rows again.
 
+### Arranging the columns
+
+For Excel, CSV and text files the dialog has a second tab, *Columns*. It lists the columns the
+file gets with the options you chose, from the first to the last. Each entry shows the column and,
+below it, its header in the file.
+
+- To move a column, drag it by the handle on its left to its new place. Near the upper or lower
+  edge the list scrolls.
+- `Esc` cancels a move you started.
+- *Restore default order* brings back the order Susi uses by default.
+
+A column you switch on later takes its place next to the columns it belongs to, for example the
+status of a language behind its translation. Screenshot columns always come last. Susi remembers
+the order for the next export. The import finds the columns by their headers, whatever their
+order.
+
 ## Importing
 
 Choose *File › Import…* and select the translated file. Then decide:

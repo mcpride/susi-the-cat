@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261103155355" version="4.0.374" date="20261207093520" scan="46" scanned="20261207093515">
+<document created="20261103155355" version="4.0.374" date="20261207113922" scan="47" scanned="20261207113922">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261130151951">
+  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261207100230">
     <outputfile dir="." localized="&lt;iso&gt;-core.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-core.tsv" state="0" created="20261103155355">
       <row id="Not translated" created="20261103155355" note="Status" notereadonly="1">
@@ -571,7 +571,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-cli.tsv" original="en" date="20261207093426">
+  <source class="TTsvSource" name="de-cli.tsv" original="en" date="20261207101537">
     <outputfile dir="." localized="&lt;iso&gt;-cli.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-cli.tsv" state="0" created="20261103155355">
       <row id="susi-cli {version} – Susi the CAT (SlMake compatible)" created="20261103162607" note="Help: general" notereadonly="1">
@@ -1396,7 +1396,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261207093426">
+  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261207113800">
     <outputfile dir="." localized="&lt;iso&gt;-gui.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-gui.tsv" state="0" created="20261103155355">
       <row id="Information" created="20261103155355" note="Application, log" notereadonly="1">
@@ -2290,6 +2290,22 @@
       <row id="As the user interface ({lang})" created="20261116220944" note="Dialogs" notereadonly="1">
         <native>As the user interface ({lang})</native>
         <lang id="de" date="20261116220944" status="3">Wie die Benutzeroberfläche ({lang})</lang>
+      </row>
+      <row id="The columns of the file in their order. To move a column, drag it by the handle on its left." state="0" created="20261207113922" note="Dialogs" notereadonly="1">
+        <native>The columns of the file in their order. To move a column, drag it by the handle on its left.</native>
+        <lang id="de" date="20261207113922" status="3">Die Spalten der Datei in ihrer Reihenfolge. Um eine Spalte zu verschieben, ziehen Sie sie am Griff links.</lang>
+      </row>
+      <row id="Column header: {header}" state="0" created="20261207113922" note="Dialogs" notereadonly="1">
+        <native>Column header: {header}</native>
+        <lang id="de" date="20261207113922" status="3">Spaltenüberschrift: {header}</lang>
+      </row>
+      <row id="The screenshot columns always follow at the end." state="0" created="20261207113922" note="Dialogs" notereadonly="1">
+        <native>The screenshot columns always follow at the end.</native>
+        <lang id="de" date="20261207113922" status="3">Die Screenshot-Spalten folgen immer am Ende.</lang>
+      </row>
+      <row id="Restore default order" state="0" created="20261207113922" note="Dialogs" notereadonly="1">
+        <native>Restore default order</native>
+        <lang id="de" date="20261207113922" status="3">Standardreihenfolge wiederherstellen</lang>
       </row>
       <row id="Import" created="20261103155355" note="Dialogs" notereadonly="1">
         <native>Import</native>

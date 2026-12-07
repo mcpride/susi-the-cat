@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use susi_core::exchange::{ExportOptions, ScreenshotExport};
+use susi_core::exchange::ExportOptions;
 use susi_core::i18n::{t, trn};
 use susi_core::model::{NodeRef, Project, RowRef};
 use susi_core::sds::Scope as ValidationScope;
@@ -13,8 +13,9 @@ use susi_core::{ops, pseudo, slp, stats};
 
 use crate::app::{BottomTab, Nav, SusiApp};
 use crate::dialogs::{
-    ClearColumnDialog, CopyDialog, Dialog, ExcludedDialog, ExportDialog, PseudoDialog, RowPropsDialog, SettingsDialog, SettingsTab, SourcePropsDialog, TmDialog,
+    ClearColumnDialog, CopyDialog, Dialog, ExcludedDialog, PseudoDialog, RowPropsDialog, SettingsDialog, SettingsTab, SourcePropsDialog, TmDialog,
 };
+use crate::export_ui::ExportDialog;
 use crate::import_ui::ImportDialog;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -838,52 +839,28 @@ impl SusiApp {
         self.open_export_dialog(if path.extension().is_none() { path.with_extension("xlsx") } else { path });
     }
 
-    /// Opens the export dialog for `path`: the default options, and the label language and
-    /// screenshot mode as remembered in the settings (English labels unless chosen otherwise).
+    /// Opens the export dialog for `path`: the default options, and the label language, the
+    /// screenshot mode and the order of the columns as remembered in the settings (English labels
+    /// and the default order unless chosen otherwise).
     pub(crate) fn open_export_dialog(&mut self, path: PathBuf) {
-        let langs = self.project.as_ref().map(Project::language_ids).unwrap_or_default().into_iter().map(|l| (l, true)).collect();
-        let d = ExportOptions::default();
-        self.dialog = Some(Dialog::Export(ExportDialog {
-            path,
-            langs,
-            only_view: false,
-            original_column: d.original_column,
-            status_columns: d.status_columns,
-            comment_columns: d.comment_columns,
-            row_status_column: d.row_status_column,
-            row_comment_column: d.row_comment_column,
-            max_chars_column: d.max_chars_column,
-            include_locked: d.include_locked,
-            label_lang: self.settings.export_label_lang(),
-            screenshots: ScreenshotExport::from_keyword(&self.settings.export_screenshots).unwrap_or_default(),
-        }));
+        let langs = self.project.as_ref().map(Project::language_ids).unwrap_or_default();
+        self.dialog = Some(Dialog::Export(ExportDialog::new(path, langs, &self.settings)));
     }
 
     pub fn export(&mut self, d: &ExportDialog) {
-        // Remembered: exports for the same translators usually need the same language.
+        // Remembered: exports for the same translators usually need the same language and layout.
         let shots = d.screenshots.keyword();
-        if self.settings.export_label_lang() != d.label_lang || self.settings.export_screenshots != shots {
-            self.settings.set_export_label_lang(d.label_lang);
-            self.settings.export_screenshots = shots.to_string();
-            let _ = self.settings.save();
+        let s = &mut self.settings;
+        if s.export_label_lang() != d.label_lang || s.export_screenshots != shots || s.export_column_order() != d.column_order {
+            s.set_export_label_lang(d.label_lang);
+            s.export_screenshots = shots.to_string();
+            s.set_export_column_order(&d.column_order);
+            let _ = s.save();
         }
         let Some(p) = &self.project else {
             return;
         };
-        let opts = ExportOptions {
-            langs: d.langs.iter().filter(|(_, on)| *on).map(|(l, _)| l.clone()).collect(),
-            rows: d.only_view.then(|| self.rows.clone()),
-            original_column: d.original_column,
-            status_columns: d.status_columns,
-            comment_columns: d.comment_columns,
-            row_status_column: d.row_status_column,
-            row_comment_column: d.row_comment_column,
-            max_chars_column: d.max_chars_column,
-            include_locked: d.include_locked,
-            label_lang: d.label_lang,
-            screenshots: d.screenshots,
-            ..Default::default()
-        };
+        let opts = ExportOptions { rows: d.only_view.then(|| self.rows.clone()), ..d.options() };
         match susi_core::exchange::export_file(p, &d.path, &opts, self.shots.as_ref()) {
             Ok(files) => {
                 for f in files {

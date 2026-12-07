@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261207103422" scan="27" scanned="20261207103411">
+<document created="20261123194613" version="4.0.374" date="20261207115510" scan="29" scanned="20261207115510">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TPoSource" name="po\messages.pot" original="en" date="20261207103252" compile="0">
+  <source class="TPoSource" name="po\messages.pot" original="en" date="20261207115435" compile="0">
     <outputfile dir="." localized="&lt;iso&gt;.po"/>
     <node class="TPoNode" name="messages.pot" state="0" created="20261123194613">
       <row id="##Last-Translator" created="20261123194613" excluded="1">
@@ -2742,6 +2742,30 @@
       <row id="Tell the translators to keep the columns _Source_, _Context_ and _Original_ unchanged: Susi needs them to find the rows again." created="20261123194613" note="src/exchange.md" notereadonly="1">
         <native>Tell the translators to keep the columns _Source_, _Context_ and _Original_ unchanged: Susi needs them to find the rows again.</native>
         <lang id="de" date="20261123194651">Bitten Sie die Übersetzer, die Spalten _Quelle_, _Kontext_ und _Original_ nicht zu verändern: Susi braucht sie, um die Zeilen wiederzufinden.</lang>
+      </row>
+      <row id="Arranging the columns" state="0" created="20261207114157" note="src/exchange.md" notereadonly="1">
+        <native>Arranging the columns</native>
+        <lang id="de" date="20261207114222" status="3">Spalten anordnen</lang>
+      </row>
+      <row id="For Excel, CSV and text files the dialog has a second tab, _Columns_. It lists the columns the file gets with the options you chose, from the first to the last. Each entry shows the column and, below it, its header in the file." state="0" created="20261207114157" note="src/exchange.md" notereadonly="1">
+        <native>For Excel, CSV and text files the dialog has a second tab, _Columns_. It lists the columns the file gets with the options you chose, from the first to the last. Each entry shows the column and, below it, its header in the file.</native>
+        <lang id="de" date="20261207114222" status="3">Bei Excel-, CSV- und Textdateien hat der Dialog einen zweiten Reiter, _Spalten_. Er listet die Spalten auf, die die Datei mit den gewählten Optionen erhält, von der ersten bis zur letzten. Jeder Eintrag zeigt die Spalte und darunter ihre Spaltenüberschrift in der Datei.</lang>
+      </row>
+      <row id="To move a column, drag it by the handle on its left to its new place. Near the upper or lower edge the list scrolls." state="0" created="20261207114157" note="src/exchange.md" notereadonly="1">
+        <native>To move a column, drag it by the handle on its left to its new place. Near the upper or lower edge the list scrolls.</native>
+        <lang id="de" date="20261207114222" status="3">Um eine Spalte zu verschieben, ziehen Sie sie am Griff links an ihren neuen Platz. Am oberen oder unteren Rand blättert die Liste weiter.</lang>
+      </row>
+      <row id="`Esc` cancels a move you started." state="0" created="20261207114157" note="src/exchange.md" notereadonly="1">
+        <native>`Esc` cancels a move you started.</native>
+        <lang id="de" date="20261207114222" status="3">`Esc` bricht ein begonnenes Verschieben ab.</lang>
+      </row>
+      <row id="_Restore default order_ brings back the order Susi uses by default." state="0" created="20261207114157" note="src/exchange.md" notereadonly="1">
+        <native>_Restore default order_ brings back the order Susi uses by default.</native>
+        <lang id="de" date="20261207114222" status="3">_Standardreihenfolge wiederherstellen_ stellt die Reihenfolge wieder her, die Susi standardmäßig verwendet.</lang>
+      </row>
+      <row id="A column you switch on later takes its place next to the columns it belongs to, for example the status of a language behind its translation. Screenshot columns always come last. Susi remembers the order for the next export. The import finds the columns by their headers, whatever their order." state="0" created="20261207115510" note="src/exchange.md" notereadonly="1">
+        <native>A column you switch on later takes its place next to the columns it belongs to, for example the status of a language behind its translation. Screenshot columns always come last. Susi remembers the order for the next export. The import finds the columns by their headers, whatever their order.</native>
+        <lang id="de" date="20261207115510" status="3">Eine Spalte, die Sie später einschalten, erhält ihren Platz bei den Spalten, zu denen sie gehört, zum Beispiel der Status einer Sprache hinter ihrer Übersetzung. Screenshot-Spalten stehen immer am Ende. Susi merkt sich die Reihenfolge für den nächsten Export. Der Import findet die Spalten anhand ihrer Überschriften, unabhängig von ihrer Reihenfolge.</lang>
       </row>
       <row id="Importing" created="20261123194613" note="src/exchange.md" notereadonly="1">
         <native>Importing</native>

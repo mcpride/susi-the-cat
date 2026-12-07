@@ -4,7 +4,6 @@ use std::path::PathBuf;
 
 use elegance::{Accent, Button, Callout, CalloutTone, Checkbox, TabBar};
 use susi_core::custom_data::Excluded;
-use susi_core::exchange::{ExchangeFormat, ScreenshotExport};
 use susi_core::formats::po::PoOptions;
 use susi_core::formats::properties::PropertiesEncoding;
 use susi_core::i18n::{Lang, t, trn};
@@ -21,6 +20,7 @@ use crate::actions::Action;
 use crate::app::SusiApp;
 use crate::chat_ui::ChatDialog;
 use crate::deepl_ui::{self, DeeplDialog, KeyState};
+use crate::export_ui::ExportDialog;
 use crate::import_ui::ImportDialog;
 use crate::workflow_ui::{self, FetchDialog, PublishDialog, SaveDialog, TokenDialog};
 
@@ -50,24 +50,6 @@ pub struct RowPropsDialog {
     pub excluded: bool,
     pub marked: bool,
     pub status: RowStatus,
-}
-
-pub struct ExportDialog {
-    pub path: PathBuf,
-    pub langs: Vec<(String, bool)>,
-    pub only_view: bool,
-    pub original_column: bool,
-    pub status_columns: bool,
-    /// A translation comment column for every language.
-    pub comment_columns: bool,
-    pub row_status_column: bool,
-    pub row_comment_column: bool,
-    pub max_chars_column: bool,
-    pub include_locked: bool,
-    /// UI language of headers and status values (tables only): `None` = user interface language.
-    pub label_lang: Option<Lang>,
-    /// Screenshots of the exported rows.
-    pub screenshots: ScreenshotExport,
 }
 
 pub struct TmDialog {
@@ -170,7 +152,7 @@ pub struct ExcludedDialog {
 }
 
 /// Minimum width of the dialogs.
-const DIALOG_WIDTH: f32 = 460.0;
+pub(crate) const DIALOG_WIDTH: f32 = 460.0;
 
 /// Shows the open dialog (if any).
 pub fn show(app: &mut SusiApp, ctx: &egui::Context) {
@@ -188,7 +170,7 @@ pub fn show(app: &mut SusiApp, ctx: &egui::Context) {
             Dialog::SourceProps(s) => source_props(app, ui, s),
             Dialog::RemoveSource(i) => remove_source(app, ui, *i),
             Dialog::RowProps(r) => row_props(app, ui, r),
-            Dialog::Export(e) => export(app, ui, e),
+            Dialog::Export(e) => crate::export_ui::dialog(app, ui, e),
             Dialog::Import(i) => crate::import_ui::dialog(app, ui, i),
             Dialog::TmTranslate(t) => tm_translate(app, ui, t),
             Dialog::Deepl(d) => deepl_ui::translate_dialog(app, ui, d),
@@ -588,127 +570,6 @@ fn row_props(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut RowPropsDialog) -> bo
         Some(false) => true,
         None => false,
     }
-}
-
-fn export(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ExportDialog) -> bool {
-    ui.heading(t("Export"));
-    ui.label(susi_core::tf!("File: {path}", path = d.path.display()));
-    ui.label(t("The format is determined by the file extension (xlsx, csv, txt, xlf, tmx)."));
-    ui.separator();
-    export_languages(ui, &mut d.langs);
-    ui.separator();
-    let table = matches!(ExchangeFormat::from_path(&d.path), Some(ExchangeFormat::Excel | ExchangeFormat::Csv | ExchangeFormat::Text));
-    ui.add(Checkbox::new(&mut d.only_view, susi_core::tf!("Only rows of the current view ({count})", count = app.rows.len())));
-    ui.add(Checkbox::new(&mut d.original_column, t("\"Original\" column")));
-    // XLIFF always contains the original.
-    if table && !d.original_column {
-        ui.weak(t("Without the original, an import cannot recognize changed originals."));
-    }
-    ui.add(Checkbox::new(&mut d.status_columns, t("Status columns")));
-    ui.add(Checkbox::new(&mut d.comment_columns, t("Translation comment columns")));
-    ui.add(Checkbox::new(&mut d.row_status_column, t("Row status column")));
-    ui.add(Checkbox::new(&mut d.row_comment_column, t("Row comment column")));
-    ui.add(Checkbox::new(&mut d.max_chars_column, t("\"Max. characters\" column")));
-    ui.add(Checkbox::new(&mut d.include_locked, t("Include \"Do not translate\" rows")));
-    // XLIFF and TMX have no labels of their own.
-    if table {
-        ui.horizontal(|ui| {
-            ui.label(t("Language of column headers and status values:"));
-            label_language_combo(ui, &mut d.label_lang);
-        });
-    }
-    if app.shots.as_ref().is_some_and(|s| !s.is_empty()) && ExchangeFormat::from_path(&d.path) != Some(ExchangeFormat::Tmx) {
-        ui.horizontal(|ui| {
-            ui.label(t("Screenshots:"));
-            egui::ComboBox::from_id_salt("exp-shots").selected_text(screenshot_export_label(d.screenshots)).show_ui(ui, |ui| {
-                for m in ScreenshotExport::ALL {
-                    ui.selectable_value(&mut d.screenshots, m, screenshot_export_label(m));
-                }
-            });
-        });
-    }
-    match ok_cancel(ui, t("Export"), d.langs.iter().any(|(_, on)| *on)) {
-        Some(true) => {
-            app.export(d);
-            true
-        }
-        Some(false) => true,
-        None => false,
-    }
-}
-
-/// Languages to export: a checkbox above the list selects or clears all of them (partly selected:
-/// indeterminate, a click selects all). The list is a scrollable grid with as many columns as fit
-/// into the dialog.
-fn export_languages(ui: &mut egui::Ui, langs: &mut [(String, bool)]) {
-    let selected = langs.iter().filter(|(_, on)| *on).count();
-    let mut all = !langs.is_empty() && selected == langs.len();
-    let partly = selected > 0 && !all;
-    ui.horizontal(|ui| {
-        let toggle = Checkbox::new(&mut all, egui::RichText::new(t("All languages")).strong()).indeterminate(partly);
-        if ui.add_enabled(!langs.is_empty(), toggle).changed() {
-            for (_, on) in langs.iter_mut() {
-                *on = all;
-            }
-        }
-        ui.weak(susi_core::tf!("{selected} of {count} selected", selected = selected, count = langs.len()));
-    });
-    let labels: Vec<String> = langs.iter().map(|(l, _)| SusiApp::lang_label(l)).collect();
-    let frame = egui::Frame::group(ui.style());
-    // The list fills the dialog without widening it. In the first (sizing) pass egui offers its
-    // default area size, so the dialog would never become narrower than that.
-    let outer = if ui.is_sizing_pass() { DIALOG_WIDTH } else { ui.available_width() };
-    let spacing = ui.spacing();
-    let width = outer - frame.total_margin().sum().x - spacing.scroll.allocated_width();
-    let gap = spacing.item_spacing.x;
-    let item = spacing.icon_width
-        + spacing.icon_spacing
-        + labels
-            .iter()
-            .map(|l| egui::WidgetText::from(l).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body).size().x)
-            .fold(0.0, f32::max);
-    let columns = grid_columns(width, item, gap, labels.len());
-    frame.show(ui, |ui| {
-        egui::ScrollArea::vertical().id_salt("exp-langs").max_height(180.0).show(ui, |ui| {
-            ui.set_min_width(width);
-            egui::Grid::new("exp-langs").num_columns(columns).min_col_width(item).show(ui, |ui| {
-                for (i, ((_, on), label)) in langs.iter_mut().zip(labels).enumerate() {
-                    ui.add(Checkbox::new(on, label));
-                    if i % columns == columns - 1 {
-                        ui.end_row();
-                    }
-                }
-            });
-        });
-    });
-}
-
-/// Columns of `item` width (`gap` between them) that fit into `width`: at least 1, at most `count`.
-pub(crate) fn grid_columns(width: f32, item: f32, gap: f32, count: usize) -> usize {
-    let fit = ((width + gap) / (item + gap).max(1.0)).floor();
-    // `as` saturates; a negative width gives 0.
-    (fit as usize).clamp(1, count.max(1))
-}
-
-fn screenshot_export_label(m: ScreenshotExport) -> &'static str {
-    match m {
-        ScreenshotExport::Auto => t("Automatic (embedded in Excel, otherwise as links)"),
-        ScreenshotExport::None => t("None"),
-        ScreenshotExport::Link => t("As links (images copied next to the export)"),
-        ScreenshotExport::Embed => t("Embedded (Excel, second worksheet)"),
-    }
-}
-
-/// Language of exported labels: a UI language or `None` (as the user interface).
-fn label_language_combo(ui: &mut egui::Ui, value: &mut Option<Lang>) {
-    let as_ui = susi_core::tf!("As the user interface ({lang})", lang = susi_core::i18n::current().name());
-    let text = value.map_or_else(|| as_ui.clone(), |l| l.name().to_string());
-    egui::ComboBox::from_id_salt("exp-label-lang").selected_text(text).show_ui(ui, |ui| {
-        ui.selectable_value(value, None, as_ui);
-        for l in Lang::all() {
-            ui.selectable_value(value, Some(l), l.name());
-        }
-    });
 }
 
 pub fn status_combo(ui: &mut egui::Ui, id: &str, value: &mut TranslationStatus) {

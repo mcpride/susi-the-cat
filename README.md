@@ -252,7 +252,8 @@ Operation follows Sisulizer:
     [Screenshots](#screenshots).
 - **Dialogs**: Languages, Add source, Source properties (write method, output pattern, excluded
   data types of RESX sources),
-  Row properties, Export, Import, Translate with translation memory, Translate with DeepL,
+  Row properties, Export and Import (tabs *Options* and, for Excel, CSV and text files,
+  *Columns*), Translate with translation memory, Translate with DeepL,
   Translate with chat assistant,
   Pseudo translation, Screenshots, Options (tabs *General* and *Translation providers*).
 
@@ -865,7 +866,14 @@ rows. MCP: rows with `data` instead of text, `get_picture` (the picture as image
   the arrangement of the panels are restored from `window.ron` in the same directory; on the first
   start the window is fitted to the monitor.
 - **Exchange**: Excel `.xlsx`, `.csv`, tab-separated `.txt`, XLIFF 1.2 (`.xlf`, one file per
-  language when several languages are exported) and `.tmx`.
+  language when several languages are exported) and `.tmx`. The columns of a table (Excel, CSV,
+  text) are by default: source, context, original, per language the translation with its status
+  and comment, then the columns about the row. In the GUI, the tab *Columns* of the export dialog
+  lists the columns that are exported with the chosen options; drag one by its handle to move it.
+  Screenshot columns always come last. The order is remembered in `settings.json`
+  (`export_columns`: keys such as `context`, `text:de`, `status:de`, `comment:de`, `row-comment`;
+  empty for the default order) until *Restore default order* is clicked. CLI and MCP export in
+  the default order. The import finds the columns by their headers, in any order.
 - **Screenshots**: `<project>.files/` next to the project, see [Screenshots](#screenshots).
 - **Pictures and binary data** of RESX sources: hex in the `.slp` like Sisulizer, translations
   optionally linked to files, see [Images and binary data](#images-and-binary-data).

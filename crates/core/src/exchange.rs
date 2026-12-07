@@ -2,9 +2,11 @@
 //!
 //! Table layout (one header row, labels in a UI language, by default the current one):
 //! `Source | Context | Original [en] | German [de] | German [de] Status | German [de] Comment | … | Row status | Row comment`.
+//! This is the default order of the columns; an export can arrange them otherwise
+//! ([`ExportOptions::column_order`], [`export_columns`]).
 //! Import identifies columns by their header (in any UI language), rows by source + context (fallback: original text).
 //!
-//! Screenshots linked to the exported rows (see [`crate::screenshots`]) are added as columns
+//! Screenshots linked to the exported rows (see [`crate::screenshots`]) are added as the last columns
 //! `Screenshot`, `Screenshot 2`, … (one per screenshot of a row, as an Excel cell holds only one
 //! link): in Excel by default as links to a second worksheet showing each image once with numbered
 //! frames around the marked areas, otherwise as relative paths of images copied to
@@ -90,6 +92,10 @@ pub struct ExportOptions {
     pub row_status_column: bool,
     pub row_comment_column: bool,
     pub max_chars_column: bool,
+    /// Order of the columns of a table (Excel, CSV, text); empty = the default order. Listed
+    /// columns that are not exported are skipped; exported columns that are not listed join their
+    /// neighbors of the default order. See [`export_columns`].
+    pub column_order: Vec<Column>,
     pub include_locked: bool,
     /// UI language of the column headers, status values and worksheet name of tables (Excel,
     /// CSV, text); `None` = the current UI language.
@@ -117,6 +123,7 @@ impl Default for ExportOptions {
             row_status_column: false,
             row_comment_column: true,
             max_chars_column: false,
+            column_order: Vec::new(),
             include_locked: false,
             label_lang: None,
             screenshots: ScreenshotExport::Auto,
@@ -221,9 +228,85 @@ pub fn export_table(p: &Project, opts: &ExportOptions) -> Table {
     table_of(p, opts, &export_rows(p, opts), None)
 }
 
-/// The exchange table of `rows`, with a screenshot column if `shots` is given.
-fn table_of(p: &Project, opts: &ExportOptions, rows: &[RowRef], shots: Option<&ShotPlan<'_>>) -> Table {
-    let langs = target_langs(p, &opts.langs);
+/// The columns an export with `opts` writes into a table, in their default order.
+fn default_columns(p: &Project, opts: &ExportOptions) -> Vec<Column> {
+    let mut columns = vec![Column::Source, Column::Context];
+    if opts.original_column {
+        columns.push(Column::Original);
+    }
+    for l in target_langs(p, &opts.langs) {
+        columns.push(Column::Text(l.clone()));
+        if opts.status_columns {
+            columns.push(Column::Status(l.clone()));
+        }
+        if opts.comment_columns {
+            columns.push(Column::Comment(l));
+        }
+    }
+    if opts.row_status_column {
+        columns.push(Column::RowStatus);
+    }
+    if opts.row_comment_column {
+        columns.push(Column::RowComment);
+    }
+    if opts.max_chars_column {
+        columns.push(Column::MaxChars);
+    }
+    columns
+}
+
+/// How closely two columns belong together: 2 for columns of the same language, 1 for columns of
+/// the same kind (identifying the row, of a language, about the row), 0 otherwise.
+fn affinity(a: &Column, b: &Column) -> u8 {
+    fn kind(c: &Column) -> (u8, Option<&str>) {
+        match c {
+            Column::Source | Column::Context | Column::Original => (0, None),
+            Column::Text(l) | Column::Status(l) | Column::Comment(l) => (1, Some(l.as_str())),
+            Column::RowStatus | Column::RowComment | Column::MaxChars => (2, None),
+        }
+    }
+    let ((a, a_lang), (b, b_lang)) = (kind(a), kind(b));
+    if a != b {
+        0
+    } else if a_lang.is_some() && a_lang == b_lang {
+        2
+    } else {
+        1
+    }
+}
+
+/// The columns an export with `opts` writes into a table (Excel, CSV, text), each with its header,
+/// in the order of the file: the order of [`ExportOptions::column_order`]. A column it does not
+/// list joins its neighbors of the default order: it follows the column before it, or precedes
+/// the next listed one if it belongs closer to that (see [`affinity`]). So the status of a language
+/// comes behind its translation and a further language next to the other ones, wherever they
+/// are. The screenshot columns are not among the columns: they always come last, and how many
+/// there are depends on the screenshots of the exported rows.
+pub fn export_columns(p: &Project, opts: &ExportOptions) -> Vec<(Column, String)> {
+    let default = default_columns(p, opts);
+    let mut columns: Vec<Column> = Vec::with_capacity(default.len());
+    for c in &opts.column_order {
+        if default.contains(c) && !columns.contains(c) {
+            columns.push(c.clone());
+        }
+    }
+    for (i, c) in default.iter().enumerate() {
+        if columns.contains(c) {
+            continue;
+        }
+        let place = |x: &Column| columns.iter().position(|y| y == x);
+        // Its neighbors of the default order that have a place: the column before it (listed, or
+        // inserted by the step before) and the next listed one.
+        let before = i.checked_sub(1).map(|prev| &default[prev]);
+        let after = default[i + 1..].iter().find(|x| columns.contains(x));
+        let at = match (before, after) {
+            (Some(b), Some(a)) if affinity(c, a) > affinity(c, b) => place(a),
+            (Some(b), _) => place(b).map(|at| at + 1),
+            (None, Some(a)) => place(a),
+            (None, None) => None,
+        };
+        columns.insert(at.unwrap_or(0), c.clone());
+    }
     let originals: Vec<String> = {
         let mut v: Vec<String> = p.sources.iter().map(|s| s.original().to_string()).collect();
         v.sort();
@@ -231,28 +314,43 @@ fn table_of(p: &Project, opts: &ExportOptions, rows: &[RowRef], shots: Option<&S
         v
     };
     let ui = opts.label_lang();
-    let mut headers = vec![Column::Source.header(ui), Column::Context.header(ui)];
-    if opts.original_column {
-        headers.push(if originals.len() == 1 { format!("Original [{}]", originals[0]) } else { Column::Original.header(ui) });
+    columns
+        .into_iter()
+        .map(|c| {
+            let header = match &c {
+                Column::Original if originals.len() == 1 => format!("Original [{}]", originals[0]),
+                _ => c.header(ui),
+            };
+            (c, header)
+        })
+        .collect()
+}
+
+/// What an export writes into column `c` for `row` (at `r`, with the original language `orig`);
+/// status values in the UI language `ui`.
+fn export_cell(p: &Project, r: &RowRef, row: &Row, orig: &str, c: &Column, ui: Lang) -> String {
+    match c {
+        Column::Source => p.sources.get(r.source).map(|s| s.name().to_string()).unwrap_or_default(),
+        Column::Context => p.context(r),
+        Column::Original => row.original().to_string(),
+        // The column of the original language repeats the original and has no status.
+        Column::Text(l) if l.as_str() == orig => row.original().to_string(),
+        Column::Text(l) => row.text(l).unwrap_or("").to_string(),
+        Column::Status(l) if l.as_str() == orig => String::new(),
+        Column::Status(l) => row.tstatus(l).label_in(ui).to_string(),
+        Column::Comment(l) => row.translation(l).map(|t| t.comment().to_string()).unwrap_or_default(),
+        Column::RowStatus => row.status().label_in(ui).into(),
+        Column::RowComment => row.note().into(),
+        Column::MaxChars if row.max_chars() > 0 => row.max_chars().to_string(),
+        Column::MaxChars => String::new(),
     }
-    for l in &langs {
-        headers.push(Column::Text(l.clone()).header(ui));
-        if opts.status_columns {
-            headers.push(Column::Status(l.clone()).header(ui));
-        }
-        if opts.comment_columns {
-            headers.push(Column::Comment(l.clone()).header(ui));
-        }
-    }
-    if opts.row_status_column {
-        headers.push(tr(ui, "Row status").into());
-    }
-    if opts.row_comment_column {
-        headers.push(Column::RowComment.header(ui));
-    }
-    if opts.max_chars_column {
-        headers.push(tr(ui, "Max. characters").into());
-    }
+}
+
+/// The exchange table of `rows`: the columns of [`export_columns`], then a screenshot column per
+/// screenshot of a row if `shots` is given.
+fn table_of(p: &Project, opts: &ExportOptions, rows: &[RowRef], shots: Option<&ShotPlan<'_>>) -> Table {
+    let ui = opts.label_lang();
+    let (columns, mut headers): (Vec<Column>, Vec<String>) = export_columns(p, opts).into_iter().unzip();
     let shot_columns = shots.map_or(0, ShotPlan::columns);
     for n in 1..=shot_columns {
         let h = tr(ui, "Screenshot");
@@ -264,29 +362,7 @@ fn table_of(p: &Project, opts: &ExportOptions, rows: &[RowRef], shots: Option<&S
             continue;
         };
         let orig = p.original_lang(r);
-        let mut rec = vec![p.sources.get(r.source).map(|s| s.name().to_string()).unwrap_or_default(), p.context(r)];
-        if opts.original_column {
-            rec.push(row.original().to_string());
-        }
-        for l in &langs {
-            let own = l.as_str() == orig;
-            rec.push(if own { row.original().to_string() } else { row.text(l).unwrap_or("").to_string() });
-            if opts.status_columns {
-                rec.push(if own { String::new() } else { row.tstatus(l).label_in(ui).to_string() });
-            }
-            if opts.comment_columns {
-                rec.push(row.translation(l).map(|t| t.comment().to_string()).unwrap_or_default());
-            }
-        }
-        if opts.row_status_column {
-            rec.push(row.status().label_in(ui).into());
-        }
-        if opts.row_comment_column {
-            rec.push(row.note().into());
-        }
-        if opts.max_chars_column {
-            rec.push(if row.max_chars() > 0 { row.max_chars().to_string() } else { String::new() });
-        }
+        let mut rec: Vec<String> = columns.iter().map(|c| export_cell(p, r, row, orig, c, ui)).collect();
         if let Some(s) = shots {
             let mut cells: Vec<String> = s.entries(r).into_iter().map(|(text, _)| text).collect();
             cells.resize(shot_columns, String::new());
@@ -297,7 +373,7 @@ fn table_of(p: &Project, opts: &ExportOptions, rows: &[RowRef], shots: Option<&S
     Table { headers, rows: out }
 }
 
-/// What a column of an exchange table is imported as.
+/// A column of an exchange table: what an export writes into it and an import reads it as.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Column {
     /// Name of the source the row belongs to.
@@ -312,7 +388,11 @@ pub enum Column {
     Status(String),
     /// Translator comment of a language.
     Comment(String),
+    /// Status of the row. Written for information: an import never reads it.
+    RowStatus,
     RowComment,
+    /// Maximum number of characters of the row. Written for information: an import never reads it.
+    MaxChars,
 }
 
 impl Column {
@@ -326,8 +406,52 @@ impl Column {
             Column::Text(l) => lang_header(ui, l),
             Column::Status(l) => format!("{} Status", lang_header(ui, l)),
             Column::Comment(l) => format!("{} {}", lang_header(ui, l), tr(ui, "Comment")),
+            Column::RowStatus => tr(ui, "Row status").into(),
             Column::RowComment => tr(ui, "Row comment").into(),
+            Column::MaxChars => tr(ui, "Max. characters").into(),
         }
+    }
+
+    /// Name of the column that does not depend on a UI language, as the settings store it:
+    /// `source`, `context`, `original`, `row-status`, `row-comment`, `max-chars`, and per language
+    /// `text:de`, `status:de`, `comment:de`.
+    pub fn key(&self) -> String {
+        match self {
+            Column::Source => "source".into(),
+            Column::Context => "context".into(),
+            Column::Original => "original".into(),
+            Column::Text(l) => format!("text:{l}"),
+            Column::Status(l) => format!("status:{l}"),
+            Column::Comment(l) => format!("comment:{l}"),
+            Column::RowStatus => "row-status".into(),
+            Column::RowComment => "row-comment".into(),
+            Column::MaxChars => "max-chars".into(),
+        }
+    }
+
+    /// The column of a [`Self::key`]; `None` for anything else.
+    pub fn from_key(key: &str) -> Option<Self> {
+        Some(match key.trim() {
+            "source" => Column::Source,
+            "context" => Column::Context,
+            "original" => Column::Original,
+            "row-status" => Column::RowStatus,
+            "row-comment" => Column::RowComment,
+            "max-chars" => Column::MaxChars,
+            k => {
+                let (kind, lang) = k.split_once(':')?;
+                let lang = lang.trim();
+                if lang.is_empty() {
+                    return None;
+                }
+                match kind {
+                    "text" => Column::Text(lang.into()),
+                    "status" => Column::Status(lang.into()),
+                    "comment" => Column::Comment(lang.into()),
+                    _ => return None,
+                }
+            }
+        })
     }
 }
 
@@ -603,12 +727,11 @@ fn write_workbook(t: &Table, path: &Path, ui: Lang, shots: Option<&Workbook<'_>>
     for (c, h) in t.headers.iter().enumerate() {
         let c = u16::try_from(c).map_err(|_| Error::Excel(crate::i18n::t("too many columns").into()))?;
         ws.write_string_with_format(0, c, h, &head).map_err(xe)?;
-        let width = if h.ends_with(" Status") {
-            16.0
-        } else if c < 2 {
-            24.0
-        } else {
-            40.0
+        // By what the column holds, wherever it stands.
+        let width = match classify(h) {
+            Some(Column::Source | Column::Context) => 24.0,
+            Some(Column::Status(_)) => 16.0,
+            _ => 40.0,
         };
         ws.set_column_width(c, width).map_err(xe)?;
     }
@@ -1328,6 +1451,112 @@ mod tests {
         assert_eq!(q.row(&r).unwrap().text("fr"), Some("Ligne"));
     }
 
+    fn column_order(keys: &[&str]) -> Vec<Column> {
+        keys.iter().map(|k| Column::from_key(k).unwrap_or_else(|| panic!("no column: {k}"))).collect()
+    }
+
+    /// The columns come in the order asked for; listed columns that are not exported are skipped.
+    /// A column that is not listed joins its neighbors of the default order: the one before it,
+    /// or the next listed one if it belongs closer to that.
+    #[test]
+    fn columns_in_another_order() {
+        let p = project();
+        let keys = |opts: &ExportOptions| export_columns(&p, opts).into_iter().map(|(c, _)| c.key()).collect::<Vec<_>>();
+        let ordered = |order: &[&str]| keys(&ExportOptions { column_order: column_order(order), ..Default::default() });
+        let default = ["source", "context", "original", "text:de", "status:de", "comment:de", "text:fr", "status:fr", "comment:fr", "row-comment"];
+        assert_eq!(keys(&ExportOptions::default()), default);
+
+        // Every column listed: French before German, the row comment next to the original, the source last.
+        let custom = ["context", "original", "row-comment", "text:fr", "status:fr", "comment:fr", "text:de", "status:de", "comment:de", "source"];
+        assert_eq!(ordered(&custom), custom);
+        // An order made while only French was exported, without its comments: German joins French
+        // (not the original it follows by default, which would part the original from the row
+        // comment), and the comments follow the status of their language.
+        assert_eq!(
+            ordered(&["context", "original", "row-comment", "text:fr", "status:fr", "source"]),
+            ["context", "original", "row-comment", "text:de", "status:de", "comment:de", "text:fr", "status:fr", "comment:fr", "source"]
+        );
+        // Some columns listed, one of them twice, one of a language that is not exported.
+        assert_eq!(
+            ordered(&["text:fr", "text:fr", "text:pl", "source"]),
+            ["text:de", "status:de", "comment:de", "text:fr", "status:fr", "comment:fr", "row-comment", "source", "context", "original"]
+        );
+        // The first column of the default order precedes the next listed one.
+        assert_eq!(ordered(&["row-comment", "context"])[..4], ["row-comment", "source", "context", "original"]);
+        // One column says nothing about an order.
+        assert_eq!(ordered(&["row-comment"]), default);
+
+        // Other options, the same order: columns switched off leave no gap, columns switched on
+        // join the columns of their kind (here: the other columns about the row).
+        let opts = ExportOptions {
+            langs: vec!["fr".into()],
+            comment_columns: false,
+            row_status_column: true,
+            max_chars_column: true,
+            column_order: column_order(&custom),
+            ..Default::default()
+        };
+        assert_eq!(keys(&opts), ["context", "original", "row-status", "row-comment", "max-chars", "text:fr", "status:fr", "source"]);
+        // Without a listed column of their kind they follow the column before them.
+        let opts = ExportOptions { row_comment_column: false, ..opts };
+        assert_eq!(keys(&opts), ["context", "original", "text:fr", "status:fr", "row-status", "max-chars", "source"]);
+
+        assert_eq!(affinity(&Column::Status("de".into()), &Column::Text("de".into())), 2);
+        assert_eq!(affinity(&Column::Status("de".into()), &Column::Text("fr".into())), 1);
+        assert_eq!((affinity(&Column::Source, &Column::Original), affinity(&Column::RowStatus, &Column::MaxChars)), (1, 1));
+        assert_eq!((affinity(&Column::Original, &Column::Text("de".into())), affinity(&Column::RowComment, &Column::Comment("de".into()))), (0, 0));
+    }
+
+    /// A table in another column order: headers and cells belong together, the import finds every
+    /// column by its header, and Excel freezes only the leading columns that identify a row.
+    #[test]
+    fn table_in_another_column_order() {
+        let p = project();
+        let order = ["context", "original", "row-comment", "text:fr", "status:fr", "comment:fr", "text:de", "status:de", "comment:de", "source"];
+        let opts = ExportOptions { label_lang: Some(Lang::EN), column_order: column_order(&order), ..Default::default() };
+        let t = export_table(&p, &opts);
+        assert_eq!(t.headers[..3], ["Context", "Original [en]", "Row comment"]);
+        assert_eq!(t.headers[3..6], ["French [fr]", "French [fr] Status", "French [fr] Comment"]);
+        assert_eq!(t.headers[6..], ["German [de]", "German [de] Status", "German [de] Comment", "Source"]);
+        let (open, done) = (TranslationStatus::NotTranslated.label_in(Lang::EN), TranslationStatus::Translated.label_in(Lang::EN));
+        assert_eq!(t.rows[0], ["hello", "Hello", "", "", open, "", "Hallo", done, "", "a.json"]);
+        assert_eq!(key_columns(&t), 2);
+        let front = ExportOptions { column_order: column_order(&["text:de", "source"]), ..opts.clone() };
+        assert_eq!(key_columns(&export_table(&p, &front)), 0);
+
+        let mut t2 = read_delimited(&write_delimited(&t, ';'), None).unwrap();
+        assert_eq!(t2, t);
+        t2.rows[1][3] = "Ligne".into();
+        t2.rows[1][5] = "Bitte prüfen".into();
+        let mut q = project();
+        let rep = import_table(&mut q, &t2, &ImportOptions::default()).unwrap();
+        assert_eq!((rep.updated, rep.unchanged, rep.not_found), (1, 1, 0), "{rep:?}");
+        let row = q.row(&q.find_row("multi").unwrap()).unwrap();
+        assert_eq!((row.text("fr"), row.translation("fr").map(|t| t.comment())), (Some("Ligne"), Some("Bitte prüfen")));
+    }
+
+    #[test]
+    fn column_keys() {
+        let lang = |l: &str| l.to_string();
+        let columns = [
+            Column::Source,
+            Column::Context,
+            Column::Original,
+            Column::Text(lang("de")),
+            Column::Status(lang("pt-BR")),
+            Column::Comment(lang("zh-Hans")),
+            Column::RowStatus,
+            Column::RowComment,
+            Column::MaxChars,
+        ];
+        for c in columns {
+            assert_eq!(Column::from_key(&c.key()), Some(c.clone()), "{}", c.key());
+        }
+        for other in ["", "text", "text:", "note:de", "Source", "screenshot"] {
+            assert_eq!(Column::from_key(other), None, "{other:?}");
+        }
+    }
+
     #[test]
     fn columns_assigned_by_the_caller() {
         let h = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
@@ -1572,6 +1801,28 @@ mod tests {
         }
         assert_eq!(classify("Screenshot 12"), None);
         assert!(is_info_column("Screenshot 12"));
+    }
+
+    /// Whatever the order of the columns, the screenshot columns come last, with their links.
+    #[test]
+    fn screenshots_stay_last_in_another_column_order() {
+        let dir = tempfile::tempdir().unwrap();
+        let (p, st) = with_screenshot(dir.path());
+        let order = ["row-comment", "text:fr", "status:fr", "comment:fr", "source", "context", "original", "text:de", "status:de", "comment:de"];
+        let opts = ExportOptions { label_lang: Some(Lang::EN), column_order: column_order(&order), ..Default::default() };
+        for name in ["x.xlsx", "x.csv"] {
+            let f = dir.path().join(name);
+            export_file(&p, &f, &opts, Some(&st)).unwrap();
+            let t = read_table(&f).unwrap().unwrap();
+            assert_eq!(t.headers.len(), 11, "{name}: {:?}", t.headers);
+            assert_eq!(t.headers[..5], ["Row comment", "French [fr]", "French [fr] Status", "French [fr] Comment", "Source"], "{name}");
+            assert_eq!(t.headers[10], "Screenshot", "{name}");
+            assert!(!t.rows[0][10].is_empty() && t.rows[1][10].is_empty(), "{name}: {:?}", t.rows);
+        }
+        // The link of the workbook is in the screenshot column (K, the eleventh one).
+        let sheet = zip_entry(&dir.path().join("x.xlsx"), "xl/worksheets/sheet1.xml");
+        assert_eq!(sheet.matches("<hyperlink ").count(), 1, "{sheet}");
+        assert!(sheet.contains("<hyperlink ref=\"K2\""), "{sheet}");
     }
 
     #[test]

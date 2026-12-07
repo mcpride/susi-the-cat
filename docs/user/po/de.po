@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Susi the CAT – User guide\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-12-07 10:34+0100\n"
+"PO-Revision-Date: 2026-12-07 11:55+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -3445,6 +3445,40 @@ msgid ""
 "Tell the translators to keep the columns _Source_, _Context_ and _Original_ "
 "unchanged: Susi needs them to find the rows again."
 msgstr "Bitten Sie die Übersetzer, die Spalten _Quelle_, _Kontext_ und _Original_ nicht zu verändern: Susi braucht sie, um die Zeilen wiederzufinden."
+
+#: src/exchange.md
+msgid "Arranging the columns"
+msgstr "Spalten anordnen"
+
+#: src/exchange.md
+msgid ""
+"For Excel, CSV and text files the dialog has a second tab, _Columns_. It "
+"lists the columns the file gets with the options you chose, from the first "
+"to the last. Each entry shows the column and, below it, its header in the "
+"file."
+msgstr "Bei Excel-, CSV- und Textdateien hat der Dialog einen zweiten Reiter, _Spalten_. Er listet die Spalten auf, die die Datei mit den gewählten Optionen erhält, von der ersten bis zur letzten. Jeder Eintrag zeigt die Spalte und darunter ihre Spaltenüberschrift in der Datei."
+
+#: src/exchange.md
+msgid ""
+"To move a column, drag it by the handle on its left to its new place. Near "
+"the upper or lower edge the list scrolls."
+msgstr "Um eine Spalte zu verschieben, ziehen Sie sie am Griff links an ihren neuen Platz. Am oberen oder unteren Rand blättert die Liste weiter."
+
+#: src/exchange.md
+msgid "`Esc` cancels a move you started."
+msgstr "`Esc` bricht ein begonnenes Verschieben ab."
+
+#: src/exchange.md
+msgid "_Restore default order_ brings back the order Susi uses by default."
+msgstr "_Standardreihenfolge wiederherstellen_ stellt die Reihenfolge wieder her, die Susi standardmäßig verwendet."
+
+#: src/exchange.md
+msgid ""
+"A column you switch on later takes its place next to the columns it belongs "
+"to, for example the status of a language behind its translation. Screenshot "
+"columns always come last. Susi remembers the order for the next export. The "
+"import finds the columns by their headers, whatever their order."
+msgstr "Eine Spalte, die Sie später einschalten, erhält ihren Platz bei den Spalten, zu denen sie gehört, zum Beispiel der Status einer Sprache hinter ihrer Übersetzung. Screenshot-Spalten stehen immer am Ende. Susi merkt sich die Reihenfolge für den nächsten Export. Der Import findet die Spalten anhand ihrer Überschriften, unabhängig von ihrer Reihenfolge."
 
 #: src/exchange.md
 msgid "Importing"
