@@ -28,7 +28,7 @@ translator or an agency, and import the translated file again.
 | *Status columns*,<br>*Translation comment columns* | A status and a translation comment column for every language. |
 | *Row status column*,<br>*Row comment column*,<br>*"Max. characters" column* | More information on the rows. |
 | *Include "Do not translate" rows* | Also exports the rows that must not be translated. |
-| *Language of column headers<br>and status values* | The language of the column titles, for example English for an agency abroad. |
+| *Language of column headers<br>and status values* | The language of the column titles and status values: English unless you choose another one, for example the language of the user interface. |
 | *Screenshots* | Whether screenshots are embedded (Excel, on a second worksheet), copied as files next to the export with links, or left out. |
 
 Tell the translators to keep the columns *Source*, *Context* and *Original* unchanged: Susi needs

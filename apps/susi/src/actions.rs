@@ -835,7 +835,12 @@ impl SusiApp {
         else {
             return;
         };
-        let path = if path.extension().is_none() { path.with_extension("xlsx") } else { path };
+        self.open_export_dialog(if path.extension().is_none() { path.with_extension("xlsx") } else { path });
+    }
+
+    /// Opens the export dialog for `path`: the default options, and the label language and
+    /// screenshot mode as remembered in the settings (English labels unless chosen otherwise).
+    pub(crate) fn open_export_dialog(&mut self, path: PathBuf) {
         let langs = self.project.as_ref().map(Project::language_ids).unwrap_or_default().into_iter().map(|l| (l, true)).collect();
         let d = ExportOptions::default();
         self.dialog = Some(Dialog::Export(ExportDialog {
@@ -849,7 +854,7 @@ impl SusiApp {
             row_comment_column: d.row_comment_column,
             max_chars_column: d.max_chars_column,
             include_locked: d.include_locked,
-            label_lang: self.settings.export_label_language.clone(),
+            label_lang: self.settings.export_label_lang(),
             screenshots: ScreenshotExport::from_keyword(&self.settings.export_screenshots).unwrap_or_default(),
         }));
     }
@@ -857,8 +862,8 @@ impl SusiApp {
     pub fn export(&mut self, d: &ExportDialog) {
         // Remembered: exports for the same translators usually need the same language.
         let shots = d.screenshots.keyword();
-        if self.settings.export_label_language != d.label_lang || self.settings.export_screenshots != shots {
-            self.settings.export_label_language.clone_from(&d.label_lang);
+        if self.settings.export_label_lang() != d.label_lang || self.settings.export_screenshots != shots {
+            self.settings.set_export_label_lang(d.label_lang);
             self.settings.export_screenshots = shots.to_string();
             let _ = self.settings.save();
         }
@@ -875,7 +880,7 @@ impl SusiApp {
             row_comment_column: d.row_comment_column,
             max_chars_column: d.max_chars_column,
             include_locked: d.include_locked,
-            label_lang: susi_core::i18n::Lang::from_code(&d.label_lang),
+            label_lang: d.label_lang,
             screenshots: d.screenshots,
             ..Default::default()
         };

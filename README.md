@@ -306,10 +306,12 @@ GUI and CLI are available in English and German. English is the default and fall
   recommended, e.g. `-uilang:en`.
 - **MCP** always answers in English.
 - **Exchange files** (Excel/CSV/text) get column headers, status names and the worksheet name in
-  the user interface language. The export dialog offers another language (*Language of column
-  headers and status values*; the choice is remembered in `settings.json`,
-  `export_label_language`); in the CLI `-uilang:` decides. On import, headers and status names
-  are recognized in every user interface language, regardless of the current one.
+  one of the user interface languages. In the GUI the export dialog sets it (*Language of column
+  headers and status values*): English by default, otherwise another language or the one of the
+  user interface. The choice is remembered in `settings.json` (`export_label_language`: a code
+  such as `de`, or `ui` for the user interface language). In the CLI `-uilang:` decides. On
+  import, headers and status names are recognized in every user interface language, regardless
+  of the current one.
 
 Texts are written in English in the code and serve as keys. The catalogs
 `crates/core/src/i18n/de-*.tsv` (`core`, `cli`, `gui`) contain one entry per line:

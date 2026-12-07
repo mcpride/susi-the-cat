@@ -3437,7 +3437,8 @@ msgstr ""
 
 #: src/exchange.md
 msgid ""
-"The language of the column titles, for example English for an agency abroad."
+"The language of the column titles and status values: English unless you "
+"choose another one, for example the language of the user interface."
 msgstr ""
 
 #: src/exchange.md
