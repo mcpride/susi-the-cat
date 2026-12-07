@@ -134,13 +134,23 @@ pub struct ImportOptions {
     pub status: TranslationStatus,
     /// Skip rows whose original in the file differs from the project's original.
     pub check_original: bool,
-    /// Import translator comments and row comments.
-    pub comments: bool,
+    /// Import the translation comments: the comment column of a language (tables), the notes of
+    /// the translator (XLIFF).
+    pub translation_comments: bool,
+    /// Import the row comments (tables only; XLIFF and TMX have none to import). Not by default.
+    pub row_comments: bool,
 }
 
 impl Default for ImportOptions {
     fn default() -> Self {
-        Self { langs: Vec::new(), overwrite: true, status: TranslationStatus::Translated, check_original: true, comments: true }
+        Self {
+            langs: Vec::new(),
+            overwrite: true,
+            status: TranslationStatus::Translated,
+            check_original: true,
+            translation_comments: true,
+            row_comments: false,
+        }
     }
 }
 
@@ -452,7 +462,7 @@ struct Cell<'a> {
 
 fn import_cell(row: &mut Row, cell: &Cell<'_>, opts: &ImportOptions, rep: &mut ImportReport) {
     let text = fix_newlines(row.original(), cell.text);
-    if let Some(c) = cell.comment.filter(|_| opts.comments)
+    if let Some(c) = cell.comment.filter(|_| opts.translation_comments)
         && (row.translation(cell.lang).is_some() || !text.is_empty())
         && let Some(t) = row.translation_mut(cell.lang)
     {
@@ -479,7 +489,7 @@ fn import_cell(row: &mut Row, cell: &Cell<'_>, opts: &ImportOptions, rep: &mut I
         _ => {}
     }
     row.set_translation(cell.lang, &text, status);
-    if let Some(c) = cell.comment.filter(|c| opts.comments && !c.is_empty())
+    if let Some(c) = cell.comment.filter(|c| opts.translation_comments && !c.is_empty())
         && let Some(t) = row.translation_mut(cell.lang)
     {
         t.set_comment(c);
@@ -531,7 +541,7 @@ pub fn import_columns(p: &mut Project, t: &Table, columns: &[Option<Column>], op
                 rep.original_changed += 1;
                 continue;
             }
-            if let Some(n) = get(note_col).filter(|_| opts.comments && row.attrs.get("notereadonly") != Some("1")) {
+            if let Some(n) = get(note_col).filter(|_| opts.row_comments && row.attrs.get("notereadonly") != Some("1")) {
                 row.set_note(n);
             }
             for (l, ti, si, ci) in text_cols.iter().filter(|c| c.0 != orig_lang) {
@@ -1368,11 +1378,13 @@ mod tests {
             q.row_mut(&multi).unwrap().set_excluded(true);
             q
         };
+        // Row comments are imported on request only; here they show that the rows stay unchanged.
+        let opts = ImportOptions { row_comments: true, ..Default::default() };
         let mut q = marked();
-        let rep = import_table(&mut q, &t, &ImportOptions::default()).unwrap();
+        let rep = import_table(&mut q, &t, &opts).unwrap();
         assert_eq!((rep.updated, rep.not_translatable), (0, 2), "{rep:?}");
         assert!(rep.summary().ends_with("; 2 rows skipped (\"Do not translate\" or excluded)"), "{}", rep.summary());
-        let rep = import_xliff(&mut q, x.as_bytes(), &ImportOptions::default()).unwrap();
+        let rep = import_xliff(&mut q, x.as_bytes(), &opts).unwrap();
         assert_eq!((rep.updated, rep.not_translatable), (0, 2), "{rep:?}");
         for id in ["hello", "multi"] {
             let row = q.row(&q.find_row(id).unwrap()).unwrap();
@@ -1381,12 +1393,48 @@ mod tests {
         // Without the marks, the same files are imported.
         for xliff in [false, true] {
             let mut q = project();
-            let opts = ImportOptions::default();
             let rep = if xliff { import_xliff(&mut q, x.as_bytes(), &opts) } else { import_table(&mut q, &t, &opts) }.unwrap();
             assert_eq!((rep.updated, rep.not_translatable), (2, 0), "xliff {xliff}: {rep:?}");
             assert!(!rep.summary().contains("excluded"), "{}", rep.summary());
             let row = q.row(&q.find_row("hello").unwrap()).unwrap();
             assert_eq!((row.text("fr"), row.translation("fr").map(|t| t.comment())), (Some("Texte"), Some("Frage")));
+            // XLIFF has no row comments to import.
+            assert_eq!(row.note(), if xliff { "" } else { "Notiz" });
+        }
+    }
+
+    /// Translation comments and row comments are imported independently of each other: the
+    /// translation comments by default, the row comments on request.
+    #[test]
+    fn comments_are_imported_separately() {
+        let mut t = export_table(&project(), &ExportOptions::default());
+        let col = |h: &str| t.headers.iter().position(|x| x == h).unwrap();
+        let (fr, comment, note) = (col("French [fr]"), col("French [fr] Comment"), col("Row comment"));
+        (t.rows[0][fr], t.rows[0][comment], t.rows[0][note]) = ("Texte".into(), "Frage".into(), "Notiz".into());
+        let import = |opts: &ImportOptions| {
+            let mut q = project();
+            let rep = import_table(&mut q, &t, opts).unwrap();
+            assert_eq!(rep.updated, 1, "{rep:?}");
+            let row = q.row(&q.find_row("hello").unwrap()).unwrap();
+            (row.translation("fr").map(|t| t.comment().to_string()).unwrap_or_default(), row.note().to_string())
+        };
+        let with = |translation_comments, row_comments| import(&ImportOptions { translation_comments, row_comments, ..Default::default() });
+        assert_eq!(import(&ImportOptions::default()), ("Frage".into(), String::new()));
+        assert_eq!(with(true, true), ("Frage".into(), "Notiz".into()));
+        assert_eq!(with(false, true), (String::new(), "Notiz".into()));
+        assert_eq!(with(false, false), (String::new(), String::new()));
+
+        // XLIFF: the note of the translator is a translation comment.
+        let x = export_xliff(&project(), "fr", &ExportOptions::default()).replacen(
+            "<target state=\"needs-translation\"></target>",
+            "<target state=\"final\">Texte</target>\n        <note from=\"translator\">Frage</note>",
+            1,
+        );
+        for translation_comments in [true, false] {
+            let mut q = project();
+            import_xliff(&mut q, x.as_bytes(), &ImportOptions { translation_comments, ..Default::default() }).unwrap();
+            let row = q.row(&q.find_row("hello").unwrap()).unwrap();
+            assert_eq!((row.text("fr"), row.translation("fr").map(|t| t.comment())), (Some("Texte"), Some(if translation_comments { "Frage" } else { "" })));
         }
     }
 
@@ -1433,7 +1481,7 @@ mod tests {
         de.rows[1][comment] = "Bitte prüfen".into();
         de.rows[1][col("Zeilenkommentar")] = "Notiz".into();
         let mut q = project();
-        let rep = import_table(&mut q, &de, &ImportOptions::default()).unwrap();
+        let rep = import_table(&mut q, &de, &ImportOptions { row_comments: true, ..Default::default() }).unwrap();
         assert_eq!((rep.updated, rep.not_found), (1, 0), "{rep:?}");
         let row = q.row(&q.find_row("multi").unwrap()).unwrap();
         assert_eq!((row.text("fr"), row.tstatus("fr"), row.note()), (Some("Ligne"), TranslationStatus::Complete, "Notiz"));

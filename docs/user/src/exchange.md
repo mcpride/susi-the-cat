@@ -28,7 +28,7 @@ translator or an agency, and import the translated file again.
 | *Status columns*,<br>*Translation comment columns* | A status and a translation comment column for every language. |
 | *Row status column*,<br>*Row comment column*,<br>*"Max. characters" column* | More information on the rows. |
 | *Include "Do not translate" rows* | Also exports the rows that must not be translated. |
-| *Language of column headers<br>and status values* | The language of the column titles, for example English for an agency abroad. |
+| *Language of column headers<br>and status values* | The language of the column titles and status values: English unless you choose another one, for example the language of the user interface. |
 | *Screenshots* | Whether screenshots are embedded (Excel, on a second worksheet), copied as files next to the export with links, or left out. |
 
 Tell the translators to keep the columns *Source*, *Context* and *Original* unchanged: Susi needs
@@ -42,7 +42,8 @@ Choose *File › Import…* and select the translated file. Then decide:
 |---|---|
 | *Overwrite existing translations* | Replaces translations that are already in the project. Without it, only empty cells are filled. |
 | *Skip rows whose original has changed* | Ignores rows whose original has changed since the export, because the translation may no longer fit. |
-| *Import comments* | Takes over the comments of the file. |
+| *Import translation comments* | Takes over the translation comments of the file. |
+| *Import row comments* | Takes over the row comments of the file as well (Excel, CSV and text files). Off by default. |
 | *Status for imported texts without a status* | The status for translations that come without a status column. |
 
 Rows marked *Do not translate* and excluded rows stay unchanged, even if the file contains
@@ -57,6 +58,9 @@ For Excel, CSV and text files the dialog has a second tab, *Columns*. On the lef
 columns of the file with their first values, on the right the fields of the project. A line
 connects a column with the field it is imported into. Susi draws the lines for the column headers
 it recognizes. Columns without a line are not imported.
+
+Columns with translation comments or row comments get their line only while the option to import
+them is on. If you connect such a column yourself, Susi switches the option on.
 
 - To connect a column, click it and then click the field, or the other way round.
 - To connect a column with another field, click the column or its field: the line comes loose and

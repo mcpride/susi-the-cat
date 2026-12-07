@@ -25,11 +25,32 @@ pub enum ImportTab {
     Columns,
 }
 
+/// The comments an import takes over.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Comments {
+    pub translation: bool,
+    /// Tables only: XLIFF and TMX have no row comments to import.
+    pub row: bool,
+}
+
+impl Comments {
+    /// Whether the import skips field `f`: it holds comments that are not taken over.
+    fn skips(self, f: &Column) -> bool {
+        match f {
+            Column::Comment(_) => !self.translation,
+            Column::RowComment => !self.row,
+            _ => false,
+        }
+    }
+}
+
 pub struct ImportDialog {
     pub path: PathBuf,
     pub overwrite: bool,
     pub check_original: bool,
-    pub comments: bool,
+    /// The comments to import; changed with [`Self::set_comments`], as the columns of a table
+    /// follow them.
+    pub comments: Comments,
     pub status: TranslationStatus,
     /// Columns of a table file; `None` for XLIFF and TMX.
     pub columns: Option<ColumnAssignment>,
@@ -41,9 +62,20 @@ impl ImportDialog {
     /// columns when the detected assignment needs a look.
     pub fn new(path: PathBuf, p: &Project) -> susi_core::Result<Self> {
         let d = ImportOptions::default();
-        let columns = exchange::read_table(&path)?.map(|table| ColumnAssignment::new(table, p));
+        let comments = Comments { translation: d.translation_comments, row: d.row_comments };
+        let columns = exchange::read_table(&path)?.map(|table| ColumnAssignment::new(table, p, comments));
         let tab = if columns.as_ref().is_some_and(ColumnAssignment::needs_review) { ImportTab::Columns } else { ImportTab::Options };
-        Ok(Self { path, overwrite: d.overwrite, check_original: d.check_original, comments: d.comments, status: d.status, columns, tab })
+        Ok(Self { path, overwrite: d.overwrite, check_original: d.check_original, comments, status: d.status, columns, tab })
+    }
+
+    /// Sets the comments to import. In a table, a line means that its column is imported: the
+    /// lines to comments that are no longer imported are removed, and the columns detected as
+    /// comments that are imported from now on are connected.
+    pub fn set_comments(&mut self, comments: Comments) {
+        if let Some(c) = &mut self.columns {
+            c.set_comments(self.comments, comments);
+        }
+        self.comments = comments;
     }
 
     /// Imports into `p`: a table with the assigned columns, other files as they are.
@@ -51,7 +83,8 @@ impl ImportDialog {
         let opts = ImportOptions {
             overwrite: self.overwrite,
             check_original: self.check_original,
-            comments: self.comments,
+            translation_comments: self.comments.translation,
+            row_comments: self.comments.row,
             status: self.status,
             ..Default::default()
         };
@@ -71,16 +104,18 @@ pub struct ColumnAssignment {
     /// Nodes of the columns (id: column index) and of the fields (id: index into `fields`).
     column_items: Vec<PairItem>,
     field_items: Vec<PairItem>,
-    /// `(column id, field id)`.
+    /// `(column id, field id)`. None leads to comments that are not imported.
     pairs: Vec<(String, String)>,
-    /// The pairs as detected from the headers.
+    /// The pairs as detected from the headers, whatever comments are imported.
     detected: Vec<(String, String)>,
     /// Columns with a header or values that are neither recognized nor written for information.
     unrecognized: usize,
 }
 
 impl ColumnAssignment {
-    pub fn new(table: Table, p: &Project) -> Self {
+    /// The columns of `table`, connected as detected from its headers; of the comments, only
+    /// those that are imported (`comments`).
+    pub fn new(table: Table, p: &Project, comments: Comments) -> Self {
         let ui = susi_core::i18n::current();
         let mut fields = vec![Column::Source, Column::Context, Column::Original, Column::RowComment];
         for l in p.language_ids() {
@@ -98,7 +133,51 @@ impl ColumnAssignment {
             .filter(|&i| detected_columns[i].is_none() && !exchange::is_info_column(&table.headers[i]))
             .filter(|&i| !table.headers[i].trim().is_empty() || table.rows.iter().any(|r| r.get(i).is_some_and(|v| !v.trim().is_empty())))
             .count();
-        Self { table, fields, column_items, field_items, pairs: detected.clone(), detected, unrecognized }
+        let mut c = Self { table, fields, column_items, field_items, pairs: Vec::new(), detected, unrecognized };
+        c.pairs = c.detected(comments);
+        c
+    }
+
+    /// Whether `pair` leads to comments that `comments` does not import.
+    fn skipped(&self, pair: &(String, String), comments: Comments) -> bool {
+        pair.1.parse::<usize>().ok().and_then(|f| self.fields.get(f)).is_some_and(|f| comments.skips(f))
+    }
+
+    /// The detected pairs without those to comments that are not imported.
+    fn detected(&self, comments: Comments) -> Vec<(String, String)> {
+        self.detected.iter().filter(|pair| !self.skipped(pair, comments)).cloned().collect()
+    }
+
+    /// Adapts the lines when the comments to import change from `was` to `now`: removes the lines
+    /// to comments that are no longer imported, and connects the columns detected as comments
+    /// that are imported from now on (unless the column or the field is connected otherwise).
+    fn set_comments(&mut self, was: Comments, now: Comments) {
+        let mut pairs = std::mem::take(&mut self.pairs);
+        pairs.retain(|pair| !self.skipped(pair, now));
+        for pair in self.detected(now) {
+            if self.skipped(&pair, was) && !pairs.iter().any(|(c, f)| *c == pair.0 || *f == pair.1) {
+                pairs.push(pair);
+            }
+        }
+        self.pairs = pairs;
+    }
+
+    /// `comments` and the comments a column is connected to: connecting a column to comments by
+    /// hand asks for their import.
+    fn with_connected(&self, comments: Comments) -> Comments {
+        let connected = |skipping: Comments| self.pairs.iter().any(|pair| self.skipped(pair, skipping));
+        Comments {
+            translation: comments.translation || connected(Comments { translation: false, row: true }),
+            row: comments.row || connected(Comments { translation: true, row: false }),
+        }
+    }
+
+    /// Connects column `column` to `field`, as the user does with two clicks.
+    #[cfg(test)]
+    pub(crate) fn connect(&mut self, column: usize, field: &Column) {
+        let field = self.fields.iter().position(|f| f == field).expect("a field of the project").to_string();
+        self.pairs.retain(|(c, f)| *c != column.to_string() && *f != field);
+        self.pairs.push((column.to_string(), field));
     }
 
     /// What each column is imported as.
@@ -125,13 +204,13 @@ impl ColumnAssignment {
         !self.has_key() || self.unrecognized > 0
     }
 
-    fn is_detected(&self) -> bool {
-        let sorted = |v: &[(String, String)]| {
-            let mut v = v.to_vec();
+    /// Whether the columns are connected as detected, for the comments that are imported.
+    fn is_detected(&self, comments: Comments) -> bool {
+        let sorted = |mut v: Vec<(String, String)>| {
             v.sort();
             v
         };
-        sorted(&self.pairs) == sorted(&self.detected)
+        sorted(self.pairs.clone()) == sorted(self.detected(comments))
     }
 }
 
@@ -185,7 +264,7 @@ pub fn dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ImportDialog) -> boo
     if d.tab == ImportTab::Columns
         && let Some(c) = &mut d.columns
     {
-        columns_tab(ui, c, &d.path);
+        columns_tab(ui, c, &mut d.comments, &d.path);
     } else {
         options_tab(ui, d);
     }
@@ -207,14 +286,22 @@ pub fn dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut ImportDialog) -> boo
 fn options_tab(ui: &mut egui::Ui, d: &mut ImportDialog) {
     ui.add(Checkbox::new(&mut d.overwrite, t("Overwrite existing translations")));
     ui.add(Checkbox::new(&mut d.check_original, t("Skip rows whose original has changed")));
-    ui.add(Checkbox::new(&mut d.comments, t("Import comments")));
+    let mut comments = d.comments;
+    ui.add(Checkbox::new(&mut comments.translation, t("Import translation comments")));
+    // XLIFF and TMX have no row comments to import.
+    if d.columns.is_some() {
+        ui.add(Checkbox::new(&mut comments.row, t("Import row comments")));
+    }
+    if comments != d.comments {
+        d.set_comments(comments);
+    }
     ui.horizontal(|ui| {
         ui.label(t("Status for imported texts without a status:"));
         status_combo(ui, "imp-status", &mut d.status);
     });
 }
 
-fn columns_tab(ui: &mut egui::Ui, c: &mut ColumnAssignment, path: &std::path::Path) {
+fn columns_tab(ui: &mut egui::Ui, c: &mut ColumnAssignment, comments: &mut Comments, path: &std::path::Path) {
     ui.label(t(
         "Connect each column of the file to the field it is imported into: click the one, then the other. Columns without a connection are not imported.",
     ));
@@ -227,9 +314,11 @@ fn columns_tab(ui: &mut egui::Ui, c: &mut ColumnAssignment, path: &std::path::Pa
             .align_right()
             .show(ui);
     });
+    // A line means that its column is imported: also one drawn to comments by hand.
+    *comments = c.with_connected(*comments);
     ui.add_space(4.0);
-    if ui.add(secondary(t("Restore detected assignment")).enabled(!c.is_detected())).clicked() {
-        c.pairs = c.detected.clone();
+    if ui.add(secondary(t("Restore detected assignment")).enabled(!c.is_detected(*comments))).clicked() {
+        c.pairs = c.detected(*comments);
     }
 }
 
@@ -252,30 +341,109 @@ mod tests {
         Table { headers: headers.iter().map(|h| h.to_string()).collect(), rows: vec![vec!["hello".into(), "Hallo".into(), "Bonjour".into(), "x".into()]] }
     }
 
+    const ALL_COMMENTS: Comments = Comments { translation: true, row: true };
+    const NO_COMMENTS: Comments = Comments { translation: false, row: false };
+
     #[test]
     fn detected_assignment_prefilled_and_corrected() {
         let p = project();
-        let mut c = ColumnAssignment::new(table(&["Key", "German [de]", "Französisch?", "Polish [pl]"]), &p);
+        let mut c = ColumnAssignment::new(table(&["Key", "German [de]", "Französisch?", "Polish [pl]"]), &p, ALL_COMMENTS);
         assert_eq!(c.columns(), [Some(Column::Context), Some(Column::Text("de".into())), None, None]);
         assert!(c.has_key());
         // The third column is not recognized; the fourth is, but its language is not in the project.
         assert_eq!(c.unrecognized, 1);
-        assert!(c.needs_review() && c.is_detected());
+        assert!(c.needs_review() && c.is_detected(ALL_COMMENTS));
         assert!(c.column_items[3].detail.as_deref().is_some_and(|d| d.contains("[pl]")), "{:?}", c.column_items[3].detail);
         assert_eq!(c.column_items[2].detail.as_deref(), Some("Bonjour"));
 
-        let fr = c.fields.iter().position(|f| *f == Column::Text("fr".into())).unwrap();
-        c.pairs.push(("2".into(), fr.to_string()));
+        c.connect(2, &Column::Text("fr".into()));
         assert_eq!(c.columns()[2], Some(Column::Text("fr".into())));
-        assert!(!c.is_detected());
+        assert!(!c.is_detected(ALL_COMMENTS));
         c.pairs.retain(|(col, _)| col != "0");
         assert!(!c.has_key());
+    }
+
+    /// A line means that its column is imported: the columns detected as comments are connected
+    /// only while these comments are imported, and a line drawn to comments by hand asks for them.
+    #[test]
+    fn comment_columns_follow_the_options() {
+        let p = project();
+        let headers = ["Context", "German [de]", "German [de] Comment", "French [fr] Comment", "Row comment"];
+        let (de, fr, note) = (Some(Column::Comment("de".into())), Some(Column::Comment("fr".into())), Some(Column::RowComment));
+        let only = |translation, row| Comments { translation, row };
+
+        // As the dialog opens: translation comments, no row comments.
+        let mut c = ColumnAssignment::new(table(&headers), &p, only(true, false));
+        assert_eq!(c.columns()[2..], [de.clone(), fr.clone(), None]);
+        assert!(c.is_detected(only(true, false)) && !c.is_detected(ALL_COMMENTS));
+        c.set_comments(only(true, false), ALL_COMMENTS);
+        assert_eq!(c.columns()[2..], [de.clone(), fr.clone(), note.clone()]);
+        assert!(c.is_detected(ALL_COMMENTS));
+        c.set_comments(ALL_COMMENTS, only(false, true));
+        assert_eq!(c.columns()[2..], [None, None, note.clone()]);
+
+        // A column connected otherwise in the meantime keeps its line.
+        c.connect(2, &Column::Text("fr".into()));
+        c.set_comments(only(false, true), ALL_COMMENTS);
+        assert_eq!(c.columns()[2..], [Some(Column::Text("fr".into())), fr.clone(), note.clone()]);
+        assert!(!c.is_detected(ALL_COMMENTS));
+        // "Restore detected assignment".
+        c.pairs = c.detected(only(true, false));
+        assert_eq!(c.columns()[2..], [de.clone(), fr, None]);
+
+        // Nothing is connected to comments that are not imported, until the user does it.
+        let mut c = ColumnAssignment::new(table(&headers), &p, NO_COMMENTS);
+        assert_eq!(c.columns(), [Some(Column::Context), Some(Column::Text("de".into())), None, None, None]);
+        assert_eq!(c.with_connected(NO_COMMENTS), NO_COMMENTS);
+        c.connect(4, &Column::RowComment);
+        assert_eq!(c.with_connected(NO_COMMENTS), only(false, true));
+        c.connect(2, &Column::Comment("de".into()));
+        assert_eq!(c.with_connected(NO_COMMENTS), ALL_COMMENTS);
+        assert_eq!(c.columns()[2..], [de, None, note]);
+    }
+
+    /// The dialog imports translation comments and row comments separately: the translation
+    /// comments unless switched off, the row comments only when switched on.
+    #[test]
+    fn comments_are_imported_separately() {
+        let dir = std::env::temp_dir().join(format!("susi-gui-import-comments-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("import.csv");
+        let t = Table {
+            headers: ["Context", "German [de]", "German [de] Comment", "Row comment"].map(String::from).to_vec(),
+            rows: vec![["hello", "Hallo", "Frage", "Notiz"].map(String::from).to_vec()],
+        };
+        std::fs::write(&path, exchange::write_delimited(&t, ';')).unwrap();
+        let imported = |comments: Option<Comments>| {
+            let mut p = project();
+            let mut d = ImportDialog::new(path.clone(), &p).unwrap();
+            // The row comment column is not connected until its comments are imported.
+            let connected = |d: &ImportDialog| d.columns.as_ref().unwrap().columns()[3].is_some();
+            assert_eq!((d.comments, connected(&d)), (Comments { translation: true, row: false }, false));
+            if let Some(comments) = comments {
+                d.set_comments(comments);
+                assert_eq!(connected(&d), comments.row);
+            }
+            d.import(&mut p).unwrap();
+            let row = p.row(&p.find_row("hello").unwrap()).unwrap();
+            (row.translation("de").map(|t| t.comment().to_string()).unwrap_or_default(), row.note().to_string())
+        };
+        assert_eq!(imported(None), ("Frage".into(), String::new()));
+        assert_eq!(imported(Some(ALL_COMMENTS)), ("Frage".into(), "Notiz".into()));
+        assert_eq!(imported(Some(Comments { translation: false, row: true })), (String::new(), "Notiz".into()));
+        assert_eq!(imported(Some(NO_COMMENTS)), (String::new(), String::new()));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn susi_export_needs_no_review() {
         let p = project();
-        let c = ColumnAssignment::new(table(&["Source", "Context", "Original [en]", "German [de]", "German [de] Status", "Row status", "Screenshot"]), &p);
+        let c = ColumnAssignment::new(
+            table(&["Source", "Context", "Original [en]", "German [de]", "German [de] Status", "Row status", "Screenshot"]),
+            &p,
+            ALL_COMMENTS,
+        );
         assert!(!c.needs_review(), "{:?}", c.columns());
         // Every project field is offered, also beyond the 64 nodes of elegance's widget.
         assert_eq!(c.field_items.len(), 4 + 3 * 2);

@@ -5,6 +5,10 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result, read_file, write_file};
+use crate::i18n::Lang;
+
+/// Value of [`Settings::export_label_language`] for the user interface language.
+const LABELS_AS_UI: &str = "ui";
 
 /// Configuration directory (`%APPDATA%\susi`, `$XDG_CONFIG_HOME/susi` or `~/.config/susi`).
 pub fn config_dir() -> PathBuf {
@@ -55,7 +59,8 @@ pub struct Settings {
     /// User interface language: `auto` (system language) or a code such as `en`, `de`.
     pub ui_language: String,
     /// UI language of column headers and status values of exported tables (last choice in the
-    /// export dialog): empty = the user interface language, otherwise a code such as `en`, `de`.
+    /// export dialog): a code such as `en`, `de`, or `ui` for the user interface language. See
+    /// [`Self::export_label_lang`].
     pub export_label_language: String,
     /// Screenshots in exports (last choice in the export dialog): keyword of
     /// [`crate::exchange::ScreenshotExport`] (`auto`, `none`, `link`, `embed`).
@@ -132,7 +137,7 @@ impl Default for Settings {
             light_theme: "paper".into(),
             animate_mascot: true,
             ui_language: "auto".into(),
-            export_label_language: String::new(),
+            export_label_language: Lang::EN.code().into(),
             export_screenshots: "auto".into(),
             deepl: DeeplSettings::default(),
             chat: ChatSettings::default(),
@@ -170,6 +175,18 @@ impl Settings {
         self.tm_path.clone().unwrap_or_else(crate::tm::TranslationMemory::default_path)
     }
 
+    /// Language of the labels of exported tables ([`Self::export_label_language`]): `None` = the
+    /// user interface language. English unless another one is chosen: also for the empty value,
+    /// which stood for the user interface language while that was the default.
+    pub fn export_label_lang(&self) -> Option<Lang> {
+        let v = self.export_label_language.trim();
+        if v.eq_ignore_ascii_case(LABELS_AS_UI) { None } else { Some(Lang::from_code(v).unwrap_or(Lang::EN)) }
+    }
+
+    pub fn set_export_label_lang(&mut self, lang: Option<Lang>) {
+        self.export_label_language = lang.map_or(LABELS_AS_UI, Lang::code).into();
+    }
+
     /// Moves `path` to the front of the recent file list (max. 10 entries).
     pub fn add_recent(&mut self, path: PathBuf) {
         self.recent.retain(|p| p != &path);
@@ -187,6 +204,26 @@ mod tests {
         let s: Settings = serde_json::from_str(r#"{"dark_mode": true, "fuzzy_threshold": 80}"#).unwrap();
         assert!(s.dark_mode);
         assert_eq!((s.dark_theme.as_str(), s.light_theme.as_str(), s.fuzzy_threshold), ("charcoal", "paper", 80));
+    }
+
+    /// Exported tables are labelled in English unless another language is chosen: also with
+    /// settings saved while the user interface language was the default (stored as empty).
+    #[test]
+    fn export_labels_are_english_by_default() {
+        let lang = |json: &str| serde_json::from_str::<Settings>(json).unwrap().export_label_lang();
+        assert_eq!(Settings::default().export_label_lang(), Some(Lang::EN));
+        assert_eq!(lang("{}"), Some(Lang::EN));
+        assert_eq!(lang(r#"{"export_label_language": ""}"#), Some(Lang::EN));
+        assert_eq!(lang(r#"{"export_label_language": "xx"}"#), Some(Lang::EN));
+        assert_eq!(lang(r#"{"export_label_language": "de"}"#), Some(Lang::DE));
+        assert_eq!(lang(r#"{"export_label_language": "ui"}"#), None);
+
+        // The choices of the export dialog are read back as they were set.
+        let mut s = Settings::default();
+        for choice in [None, Some(Lang::DE), Some(Lang::EN)] {
+            s.set_export_label_lang(choice);
+            assert_eq!(s.export_label_lang(), choice, "{:?}", s.export_label_language);
+        }
     }
 
     /// Settings made in code (as in the tests of the GUI) never replace the user's settings;

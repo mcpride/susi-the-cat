@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261206184447" scan="23" scanned="20261206184423">
+<document created="20261123194613" version="4.0.374" date="20261207095316" scan="26" scanned="20261207095316">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TPoSource" name="po\messages.pot" original="en" date="20261206184420" compile="0">
+  <source class="TPoSource" name="po\messages.pot" original="en" date="20261207095308" compile="0">
     <outputfile dir="." localized="&lt;iso&gt;.po"/>
     <node class="TPoNode" name="messages.pot" state="0" created="20261123194613">
       <row id="##Last-Translator" created="20261123194613" excluded="1">
@@ -2735,9 +2735,9 @@
         <native>_Language of column headers&lt;br&gt;and status values_</native>
         <lang id="de" date="20261127215526">_Sprache der Spaltenüberschriften&lt;br&gt;und Statuswerte_</lang>
       </row>
-      <row id="The language of the column titles, for example English for an agency abroad." created="20261123194613" note="src/exchange.md" notereadonly="1">
-        <native>The language of the column titles, for example English for an agency abroad.</native>
-        <lang id="de" date="20261123194651">Die Sprache der Spaltentitel, zum Beispiel Englisch für eine Agentur im Ausland.</lang>
+      <row id="The language of the column titles and status values: English unless you choose another one, for example the language of the user interface." state="0" created="20261207092016" note="src/exchange.md" notereadonly="1">
+        <native>The language of the column titles and status values: English unless you choose another one, for example the language of the user interface.</native>
+        <lang id="de" date="20261207092037" status="3">Die Sprache der Spaltentitel und Statuswerte: Englisch, sofern Sie keine andere wählen, zum Beispiel die Sprache der Benutzeroberfläche.</lang>
       </row>
       <row id="_Screenshots_" created="20261123194613" note="src/exchange.md" notereadonly="1">
         <native>_Screenshots_</native>
@@ -2771,13 +2771,21 @@
         <native>Ignores rows whose original has changed since the export, because the translation may no longer fit.</native>
         <lang id="de" date="20261123194651">Lässt Zeilen aus, deren Original sich seit dem Export geändert hat, weil die Übersetzung vielleicht nicht mehr passt.</lang>
       </row>
-      <row id="_Import comments_" created="20261123194613" note="src/exchange.md" notereadonly="1">
-        <native>_Import comments_</native>
-        <lang id="de" date="20261123194651">_Kommentare importieren_</lang>
+      <row id="_Import translation comments_" state="0" created="20261207093538" note="src/exchange.md" notereadonly="1">
+        <native>_Import translation comments_</native>
+        <lang id="de" date="20261207093600" status="3">_Übersetzungskommentare importieren_</lang>
       </row>
-      <row id="Takes over the comments of the file." created="20261123194613" note="src/exchange.md" notereadonly="1">
-        <native>Takes over the comments of the file.</native>
-        <lang id="de" date="20261123194651">Übernimmt die Kommentare der Datei.</lang>
+      <row id="Takes over the translation comments of the file." state="0" created="20261207093538" note="src/exchange.md" notereadonly="1">
+        <native>Takes over the translation comments of the file.</native>
+        <lang id="de" date="20261207093600" status="3">Übernimmt die Übersetzungskommentare der Datei.</lang>
+      </row>
+      <row id="_Import row comments_" state="0" created="20261207093538" note="src/exchange.md" notereadonly="1">
+        <native>_Import row comments_</native>
+        <lang id="de" date="20261207093600" status="3">_Zeilenkommentare importieren_</lang>
+      </row>
+      <row id="Takes over the row comments of the file as well (Excel, CSV and text files). Off by default." state="0" created="20261207093538" note="src/exchange.md" notereadonly="1">
+        <native>Takes over the row comments of the file as well (Excel, CSV and text files). Off by default.</native>
+        <lang id="de" date="20261207093600" status="3">Übernimmt auch die Zeilenkommentare der Datei (Excel-, CSV- und Textdateien). Standardmäßig ausgeschaltet.</lang>
       </row>
       <row id="_Status for imported texts without a status_" created="20261123194613" note="src/exchange.md" notereadonly="1">
         <native>_Status for imported texts without a status_</native>
@@ -2802,6 +2810,10 @@
       <row id="For Excel, CSV and text files the dialog has a second tab, _Columns_. On the left it shows the columns of the file with their first values, on the right the fields of the project. A line connects a column with the field it is imported into. Susi draws the lines for the column headers it recognizes. Columns without a line are not imported." state="0" created="20261206164901" note="src/exchange.md" notereadonly="1">
         <native>For Excel, CSV and text files the dialog has a second tab, _Columns_. On the left it shows the columns of the file with their first values, on the right the fields of the project. A line connects a column with the field it is imported into. Susi draws the lines for the column headers it recognizes. Columns without a line are not imported.</native>
         <lang id="de" date="20261206164943" status="3">Bei Excel-, CSV- und Textdateien hat der Dialog einen zweiten Reiter, _Spalten_. Links zeigt er die Spalten der Datei mit ihren ersten Werten, rechts die Felder des Projekts. Eine Linie verbindet eine Spalte mit dem Feld, in das sie importiert wird. Für die Spaltenüberschriften, die Susi erkennt, zieht Susi die Linien selbst. Spalten ohne Linie werden nicht importiert.</lang>
+      </row>
+      <row id="Columns with translation comments or row comments get their line only while the option to import them is on. If you connect such a column yourself, Susi switches the option on." state="0" created="20261207095316" note="src/exchange.md" notereadonly="1">
+        <native>Columns with translation comments or row comments get their line only while the option to import them is on. If you connect such a column yourself, Susi switches the option on.</native>
+        <lang id="de" date="20261207095400" status="3">Spalten mit Übersetzungskommentaren oder Zeilenkommentaren erhalten ihre Linie nur, solange die Option für ihren Import eingeschaltet ist. Wenn Sie eine solche Spalte selbst verbinden, schaltet Susi die Option ein.</lang>
       </row>
       <row id="To connect a column, click it and then click the field, or the other way round." state="0" created="20261206164901" note="src/exchange.md" notereadonly="1">
         <native>To connect a column, click it and then click the field, or the other way round.</native>

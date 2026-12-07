@@ -227,7 +227,8 @@ pub fn task(name: &str) -> String {
                     ),
                 )
                 + &item("-nomatch", t("Import even if the original has changed."))
-                + &item("-rcomment:0", t("Do not import comments."))),
+                + &item("-tcomment:X", t("Import translation comments: 0 = no, 1 = yes (default)"))
+                + &item("-rcomment:X", t("Import row comments (.xlsx, .csv, .txt): 0 = no (default), 1 = yes"))),
             &["susi-cli import Translation.xlsx -lang:de -overwrite:3 app.slp"],
         ),
         "fillpseudo" => page(

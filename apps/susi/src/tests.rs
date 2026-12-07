@@ -13,7 +13,7 @@ use crate::app::{BottomTab, SusiApp};
 use crate::deepl_ui::{DeeplDialog, KeyState};
 use crate::dialogs::{ClearColumnDialog, CopyDialog, Dialog, ExportDialog, PseudoDialog, TmDialog};
 use crate::dialogs::{SettingsDialog, SettingsTab};
-use crate::import_ui::{ImportDialog, ImportTab};
+use crate::import_ui::{Comments, ImportDialog, ImportTab};
 use crate::workflow_ui::{FetchDialog, PublishDialog, SaveDialog, TokenDialog};
 use susi_core::settings::DeeplSettings;
 use susi_deepl::key::KeySource;
@@ -298,7 +298,7 @@ fn export_languages_fit_the_dialog() {
                 row_comment_column: false,
                 max_chars_column: false,
                 include_locked: false,
-                label_lang: String::new(),
+                label_lang: None,
                 screenshots: susi_core::exchange::ScreenshotExport::None,
             }));
             run(&ctx, &mut app, 4);
@@ -337,7 +337,7 @@ fn export_optional_columns() {
             max_chars_column: false,
             include_locked: false,
             // As remembered in the settings: the export does not save them.
-            label_lang: app.settings.export_label_language.clone(),
+            label_lang: app.settings.export_label_lang(),
             screenshots: susi_core::exchange::ScreenshotExport::from_keyword(&app.settings.export_screenshots).unwrap_or_default(),
         };
         app.export(&d);
@@ -349,6 +349,78 @@ fn export_optional_columns() {
         let expected = (usize::from(original_column), usize::from(comment_columns), usize::from(row_comment_column));
         assert_eq!((original, translation, row), expected, "{headers:?}");
     }
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// The export dialog starts with English column headers and status values, whatever the language
+/// of the user interface; another choice is remembered for the next export.
+#[test]
+fn export_labels_default_to_english() {
+    let tmp = std::env::temp_dir().join(format!("susi-gui-export-labels-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).unwrap();
+    let ctx = egui::Context::default();
+    let mut app = app_with_fixture(&ctx, &tmp, "de");
+    let path = tmp.join("export.txt");
+    let export = |app: &mut SusiApp, choose: Option<Option<Lang>>| {
+        app.open_export_dialog(path.clone());
+        let Some(Dialog::Export(mut d)) = app.dialog.take() else { panic!("no export dialog") };
+        let offered = d.label_lang;
+        d.label_lang = choose.unwrap_or(offered);
+        app.export(&d);
+        (offered, susi_core::exchange::read_delimited(&std::fs::read(&path).unwrap(), Some('\t')).unwrap().headers)
+    };
+    let (offered, headers) = export(&mut app, None);
+    assert_eq!(offered, Some(Lang::EN));
+    assert_eq!(headers[..2], ["Source", "Context"]);
+    // "As the user interface": German here.
+    let (_, headers) = export(&mut app, Some(None));
+    assert_eq!(headers[..2], ["Quelle", "Kontext"]);
+    let (offered, headers) = export(&mut app, None);
+    assert_eq!(offered, None);
+    assert_eq!(headers[..2], ["Quelle", "Kontext"]);
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// In the import dialog, a line of the column assignment means that its column is imported: the
+/// row comment column is not connected as long as row comments are not imported, and connecting
+/// it by hand switches their import on.
+#[test]
+fn import_columns_follow_the_comment_options() {
+    use susi_core::exchange::Column;
+    let tmp = std::env::temp_dir().join(format!("susi-gui-import-columns-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).unwrap();
+    let csv = tmp.join("import.csv");
+    std::fs::write(&csv, "Context;German [de];German [de] Comment;Row comment\nhello;Hallo;Frage;Notiz\n").unwrap();
+    let ctx = egui::Context::default();
+    let mut app = app_with_fixture(&ctx, &tmp, "en");
+    let open = |app: &SusiApp| ImportDialog::new(csv.clone(), app.project.as_ref().unwrap()).unwrap();
+    // What the dialog imports after some frames on `tab`: the comments and the fields of the two
+    // comment columns.
+    let shown = |app: &mut SusiApp, mut d: ImportDialog, tab: ImportTab| {
+        d.tab = tab;
+        app.dialog = Some(Dialog::Import(d));
+        run(&ctx, app, 3);
+        let Some(Dialog::Import(d)) = app.dialog.take() else { panic!("no import dialog") };
+        let columns = d.columns.as_ref().unwrap().columns();
+        (d.comments, [columns[2].clone(), columns[3].clone()], d)
+    };
+    let translation = Some(Column::Comment("de".into()));
+    assert_eq!(open(&app).tab, ImportTab::Options);
+    for tab in [ImportTab::Options, ImportTab::Columns] {
+        let d = open(&app);
+        let (comments, columns, _) = shown(&mut app, d, tab);
+        assert_eq!((comments, columns), (Comments { translation: true, row: false }, [translation.clone(), None]), "{tab:?}");
+    }
+    let mut d = open(&app);
+    d.columns.as_mut().unwrap().connect(3, &Column::RowComment);
+    let (comments, columns, mut d) = shown(&mut app, d, ImportTab::Columns);
+    assert_eq!((comments, columns), (Comments { translation: true, row: true }, [translation, Some(Column::RowComment)]));
+    // Switched off in the options, the lines to the comments are gone.
+    d.set_comments(Comments { translation: false, row: false });
+    let (comments, columns, _) = shown(&mut app, d, ImportTab::Columns);
+    assert_eq!((comments, columns), (Comments { translation: false, row: false }, [None, None]));
     let _ = std::fs::remove_dir_all(&tmp);
 }
 
@@ -481,7 +553,7 @@ fn render_all_views_and_dialogs(ui_language: &str) {
             row_comment_column: true,
             max_chars_column: true,
             include_locked: true,
-            label_lang: "en".into(),
+            label_lang: Some(Lang::EN),
             screenshots: susi_core::exchange::ScreenshotExport::Embed,
         }),
         // All project languages, partly selected: the language grid scrolls, "All languages" is indeterminate.
@@ -497,7 +569,7 @@ fn render_all_views_and_dialogs(ui_language: &str) {
             row_comment_column: false,
             max_chars_column: false,
             include_locked: false,
-            label_lang: String::new(),
+            label_lang: None,
             screenshots: susi_core::exchange::ScreenshotExport::None,
         }),
         Dialog::Import(import_columns),

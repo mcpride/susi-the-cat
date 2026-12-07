@@ -53,7 +53,8 @@
 	Overwrite existing translations: 0 = never, 1..3 = yes (default)	Vorhandene Übersetzungen überschreiben: 0 = nie, 1..3 = ja (Standard)
 	Status of imported texts without a status column:\n1 = Best guess, 2 = Auto translated, 3 = Translated (default),\n4 = For review, 5 = Complete	Status importierter Texte ohne Statusspalte:\n1 = Vorschlag, 2 = Automatisch übersetzt, 3 = Übersetzt (Standard),\n4 = Zur Prüfung, 5 = Abgeschlossen
 	Import even if the original has changed.	Auch importieren, wenn sich das Original geändert hat.
-	Do not import comments.	Keine Kommentare importieren.
+	Import translation comments: 0 = no, 1 = yes (default)	Übersetzungskommentare importieren: 0 = nein, 1 = ja (Standard)
+	Import row comments (.xlsx, .csv, .txt): 0 = no (default), 1 = yes	Zeilenkommentare importieren (.xlsx, .csv, .txt): 0 = nein (Standard), 1 = ja
 	Fills empty cells with pseudo translations (Column | Pseudo translation).\nUnknown languages are added as pseudo languages.	Füllt leere Zellen mit Pseudo-Übersetzungen (Spalte | Pseudo-Übersetzung).\nUnbekannte Sprachen werden als Pseudo-Sprache angelegt.
 	Also replace existing translations.	Auch vorhandene Übersetzungen ersetzen.
 	Removes pseudo translations.	Entfernt Pseudo-Übersetzungen.

@@ -91,6 +91,54 @@ async fn translate_over_mcp() {
     assert!(slp.exists());
 }
 
+/// The import takes over the translation comments unless told otherwise, the row comments only
+/// when asked for.
+#[tokio::test]
+async fn import_over_mcp() {
+    use susi_core::exchange;
+    let dir = tempfile::tempdir().unwrap();
+    let json_file = dir.path().join("app.json");
+    std::fs::write(&json_file, r#"{"menu":{"open":"Open {0}"}}"#).unwrap();
+    let (slp, csv) = (dir.path().join("app.slp"), dir.path().join("de.csv"));
+    let (server_io, client_io) = tokio::io::duplex(64 * 1024);
+    let server = tokio::spawn(async move {
+        let s = SusiServer::new(Session::new()).serve(server_io).await.unwrap();
+        let _ = s.waiting().await;
+    });
+    let client = Client.serve(client_io).await.unwrap();
+    let json = |t: &str| serde_json::from_str::<Value>(t).unwrap();
+
+    assert!(!call(&client, "create_project", json!({"path": slp.to_string_lossy(), "languages": ["en", "de"]})).await.0);
+    assert!(!call(&client, "add_source", json!({"file": json_file.to_string_lossy()})).await.0);
+    let (e, t) = call(&client, "export", json!({"path": csv.to_string_lossy(), "langs": ["de"]})).await;
+    assert!(!e, "{t}");
+    // The translator fills in the text and both comments.
+    let fill = |comment: &str, note: &str| {
+        let mut table = exchange::read_delimited(&std::fs::read(&csv).unwrap(), None).unwrap();
+        let col = |h: &str| table.headers.iter().position(|x| x == h).unwrap();
+        let (de, comment_col, note_col) = (col("German [de]"), col("German [de] Comment"), col("Row comment"));
+        (table.rows[0][de], table.rows[0][comment_col], table.rows[0][note_col]) = ("{0} öffnen".into(), comment.into(), note.into());
+        std::fs::write(&csv, exchange::write_delimited(&table, ';')).unwrap();
+    };
+    let (_, t) = call(&client, "list_rows", json!({})).await;
+    let key = json(&t)["rows"][0]["key"].as_str().unwrap().to_string();
+    let comments = |t: &str| (json(t)["translations"]["de"]["comment"].clone(), json(t)["comment"].clone());
+
+    fill("Question", "Note");
+    let (e, t) = call(&client, "import", json!({"path": csv.to_string_lossy()})).await;
+    assert!(!e && json(&t)["updated"] == 1, "{t}");
+    let (_, t) = call(&client, "get_row", json!({ "key": key })).await;
+    assert_eq!(comments(&t), (json!("Question"), Value::Null), "{t}");
+
+    fill("Another question", "Another note");
+    let (e, t) = call(&client, "import", json!({"path": csv.to_string_lossy(), "translation_comments": false, "row_comments": true})).await;
+    assert!(!e, "{t}");
+    let (_, t) = call(&client, "get_row", json!({ "key": key })).await;
+    assert_eq!(comments(&t), (json!("Question"), json!("Another note")), "{t}");
+    client.cancel().await.unwrap();
+    let _ = server.await;
+}
+
 #[tokio::test]
 async fn copy_over_mcp() {
     let dir = tempfile::tempdir().unwrap();

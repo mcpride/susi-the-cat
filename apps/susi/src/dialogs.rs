@@ -64,8 +64,8 @@ pub struct ExportDialog {
     pub row_comment_column: bool,
     pub max_chars_column: bool,
     pub include_locked: bool,
-    /// UI language of headers and status values (tables only): empty = user interface language.
-    pub label_lang: String,
+    /// UI language of headers and status values (tables only): `None` = user interface language.
+    pub label_lang: Option<Lang>,
     /// Screenshots of the exported rows.
     pub screenshots: ScreenshotExport,
 }
@@ -699,14 +699,14 @@ fn screenshot_export_label(m: ScreenshotExport) -> &'static str {
     }
 }
 
-/// Language of exported labels: empty (as the user interface) or a UI language code.
-fn label_language_combo(ui: &mut egui::Ui, value: &mut String) {
+/// Language of exported labels: a UI language or `None` (as the user interface).
+fn label_language_combo(ui: &mut egui::Ui, value: &mut Option<Lang>) {
     let as_ui = susi_core::tf!("As the user interface ({lang})", lang = susi_core::i18n::current().name());
-    let text = Lang::all().find(|l| l.code() == value.as_str()).map_or_else(|| as_ui.clone(), |l| l.name().to_string());
+    let text = value.map_or_else(|| as_ui.clone(), |l| l.name().to_string());
     egui::ComboBox::from_id_salt("exp-label-lang").selected_text(text).show_ui(ui, |ui| {
-        ui.selectable_value(value, String::new(), as_ui);
+        ui.selectable_value(value, None, as_ui);
         for l in Lang::all() {
-            ui.selectable_value(value, l.code().to_string(), l.name());
+            ui.selectable_value(value, Some(l), l.name());
         }
     });
 }

@@ -336,6 +336,42 @@ fn screenshots() {
     assert!(run(&["screenshot", "frobnicate", &s(&slp)]).err.contains("Unknown screenshot action"));
 }
 
+/// The import takes over translation comments unless `-tcomment:0` is given, row comments only
+/// with `-rcomment`.
+#[test]
+fn import_comments_separately() {
+    let (dir, slp) = fixture();
+    let csv = dir.path().join("de.csv");
+    assert_eq!(run(&["export", &s(&csv), "-lang:de", &s(&slp)]).code, 0);
+    // The translator changes the text, the translation comment and the row comment of "Hello.".
+    let fill = |n: u32| {
+        let mut t = exchange::read_delimited(&std::fs::read(&csv).unwrap(), None).unwrap();
+        let col = |h: &str| t.headers.iter().position(|x| x == h).unwrap();
+        let (orig, de, comment, note) = (col("Original [en]"), col("German [de]"), col("German [de] Comment"), col("Row comment"));
+        let row = t.rows.iter_mut().find(|r| r[orig] == "Hello.").unwrap();
+        (row[de], row[comment], row[note]) = (format!("Hallo {n}"), format!("Comment {n}"), format!("Note {n}"));
+        std::fs::write(&csv, exchange::write_delimited(&t, ';')).unwrap();
+    };
+    let (csv_arg, slp_arg) = (s(&csv), s(&slp));
+    let imported = |n: u32, options: &[&str]| {
+        fill(n);
+        let mut args = vec!["import", csv_arg.as_str(), "-lang:de"];
+        args.extend_from_slice(options);
+        args.push(slp_arg.as_str());
+        let r = run(&args);
+        assert_eq!((r.code, r.err.as_str()), (0, ""), "{}", r.out);
+        let p = susi_core::slp::load(&slp).unwrap();
+        let row = p.rows().into_iter().find(|r| p.row(r).unwrap().id().ends_with("title")).unwrap();
+        let row = p.row(&row).unwrap();
+        let comment = row.translation("de").map(|t| t.comment().to_string()).unwrap_or_default();
+        (row.text("de").unwrap_or_default().to_string(), comment, row.note().to_string())
+    };
+    assert_eq!(imported(1, &[]), ("Hallo 1".into(), "Comment 1".into(), String::new()));
+    assert_eq!(imported(2, &["-rcomment:1"]), ("Hallo 2".into(), "Comment 2".into(), "Note 2".into()));
+    assert_eq!(imported(3, &["-tcomment:0", "-rcomment"]), ("Hallo 3".into(), "Comment 2".into(), "Note 3".into()));
+    assert_eq!(imported(4, &["-tcomment:0", "-rcomment:0"]), ("Hallo 4".into(), "Comment 2".into(), "Note 3".into()));
+}
+
 #[test]
 fn copy_languages() {
     let (dir, slp) = fixture();
