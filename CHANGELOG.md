@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.27.0](https://github.com/mcpride/susi-the-cat/compare/v0.26.1...v0.27.0) (2026-12-07)
+
+### Features
+
+* import translation comments and row comments separately ([326c032](https://github.com/mcpride/susi-the-cat/commit/326c03256c5a0bb0d1e551d50b5ef27972b6c5ba))
+
+### Bug Fixes
+
+* **gui:** connect comment columns only if their comments are imported ([4e6a094](https://github.com/mcpride/susi-the-cat/commit/4e6a0949ee783ca018ed92ba2cd6cf8b9ded48a6))
+* **gui:** English column headers by default in exports ([ef19955](https://github.com/mcpride/susi-the-cat/commit/ef1995576b038b274bcb213a821ca4e37d32f468))
+
 ## [0.26.1](https://github.com/mcpride/susi-the-cat/compare/v0.26.0...v0.26.1) (2026-12-06)
 
 ### Bug Fixes
