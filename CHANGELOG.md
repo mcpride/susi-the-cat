@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.28.0](https://github.com/mcpride/susi-the-cat/compare/v0.27.1...v0.28.0) (2026-12-07)
+
+### Features
+
+* **gui:** order of the columns in exports ([9814544](https://github.com/mcpride/susi-the-cat/commit/9814544e4ecf5ac74c6abbdafae6a5723b9c4bae))
+
 ## [0.27.1](https://github.com/mcpride/susi-the-cat/compare/v0.27.0...v0.27.1) (2026-12-07)
 
 ### Bug Fixes
