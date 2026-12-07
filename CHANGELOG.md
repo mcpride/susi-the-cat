@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.29.0](https://github.com/mcpride/susi-the-cat/compare/v0.28.0...v0.29.0) (2026-12-07)
+
+### Features
+
+* **gui:** toolbar breaks into rows in a narrow window ([eaa3799](https://github.com/mcpride/susi-the-cat/commit/eaa37998c3869b194ad3c0ef9dd8a8c7a22a2d05))
+
 ## [0.28.0](https://github.com/mcpride/susi-the-cat/compare/v0.27.1...v0.28.0) (2026-12-07)
 
 ### Features
