@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.27.1](https://github.com/mcpride/susi-the-cat/compare/v0.27.0...v0.27.1) (2026-12-07)
+
+### Bug Fixes
+
+* **help:** shorter first columns in the tables of the user guide ([7d4d227](https://github.com/mcpride/susi-the-cat/commit/7d4d22755c019a750634e75d7bc26de36e9668b2))
+
 ## [0.27.0](https://github.com/mcpride/susi-the-cat/compare/v0.26.1...v0.27.0) (2026-12-07)
 
 ### Features
