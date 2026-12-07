@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261207115510" scan="29" scanned="20261207115510">
+<document created="20261123194613" version="4.0.374" date="20261207130713" scan="30" scanned="20261207130713">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TPoSource" name="po\messages.pot" original="en" date="20261207115435" compile="0">
+  <source class="TPoSource" name="po\messages.pot" original="en" date="20261207130704" compile="0">
     <outputfile dir="." localized="&lt;iso&gt;.po"/>
     <node class="TPoNode" name="messages.pot" state="0" created="20261123194613">
       <row id="##Last-Translator" created="20261123194613" excluded="1">
@@ -602,6 +602,10 @@
       <row id="If the project is part of a prepared git working copy, the toolbar also shows the buttons of the [git workflow](git-workflow.md)." created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>If the project is part of a prepared git working copy, the toolbar also shows the buttons of the [git workflow](git-workflow.md).</native>
         <lang id="de" date="20261123194651">Gehört das Projekt zu einer vorbereiteten Git-Arbeitskopie, zeigt die Werkzeugleiste auch die Schaltflächen des [Git-Workflows](git-workflow.md).</lang>
+      </row>
+      <row id="If the window is too narrow for all buttons, the toolbar continues in further rows. Buttons that belong together stay in one row." state="0" created="20261207130713" note="src/main-window.md" notereadonly="1">
+        <native>If the window is too narrow for all buttons, the toolbar continues in further rows. Buttons that belong together stay in one row.</native>
+        <lang id="de" date="20261207130713" status="3">Ist das Fenster für alle Schaltflächen zu schmal, setzt sich die Werkzeugleiste in weiteren Zeilen fort. Zusammengehörige Schaltflächen bleiben in einer Zeile.</lang>
       </row>
       <row id="The status bar" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>The status bar</native>

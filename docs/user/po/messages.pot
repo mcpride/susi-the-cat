@@ -721,6 +721,12 @@ msgid ""
 msgstr ""
 
 #: src/main-window.md
+msgid ""
+"If the window is too narrow for all buttons, the toolbar continues in "
+"further rows. Buttons that belong together stay in one row."
+msgstr ""
+
+#: src/main-window.md
 msgid "The status bar"
 msgstr ""
 

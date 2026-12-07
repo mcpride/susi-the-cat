@@ -123,7 +123,8 @@ impl Act {
 /// State of the cat: running animation, start of the next one, rendered poses.
 #[derive(Default)]
 pub struct Mascot {
-    /// Side length of the square in points (the height of menu bar and toolbar in the last frame; 0 before).
+    /// Side length of the square in points (the height of the menu bar and the first row of the
+    /// toolbar in the last frame; 0 before).
     side: f32,
     /// Running act and its start (egui time in seconds).
     act: Option<(Act, f64)>,

@@ -21,10 +21,15 @@ use susi_deepl::key::KeySource;
 
 fn run(ctx: &egui::Context, app: &mut SusiApp, frames: usize) {
     for _ in 0..frames {
-        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))), ..Default::default() };
-        let mut out = ctx.run_ui(input, |ui| app.frame(ui));
-        out.textures_delta.clear();
+        frame_with(ctx, app, Vec::new());
     }
+}
+
+/// Renders a frame of a window of the given size with the input `events`.
+fn frame_sized(ctx: &egui::Context, app: &mut SusiApp, size: egui::Vec2, events: Vec<egui::Event>) {
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), events, ..Default::default() };
+    let mut out = ctx.run_ui(input, |ui| app.frame(ui));
+    out.textures_delta.clear();
 }
 
 fn app_with_fixture(ctx: &egui::Context, tmp: &Path, ui_language: &str) -> SusiApp {
@@ -389,9 +394,7 @@ fn export_labels_default_to_english() {
 
 /// Renders a frame with the input `events`.
 fn frame_with(ctx: &egui::Context, app: &mut SusiApp, events: Vec<egui::Event>) {
-    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))), events, ..Default::default() };
-    let mut out = ctx.run_ui(input, |ui| app.frame(ui));
-    out.textures_delta.clear();
+    frame_sized(ctx, app, egui::vec2(1400.0, 860.0), events);
 }
 
 /// The tab "Columns" of the export dialog lists the columns of the table; a row dragged by its
@@ -596,6 +599,67 @@ fn cat_beside_menu_bar_and_toolbar() {
     // A click meows: the speech bubble is painted as well.
     app.mascot.play(crate::mascot::Act::Meow, ctx.input(|i| i.time));
     run(&ctx, &mut app, 1);
+}
+
+/// The rows of the toolbar in a window `width` points wide, once they have settled.
+fn toolbar_rows(ctx: &egui::Context, app: &mut SusiApp, width: f32) -> Vec<egui::Rect> {
+    let id = egui::Id::unique(crate::panels::TOOLBAR_ROWS);
+    let size = egui::vec2(width, 860.0);
+    let mut frame = || {
+        ctx.data_mut(|d| d.remove_temp::<Vec<egui::Rect>>(id));
+        frame_sized(ctx, app, size, Vec::new());
+        ctx.data(|d| d.get_temp::<Vec<egui::Rect>>(id)).expect("toolbar shown")
+    };
+    // The groups break by the widths they had in the frame before.
+    for _ in 0..3 {
+        frame();
+    }
+    let rows = frame();
+    assert_eq!(frame(), rows, "{width}: the rows change from frame to frame");
+    rows
+}
+
+/// A window too narrow for the toolbar breaks it into rows, group by group. The first row ends
+/// before the cat, which stays as high as the menu bar and one row; the other rows follow below
+/// the cat. Their buttons work like those of the first row.
+#[test]
+fn toolbar_breaks_into_rows_in_a_narrow_window() {
+    let ctx = egui::Context::default();
+    let mut app = app_with_fixture(&ctx, &std::env::temp_dir(), "en");
+    let cat = |ctx: &egui::Context| ctx.read_response(egui::Id::unique("susi-mascot")).expect("cat shown").rect;
+    let wide = toolbar_rows(&ctx, &mut app, 1400.0);
+    assert_eq!(wide.len(), 1, "{wide:?}");
+    let side = cat(&ctx).height();
+
+    let mut count = 1;
+    for width in [900.0, 600.0, 300.0] {
+        let rows = toolbar_rows(&ctx, &mut app, width);
+        let cat = cat(&ctx);
+        assert!(rows.len() > count, "{width}: {rows:?}");
+        count = rows.len();
+        assert!((cat.height() - side).abs() < 0.5, "{width}: the cat is {} high instead of {side}", cat.height());
+        assert!(rows[0].right() <= cat.left(), "{width}: {rows:?} beside {cat:?}");
+        assert!(rows[1].top() >= cat.bottom() - 0.5, "{width}: {rows:?} below {cat:?}");
+        assert!(rows.windows(2).all(|r| r[1].top() > r[0].bottom() && r[1].height() == r[0].height()), "{width}: {rows:?}");
+        // Only the narrowest window is narrower than a group.
+        assert!(width < 600.0 || rows.iter().all(|r| r.right() <= width), "{width}: {rows:?}");
+    }
+    assert_eq!(count, 4, "every group in its own row");
+
+    // The last button of the second row: the statistics.
+    let size = egui::vec2(900.0, 860.0);
+    let rows = toolbar_rows(&ctx, &mut app, size.x);
+    let pos = egui::pos2(rows[1].right() - 6.0, rows[1].center().y);
+    let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    assert!(app.stats.is_none());
+    frame_sized(&ctx, &mut app, size, vec![egui::Event::PointerMoved(pos)]);
+    frame_sized(&ctx, &mut app, size, vec![button(true)]);
+    frame_sized(&ctx, &mut app, size, vec![button(false)]);
+    frame_sized(&ctx, &mut app, size, Vec::new());
+    assert!(app.stats.is_some(), "the click on the statistics button in {:?} did nothing", rows[1]);
+
+    // Wide enough again: one row.
+    assert_eq!(toolbar_rows(&ctx, &mut app, 1400.0).len(), 1);
 }
 
 #[test]

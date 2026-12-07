@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Susi the CAT – User guide\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-12-07 11:55+0100\n"
+"PO-Revision-Date: 2026-12-07 13:07+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -718,6 +718,12 @@ msgid ""
 "If the project is part of a prepared git working copy, the toolbar also "
 "shows the buttons of the [git workflow](git-workflow.md)."
 msgstr "Gehört das Projekt zu einer vorbereiteten Git-Arbeitskopie, zeigt die Werkzeugleiste auch die Schaltflächen des [Git-Workflows](git-workflow.md)."
+
+#: src/main-window.md
+msgid ""
+"If the window is too narrow for all buttons, the toolbar continues in "
+"further rows. Buttons that belong together stay in one row."
+msgstr "Ist das Fenster für alle Schaltflächen zu schmal, setzt sich die Werkzeugleiste in weiteren Zeilen fort. Zusammengehörige Schaltflächen bleiben in einer Zeile."
 
 #: src/main-window.md
 msgid "The status bar"
