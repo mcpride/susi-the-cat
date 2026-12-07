@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result, read_file, write_file};
+use crate::exchange::Column;
 use crate::i18n::Lang;
 
 /// Value of [`Settings::export_label_language`] for the user interface language.
@@ -65,6 +66,11 @@ pub struct Settings {
     /// Screenshots in exports (last choice in the export dialog): keyword of
     /// [`crate::exchange::ScreenshotExport`] (`auto`, `none`, `link`, `embed`).
     pub export_screenshots: String,
+    /// Order of the columns of exported tables (last order in the export dialog): keys of
+    /// [`crate::exchange::Column`] such as `context`, `text:de`, `row-comment`; empty = the
+    /// default order. It may name columns of languages another project has. See
+    /// [`Self::export_column_order`].
+    pub export_columns: Vec<String>,
     /// Machine translation with DeepL (last choices; the API key is never stored here).
     pub deepl: DeeplSettings,
     /// Translation with a chat assistant by copy and paste (last choices).
@@ -139,6 +145,7 @@ impl Default for Settings {
             ui_language: "auto".into(),
             export_label_language: Lang::EN.code().into(),
             export_screenshots: "auto".into(),
+            export_columns: Vec::new(),
             deepl: DeeplSettings::default(),
             chat: ChatSettings::default(),
             file: None,
@@ -187,6 +194,17 @@ impl Settings {
         self.export_label_language = lang.map_or(LABELS_AS_UI, Lang::code).into();
     }
 
+    /// Order of the columns of exported tables ([`Self::export_columns`]), as
+    /// [`crate::exchange::ExportOptions::column_order`] takes it; entries that name no column are
+    /// left out.
+    pub fn export_column_order(&self) -> Vec<Column> {
+        self.export_columns.iter().filter_map(|k| Column::from_key(k)).collect()
+    }
+
+    pub fn set_export_column_order(&mut self, order: &[Column]) {
+        self.export_columns = order.iter().map(Column::key).collect();
+    }
+
     /// Moves `path` to the front of the recent file list (max. 10 entries).
     pub fn add_recent(&mut self, path: PathBuf) {
         self.recent.retain(|p| p != &path);
@@ -224,6 +242,22 @@ mod tests {
             s.set_export_label_lang(choice);
             assert_eq!(s.export_label_lang(), choice, "{:?}", s.export_label_language);
         }
+    }
+
+    /// The column order of exported tables is stored as keys: the default order unless one was
+    /// chosen, and an entry this version does not know costs neither the order nor the settings.
+    #[test]
+    fn export_column_order_is_remembered() {
+        assert!(Settings::default().export_column_order().is_empty());
+        let mut s = Settings::default();
+        let order = [Column::Context, Column::Text("de".into()), Column::RowComment, Column::Source];
+        s.set_export_column_order(&order);
+        assert_eq!(s.export_columns, ["context", "text:de", "row-comment", "source"]);
+        let read: Settings = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
+        assert_eq!(read.export_column_order(), order);
+
+        let s: Settings = serde_json::from_str(r#"{"export_columns": ["context", "picture:de", "status:fr"], "fuzzy_threshold": 80}"#).unwrap();
+        assert_eq!((s.export_column_order(), s.fuzzy_threshold), (vec![Column::Context, Column::Status("fr".into())], 80));
     }
 
     /// Settings made in code (as in the tests of the GUI) never replace the user's settings;

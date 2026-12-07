@@ -11,8 +11,9 @@ use susi_core::ops::CopyTargets;
 use crate::actions::{Action, Scope};
 use crate::app::{BottomTab, SusiApp};
 use crate::deepl_ui::{DeeplDialog, KeyState};
-use crate::dialogs::{ClearColumnDialog, CopyDialog, Dialog, ExportDialog, PseudoDialog, TmDialog};
+use crate::dialogs::{ClearColumnDialog, CopyDialog, Dialog, PseudoDialog, TmDialog};
 use crate::dialogs::{SettingsDialog, SettingsTab};
+use crate::export_ui::{ExportDialog, ExportTab};
 use crate::import_ui::{Comments, ImportDialog, ImportTab};
 use crate::workflow_ui::{FetchDialog, PublishDialog, SaveDialog, TokenDialog};
 use susi_core::settings::DeeplSettings;
@@ -265,7 +266,7 @@ fn several_selected_rows() {
 /// The export languages fill the dialog in as many equal columns as fit.
 #[test]
 fn language_grid_columns() {
-    use crate::dialogs::grid_columns;
+    use crate::export_ui::grid_columns;
     assert_eq!(grid_columns(460.0, 150.0, 8.0, 12), 2);
     assert_eq!(grid_columns(460.0, 100.0, 8.0, 12), 4);
     // Exactly fitting: 4 × 109 + 3 × 8 = 460.
@@ -300,6 +301,8 @@ fn export_languages_fit_the_dialog() {
                 include_locked: false,
                 label_lang: None,
                 screenshots: susi_core::exchange::ScreenshotExport::None,
+                column_order: Vec::new(),
+                tab: ExportTab::Options,
             }));
             run(&ctx, &mut app, 4);
             ctx.memory(|m| m.area_rect(egui::Id::unique("susi-dialog"))).unwrap().width()
@@ -339,6 +342,8 @@ fn export_optional_columns() {
             // As remembered in the settings: the export does not save them.
             label_lang: app.settings.export_label_lang(),
             screenshots: susi_core::exchange::ScreenshotExport::from_keyword(&app.settings.export_screenshots).unwrap_or_default(),
+            column_order: app.settings.export_column_order(),
+            tab: ExportTab::Options,
         };
         app.export(&d);
         let headers = susi_core::exchange::read_delimited(&std::fs::read(&path).unwrap(), Some('\t')).unwrap().headers;
@@ -380,6 +385,141 @@ fn export_labels_default_to_english() {
     assert_eq!(offered, None);
     assert_eq!(headers[..2], ["Quelle", "Kontext"]);
     let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// Renders a frame with the input `events`.
+fn frame_with(ctx: &egui::Context, app: &mut SusiApp, events: Vec<egui::Event>) {
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))), events, ..Default::default() };
+    let mut out = ctx.run_ui(input, |ui| app.frame(ui));
+    out.textures_delta.clear();
+}
+
+/// The tab "Columns" of the export dialog lists the columns of the table; a row dragged by its
+/// handle to another place moves its column in the file. The order is remembered for the next
+/// export, until the default order is restored.
+#[test]
+fn export_columns_are_dragged_into_order() {
+    use susi_core::exchange::Column;
+    let tmp = std::env::temp_dir().join(format!("susi-gui-export-order-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).unwrap();
+    let ctx = egui::Context::default();
+    let mut app = app_with_fixture(&ctx, &tmp, "en");
+    let path = tmp.join("export.txt");
+    let headers = || susi_core::exchange::read_delimited(&std::fs::read(&path).unwrap(), Some('\t')).unwrap().headers;
+    let shown = |app: &SusiApp, d: &ExportDialog| d.columns(app.project.as_ref().unwrap()).into_iter().map(|(c, _)| c).collect::<Vec<_>>();
+
+    app.open_export_dialog(path.clone());
+    let Some(Dialog::Export(d)) = app.dialog.as_mut() else { panic!("no export dialog") };
+    assert!(d.column_order.is_empty() && d.tab == ExportTab::Options);
+    d.tab = ExportTab::Columns;
+    // The dialog takes some frames to grow to the height of the list, and stays centered meanwhile.
+    run(&ctx, &mut app, 8);
+    let list: egui::Rect = ctx.data(|d| d.get_temp(egui::Id::unique(crate::export_ui::COLUMN_LIST_RECT))).expect("the list of the columns");
+    // From the handle of the first row to the lower half of the third one: rows of 50 points, 6 apart.
+    let from = list.min + egui::vec2(21.0, 25.0);
+    let to = from + egui::vec2(0.0, 2.0 * 56.0 + 5.0);
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    frame_with(&ctx, &mut app, vec![egui::Event::PointerMoved(from)]);
+    frame_with(&ctx, &mut app, vec![button(from, true)]);
+    for step in 1..=4u8 {
+        frame_with(&ctx, &mut app, vec![egui::Event::PointerMoved(from + (to - from) * (f32::from(step) / 4.0))]);
+    }
+    frame_with(&ctx, &mut app, vec![button(to, false)]);
+    run(&ctx, &mut app, 2);
+
+    let Some(Dialog::Export(d)) = app.dialog.as_ref() else { panic!("no export dialog") };
+    assert_eq!(shown(&app, d)[..3], [Column::Context, Column::Original, Column::Source], "the source is the third column now");
+
+    // Escape cancels a move that was started: the order stays, and so does the dialog.
+    let escape = egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+    frame_with(&ctx, &mut app, vec![egui::Event::PointerMoved(from)]);
+    frame_with(&ctx, &mut app, vec![button(from, true)]);
+    frame_with(&ctx, &mut app, vec![egui::Event::PointerMoved(to)]);
+    frame_with(&ctx, &mut app, vec![escape]);
+    frame_with(&ctx, &mut app, vec![button(to, false)]);
+    run(&ctx, &mut app, 2);
+    let Some(Dialog::Export(d)) = app.dialog.take() else { panic!("Escape closed the export dialog") };
+    assert_eq!(shown(&app, &d)[..3], [Column::Context, Column::Original, Column::Source], "the cancelled move changed the order");
+    app.export(&d);
+    let exported = headers();
+    assert_eq!((exported[0].as_str(), exported[2].as_str()), ("Context", "Source"), "{exported:?}");
+    assert!(exported[1].starts_with("Original"), "{exported:?}");
+
+    // The next export starts with this order.
+    app.open_export_dialog(path.clone());
+    let Some(Dialog::Export(mut d)) = app.dialog.take() else { panic!("no export dialog") };
+    assert_eq!(shown(&app, &d)[..3], [Column::Context, Column::Original, Column::Source]);
+    // "Restore default order".
+    d.column_order.clear();
+    app.export(&d);
+    assert_eq!(headers()[..2], ["Source", "Context"]);
+    assert!(app.settings.export_columns.is_empty());
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// The list of the columns is longer than the dialog shows: a row held at its lower edge scrolls
+/// the list, so that a column can be dragged further down than the rows in view.
+#[test]
+fn export_column_list_scrolls_while_dragging() {
+    use susi_core::exchange::Column;
+    let tmp = std::env::temp_dir();
+    let ctx = egui::Context::default();
+    let mut app = app_with_fixture(&ctx, &tmp, "en");
+    app.open_export_dialog(tmp.join("export.csv"));
+    let Some(Dialog::Export(d)) = app.dialog.as_mut() else { panic!("no export dialog") };
+    d.tab = ExportTab::Columns;
+    run(&ctx, &mut app, 8);
+    let list =
+        |ctx: &egui::Context| ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(crate::export_ui::COLUMN_LIST_RECT))).expect("the list of the columns");
+    let dialog = ctx.memory(|m| m.area_rect(egui::Id::unique("susi-dialog"))).unwrap();
+    let before = list(&ctx);
+    assert!(before.bottom() > dialog.bottom() + 500.0, "the fixture needs more columns than the dialog shows: {before:?} in {dialog:?}");
+    // The view of the list is 0.55 of the height of the window (860): hold the first row just above its lower edge.
+    let from = before.min + egui::vec2(21.0, 25.0);
+    let hold = egui::pos2(from.x, before.top() + 0.55 * 860.0 - 6.0);
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    frame_with(&ctx, &mut app, vec![egui::Event::PointerMoved(from)]);
+    frame_with(&ctx, &mut app, vec![button(from, true)]);
+    frame_with(&ctx, &mut app, vec![egui::Event::PointerMoved(from + egui::vec2(0.0, 40.0))]);
+    frame_with(&ctx, &mut app, vec![egui::Event::PointerMoved(hold)]);
+    run(&ctx, &mut app, 60);
+    let scrolled = before.top() - list(&ctx).top();
+    assert!(scrolled > 300.0, "the list scrolled by {scrolled}");
+    frame_with(&ctx, &mut app, vec![button(hold, false)]);
+    run(&ctx, &mut app, 2);
+    let Some(Dialog::Export(d)) = app.dialog.take() else { panic!("no export dialog") };
+    let place = d.columns(app.project.as_ref().unwrap()).iter().position(|(c, _)| *c == Column::Source).unwrap();
+    // Without scrolling, the lower edge is the place of the ninth row.
+    assert!(place > 12, "the source is column {} now", place + 1);
+}
+
+/// The tab "Columns" of the export dialog is as wide as the options: switching between them does
+/// not resize the dialog, and the rows of the list do not widen it.
+#[test]
+fn export_columns_tab_keeps_the_dialog_width() {
+    let tmp = std::env::temp_dir();
+    let width = |ctx: &egui::Context| ctx.memory(|m| m.area_rect(egui::Id::unique("susi-dialog"))).unwrap().width();
+    for ui_language in ["en", "de"] {
+        let ctx = egui::Context::default();
+        let mut app = app_with_fixture(&ctx, &tmp, ui_language);
+        app.open_export_dialog(tmp.join("export.csv"));
+        run(&ctx, &mut app, 4);
+        let options = width(&ctx);
+        let Some(Dialog::Export(d)) = app.dialog.as_mut() else { panic!("no export dialog") };
+        d.tab = ExportTab::Columns;
+        run(&ctx, &mut app, 4);
+        assert_eq!(width(&ctx), options, "{ui_language}: the columns resize the dialog");
+
+        // Opened on the columns, the dialog is not stretched to egui's default area size.
+        let ctx = egui::Context::default();
+        let mut app = app_with_fixture(&ctx, &tmp, ui_language);
+        app.open_export_dialog(tmp.join("export.csv"));
+        let Some(Dialog::Export(d)) = app.dialog.as_mut() else { panic!("no export dialog") };
+        d.tab = ExportTab::Columns;
+        run(&ctx, &mut app, 4);
+        assert!(width(&ctx) <= options, "{ui_language}: {} > {options}", width(&ctx));
+    }
 }
 
 /// In the import dialog, a line of the column assignment means that its column is imported: the
@@ -555,6 +695,17 @@ fn render_all_views_and_dialogs(ui_language: &str) {
             include_locked: true,
             label_lang: Some(Lang::EN),
             screenshots: susi_core::exchange::ScreenshotExport::Embed,
+            column_order: Vec::new(),
+            tab: ExportTab::Options,
+        }),
+        // The columns of a table in another order than the default one, more than the list shows at once.
+        Dialog::Export(ExportDialog {
+            row_status_column: true,
+            max_chars_column: true,
+            label_lang: Some(Lang::DE),
+            column_order: vec![susi_core::exchange::Column::RowComment, susi_core::exchange::Column::Context],
+            tab: ExportTab::Columns,
+            ..ExportDialog::new(tmp.join("export.xlsx"), app.project.as_ref().unwrap().language_ids(), &app.settings)
         }),
         // All project languages, partly selected: the language grid scrolls, "All languages" is indeterminate.
         Dialog::Export(ExportDialog {
@@ -571,6 +722,8 @@ fn render_all_views_and_dialogs(ui_language: &str) {
             include_locked: false,
             label_lang: None,
             screenshots: susi_core::exchange::ScreenshotExport::None,
+            column_order: Vec::new(),
+            tab: ExportTab::Options,
         }),
         Dialog::Import(import_columns),
         Dialog::Import(import_options),

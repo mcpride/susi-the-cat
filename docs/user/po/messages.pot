@@ -3448,6 +3448,40 @@ msgid ""
 msgstr ""
 
 #: src/exchange.md
+msgid "Arranging the columns"
+msgstr ""
+
+#: src/exchange.md
+msgid ""
+"For Excel, CSV and text files the dialog has a second tab, _Columns_. It "
+"lists the columns the file gets with the options you chose, from the first "
+"to the last. Each entry shows the column and, below it, its header in the "
+"file."
+msgstr ""
+
+#: src/exchange.md
+msgid ""
+"To move a column, drag it by the handle on its left to its new place. Near "
+"the upper or lower edge the list scrolls."
+msgstr ""
+
+#: src/exchange.md
+msgid "`Esc` cancels a move you started."
+msgstr ""
+
+#: src/exchange.md
+msgid "_Restore default order_ brings back the order Susi uses by default."
+msgstr ""
+
+#: src/exchange.md
+msgid ""
+"A column you switch on later takes its place next to the columns it belongs "
+"to, for example the status of a language behind its translation. Screenshot "
+"columns always come last. Susi remembers the order for the next export. The "
+"import finds the columns by their headers, whatever their order."
+msgstr ""
+
+#: src/exchange.md
 msgid "Importing"
 msgstr ""
 

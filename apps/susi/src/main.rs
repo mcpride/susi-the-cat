@@ -10,6 +10,7 @@ mod data_ui;
 mod deepl_ui;
 mod dialogs;
 mod dock;
+mod export_ui;
 mod grid;
 mod help;
 mod import_ui;

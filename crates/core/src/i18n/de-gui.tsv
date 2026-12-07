@@ -233,6 +233,10 @@
 	Include "Do not translate" rows	„Nicht übersetzen“-Zeilen einschließen
 	Language of column headers and status values:	Sprache der Spaltenüberschriften und Statuswerte:
 	As the user interface ({lang})	Wie die Benutzeroberfläche ({lang})
+	The columns of the file in their order. To move a column, drag it by the handle on its left.	Die Spalten der Datei in ihrer Reihenfolge. Um eine Spalte zu verschieben, ziehen Sie sie am Griff links.
+	Column header: {header}	Spaltenüberschrift: {header}
+	The screenshot columns always follow at the end.	Die Screenshot-Spalten folgen immer am Ende.
+	Restore default order	Standardreihenfolge wiederherstellen
 	Import	Importieren
 	Overwrite existing translations	Vorhandene Übersetzungen überschreiben
 	Skip rows whose original has changed	Zeilen mit geändertem Original überspringen
