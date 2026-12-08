@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.30.0](https://github.com/mcpride/susi-the-cat/compare/v0.29.0...v0.30.0) (2026-12-08)
+
+### Features
+
+* add copy function for GUI output and validation results ([9a288de](https://github.com/mcpride/susi-the-cat/commit/9a288de03d6c2777cbe73f1b6f292553b5e6e0c3))
+
 ## [0.29.0](https://github.com/mcpride/susi-the-cat/compare/v0.28.0...v0.29.0) (2026-12-07)
 
 ### Features
