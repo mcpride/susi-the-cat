@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261207130713" scan="30" scanned="20261207130713">
+<document created="20261123194613" version="4.0.374" date="20261208104043" scan="31" scanned="20261208104043">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TPoSource" name="po\messages.pot" original="en" date="20261207130704" compile="0">
+  <source class="TPoSource" name="po\messages.pot" original="en" date="20261208103742" compile="0">
     <outputfile dir="." localized="&lt;iso&gt;.po"/>
     <node class="TPoNode" name="messages.pot" state="0" created="20261123194613">
       <row id="##Last-Translator" created="20261123194613" excluded="1">
@@ -1767,6 +1767,10 @@
         <native>The tab _Validation results_ lists every finding with its type (_Error_ or _Warning_), the check, the language, the context and a message. Click an entry to jump to the cell. Cells with a finding are pink in the translation sheet.</native>
         <lang id="de" date="20261123194651">Der Reiter _Prüfungsergebnisse_ listet jeden Befund mit seinem Typ (_Fehler_ oder _Warnung_), der Prüfung, der Sprache, dem Kontext und einer Nachricht auf. Klicken Sie auf einen Eintrag, um zur Zelle zu springen. Zellen mit einem Befund sind in der Übersetzungstabelle rosa.</lang>
       </row>
+      <row id="To copy a finding, right-click it and choose _Copy_. The clipboard then holds the finding as one line of text, with all its columns." state="0" created="20261208104043" note="src/validation.md" notereadonly="1">
+        <native>To copy a finding, right-click it and choose _Copy_. The clipboard then holds the finding as one line of text, with all its columns.</native>
+        <lang id="de" date="20261208104043" status="3">Um einen Befund zu kopieren, klicken Sie mit der rechten Maustaste darauf und wählen Sie _Kopieren_. Die Zwischenablage enthält dann den Befund als eine Textzeile, mit allen seinen Spalten.</lang>
+      </row>
       <row id="The checks" created="20261123194613" note="src/validation.md" notereadonly="1">
         <native>The checks</native>
         <lang id="de" date="20261123194651">Die Prüfungen</lang>
@@ -2042,6 +2046,10 @@
       <row id="Look here first when something did not work as expected. New entries appear at the bottom. _Clear_ empties the list." created="20261123194613" note="src/output.md" notereadonly="1">
         <native>Look here first when something did not work as expected. New entries appear at the bottom. _Clear_ empties the list.</native>
         <lang id="de" date="20261123194651">Schauen Sie zuerst hier nach, wenn etwas nicht wie erwartet funktioniert hat. Neue Einträge erscheinen unten. _Leeren_ leert die Liste.</lang>
+      </row>
+      <row id="To copy an entry, right-click it and choose _Copy_. The clipboard then holds its time, type and message as one line of text, for example to send an error message to your developers." state="0" created="20261208104043" note="src/output.md" notereadonly="1">
+        <native>To copy an entry, right-click it and choose _Copy_. The clipboard then holds its time, type and message as one line of text, for example to send an error message to your developers.</native>
+        <lang id="de" date="20261208104043" status="3">Um einen Eintrag zu kopieren, klicken Sie mit der rechten Maustaste darauf und wählen Sie _Kopieren_. Die Zwischenablage enthält dann Zeit, Typ und Nachricht des Eintrags als eine Textzeile, zum Beispiel um Ihren Entwicklern eine Fehlermeldung zu schicken.</lang>
       </row>
       <row id="A screenshot shows where a text appears in the program, how much space it has and what it refers to. A screenshot can be linked to one or more rows, optionally with the area where the text appears." created="20261123194613" note="src/screenshots.md" notereadonly="1">
         <native>A screenshot shows where a text appears in the program, how much space it has and what it refers to. A screenshot can be linked to one or more rows, optionally with the area where the text appears.</native>

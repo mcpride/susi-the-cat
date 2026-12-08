@@ -2238,6 +2238,12 @@ msgid ""
 msgstr ""
 
 #: src/validation.md
+msgid ""
+"To copy a finding, right-click it and choose _Copy_. The clipboard then "
+"holds the finding as one line of text, with all its columns."
+msgstr ""
+
+#: src/validation.md
 msgid "The checks"
 msgstr ""
 
@@ -2581,6 +2587,13 @@ msgstr ""
 msgid ""
 "Look here first when something did not work as expected. New entries appear "
 "at the bottom. _Clear_ empties the list."
+msgstr ""
+
+#: src/output.md
+msgid ""
+"To copy an entry, right-click it and choose _Copy_. The clipboard then holds "
+"its time, type and message as one line of text, for example to send an error "
+"message to your developers."
 msgstr ""
 
 #: src/screenshots.md

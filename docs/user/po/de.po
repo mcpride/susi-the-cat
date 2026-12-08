@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Susi the CAT – User guide\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-12-07 13:07+0100\n"
+"PO-Revision-Date: 2026-12-08 10:40+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -2237,6 +2237,12 @@ msgid ""
 msgstr "Der Reiter _Prüfungsergebnisse_ listet jeden Befund mit seinem Typ (_Fehler_ oder _Warnung_), der Prüfung, der Sprache, dem Kontext und einer Nachricht auf. Klicken Sie auf einen Eintrag, um zur Zelle zu springen. Zellen mit einem Befund sind in der Übersetzungstabelle rosa."
 
 #: src/validation.md
+msgid ""
+"To copy a finding, right-click it and choose _Copy_. The clipboard then "
+"holds the finding as one line of text, with all its columns."
+msgstr "Um einen Befund zu kopieren, klicken Sie mit der rechten Maustaste darauf und wählen Sie _Kopieren_. Die Zwischenablage enthält dann den Befund als eine Textzeile, mit allen seinen Spalten."
+
+#: src/validation.md
 msgid "The checks"
 msgstr "Die Prüfungen"
 
@@ -2581,6 +2587,13 @@ msgid ""
 "Look here first when something did not work as expected. New entries appear "
 "at the bottom. _Clear_ empties the list."
 msgstr "Schauen Sie zuerst hier nach, wenn etwas nicht wie erwartet funktioniert hat. Neue Einträge erscheinen unten. _Leeren_ leert die Liste."
+
+#: src/output.md
+msgid ""
+"To copy an entry, right-click it and choose _Copy_. The clipboard then holds "
+"its time, type and message as one line of text, for example to send an error "
+"message to your developers."
+msgstr "Um einen Eintrag zu kopieren, klicken Sie mit der rechten Maustaste darauf und wählen Sie _Kopieren_. Die Zwischenablage enthält dann Zeit, Typ und Nachricht des Eintrags als eine Textzeile, zum Beispiel um Ihren Entwicklern eine Fehlermeldung zu schicken."
 
 #: src/screenshots.md
 msgid ""

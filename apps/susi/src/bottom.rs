@@ -54,6 +54,15 @@ fn small_label(ui: &mut Ui, text: impl Into<egui::WidgetText>) {
     ui.add(egui::Label::new(text).selectable(false).truncate());
 }
 
+/// Menu item *Copy* of a list entry: puts its `columns`, as the list shows them, on the clipboard
+/// as one line of text, separated by tabs.
+fn copy_item(ui: &mut Ui, columns: &[&str]) {
+    if ui.button(t("Copy")).clicked() {
+        ui.ctx().copy_text(columns.join("\t"));
+        ui.close();
+    }
+}
+
 fn output(app: &mut SusiApp, ui: &mut Ui) {
     if ui.small_button(t("Clear")).clicked() {
         app.log.clear();
@@ -67,6 +76,7 @@ fn output(app: &mut SusiApp, ui: &mut Ui) {
             small_label(ui, if let Some(c) = log_color(ui, e.kind) { t.color(c) } else { t });
         });
         row.col(|ui| small_label(ui, e.message.as_str()));
+        row.response().context_menu(|ui| copy_item(ui, &[e.time.as_str(), e.kind.label(), e.message.as_str()]));
     });
 }
 
@@ -82,22 +92,29 @@ fn validation(app: &mut SusiApp, ui: &mut Ui) {
         let index = row.index();
         let is = &app.issues[index];
         row.set_selected(app.selected.as_ref() == Some(&is.row) && app.lang.as_deref() == Some(is.lang.as_str()));
+        let severity = match is.severity {
+            Severity::Error => t("Error"),
+            Severity::Warning => t("Warning"),
+        };
+        let context = format!("{}: {}", is.source, is.context);
         row.col(|ui| {
-            let (label, color) = match is.severity {
-                Severity::Error => (t("Error"), ui.visuals().error_fg_color),
-                Severity::Warning => (t("Warning"), ui.visuals().warn_fg_color),
+            let color = match is.severity {
+                Severity::Error => ui.visuals().error_fg_color,
+                Severity::Warning => ui.visuals().warn_fg_color,
             };
-            small_label(ui, RichText::new(label).color(color));
+            small_label(ui, RichText::new(severity).color(color));
         });
         row.col(|ui| small_label(ui, is.kind.label()));
         row.col(|ui| small_label(ui, is.lang.as_str()));
-        row.col(|ui| small_label(ui, format!("{}: {}", is.source, is.context)));
+        row.col(|ui| small_label(ui, context.as_str()));
         row.col(|ui| small_label(ui, is.message.as_str()));
         let resp = row.response();
         if resp.clicked() {
             clicked = Some((is.row.clone(), is.lang.clone()));
         }
         resp.context_menu(|ui| {
+            copy_item(ui, &[severity, is.kind.label(), is.lang.as_str(), context.as_str(), is.message.as_str()]);
+            ui.separator();
             let mut item = |ui: &mut Ui, text: &str, a: Action| {
                 if ui.button(text).clicked() {
                     action = Some(a);

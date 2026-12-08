@@ -13,6 +13,9 @@ The tab *Validation results* lists every finding with its type (*Error* or *Warn
 the language, the context and a message. Click an entry to jump to the cell. Cells with a finding
 are pink in the translation sheet.
 
+To copy a finding, right-click it and choose *Copy*. The clipboard then holds the finding as one
+line of text, with all its columns.
+
 ## The checks
 
 | Check | Finds |

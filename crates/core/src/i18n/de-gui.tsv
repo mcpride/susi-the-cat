@@ -150,6 +150,7 @@
 	Status {lang}	Status {lang}
 # Bottom area
 	Clear	Leeren
+	Copy	Kopieren
 	Time	Zeit
 	Type	Typ
 	Message	Nachricht

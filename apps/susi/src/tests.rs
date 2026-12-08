@@ -1036,6 +1036,78 @@ fn bottom_list_scrolls_horizontally() {
     let _ = std::fs::remove_dir_all(&tmp);
 }
 
+/// Renders a frame with the input `events` and returns what it hands to the platform: the
+/// accessibility tree (if enabled) and commands such as a text for the clipboard.
+fn frame_output(ctx: &egui::Context, app: &mut SusiApp, events: Vec<egui::Event>) -> egui::PlatformOutput {
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))), events, ..Default::default() };
+    let mut out = ctx.run_ui(input, |ui| app.frame(ui));
+    out.textures_delta.clear();
+    out.platform_output
+}
+
+/// Center of the widget with the text `text` in the accessibility tree of a frame: the label of a
+/// button, the value of a label.
+fn widget_center(out: &egui::PlatformOutput, text: &str) -> Option<egui::Pos2> {
+    let nodes = &out.accesskit_update.as_ref()?.nodes;
+    let b = nodes.iter().find(|(_, n)| n.label() == Some(text) || n.value() == Some(text))?.1.bounds()?;
+    Some(egui::pos2(((b.x0 + b.x1) / 2.0) as f32, ((b.y0 + b.y1) / 2.0) as f32))
+}
+
+/// Right-clicks the list entry with the cell `cell` and chooses *Copy* in its context menu.
+/// Returns the text put on the clipboard.
+fn copy_list_entry(ctx: &egui::Context, app: &mut SusiApp, cell: &str) -> Option<String> {
+    let click = |app: &mut SusiApp, pos: egui::Pos2, button: egui::PointerButton| {
+        let press = |pressed| egui::Event::PointerButton { pos, button, pressed, modifiers: Default::default() };
+        let mut commands = Vec::new();
+        for event in [egui::Event::PointerMoved(pos), press(true), press(false)] {
+            commands.extend(frame_output(ctx, app, vec![event]).commands);
+        }
+        commands
+    };
+    let entry = widget_center(&frame_output(ctx, app, Vec::new()), cell)?;
+    click(app, entry, egui::PointerButton::Secondary);
+    let item = widget_center(&frame_output(ctx, app, Vec::new()), "Copy")?;
+    click(app, item, egui::PointerButton::Primary).into_iter().find_map(|c| match c {
+        egui::OutputCommand::CopyText(text) => Some(text),
+        _ => None,
+    })
+}
+
+/// An entry of the output log or of the validation results is copied with its context menu: the
+/// clipboard gets the columns of the entry as the list shows them, separated by tabs.
+#[test]
+fn list_entries_are_copied_to_the_clipboard() {
+    use susi_core::validate::Severity;
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let mut app = app_with_fixture(&ctx, &std::env::temp_dir(), "en");
+
+    app.log.clear();
+    app.info("Something happened");
+    app.warn("A file could not be read");
+    app.show_tab(BottomTab::Output);
+    run(&ctx, &mut app, 2);
+    let want = format!("{}\tWarning\tA file could not be read", app.log[1].time);
+    assert_eq!(copy_list_entry(&ctx, &mut app, "A file could not be read"), Some(want));
+    let want = format!("{}\tInformation\tSomething happened", app.log[0].time);
+    assert_eq!(copy_list_entry(&ctx, &mut app, "Something happened"), Some(want));
+
+    app.actions.push(Action::Validate { missing: true });
+    run(&ctx, &mut app, 2);
+    assert!(app.tab_shown(BottomTab::Validation) && !app.issues.is_empty());
+    // A single finding, so that its context stands in one entry only.
+    app.issues.truncate(1);
+    let is = app.issues[0].clone();
+    let severity = match is.severity {
+        Severity::Error => "Error",
+        Severity::Warning => "Warning",
+    };
+    let context = format!("{}: {}", is.source, is.context);
+    let want = [severity, is.kind.label(), is.lang.as_str(), context.as_str(), is.message.as_str()].join("\t");
+    assert_eq!(copy_list_entry(&ctx, &mut app, &context), Some(want));
+    assert_eq!(app.issues.len(), 1, "copying leaves the finding where it is");
+}
+
 /// Panes of the dock: closed panes open again where they belong, a tab requested while the dock
 /// draws opens after it, and the layout is saved next to the window geometry.
 #[test]
