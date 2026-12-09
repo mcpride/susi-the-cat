@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.31.0](https://github.com/mcpride/susi-the-cat/compare/v0.30.1...v0.31.0) (2026-12-09)
+
+### Features
+
+* Markdown documents as source type ([d919fc8](https://github.com/mcpride/susi-the-cat/commit/d919fc825f54903808fe3223cf866ba4ef44862c))
+
+### Bug Fixes
+
+* line breaks no longer count as inconsistent tags ([908730e](https://github.com/mcpride/susi-the-cat/commit/908730ee409de76667379f01cee682107589dff3))
+
 ## [0.30.1](https://github.com/mcpride/susi-the-cat/compare/v0.30.0...v0.30.1) (2026-12-09)
 
 ### Bug Fixes
