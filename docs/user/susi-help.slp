@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261209144203" scan="34" scanned="20261209144128">
+<document created="20261123194613" version="4.0.374" date="20261209155942" scan="36" scanned="20261209155545">
   <lang id="en"/>
   <lang id="de"/>
   <source class="TMarkdownSource" name="src\*.md" original="en" dialect="mdbook">
@@ -167,9 +167,9 @@
         <native>Translating with a chat assistant</native>
         <lang id="de" date="20261130122959">Mit einem Chat-Assistenten übersetzen</lang>
       </row>
-      <row id="If your company offers a chat assistant such as Microsoft 365 Copilot Chat, it can translate your texts without any setup: Susi writes a prompt with the texts, you paste it into the chat and paste the answer back into Susi. You need no API key and no administrator. The texts go to the chat assistant you use, under the rules your company has for it." created="20261209133500">
-        <native>If your company offers a chat assistant such as Microsoft 365 Copilot Chat, it can translate your texts without any setup: Susi writes a prompt with the texts, you paste it into the chat and paste the answer back into Susi. You need no API key and no administrator. The texts go to the chat assistant you use, under the rules your company has for it.</native>
-        <lang id="de" date="20261130122959">Bietet Ihre Firma einen Chat-Assistenten wie Microsoft 365 Copilot Chat an, kann er Ihre Texte ohne jede Einrichtung übersetzen: Susi schreibt einen Prompt mit den Texten, Sie fügen ihn in den Chat ein und die Antwort wieder in Susi. Sie brauchen weder einen API-Schlüssel noch einen Administrator. Die Texte gehen an den Chat-Assistenten, den Sie verwenden, nach den Regeln, die Ihre Firma dafür hat.</lang>
+      <row id="If you use a chat assistant like Microsoft 365 Copilot Chat, it can translate your text without any setup: Susi writes a prompt with the text, you paste it into the chat, and then paste the response back into Susi. You don’t need an API key or an administrator. The text is forwarded to the chat assistant you’re using, according to the rules your chat assistant is configured for." created="20261209133500" changed="20261209155545" state="3">
+        <native>If you use a chat assistant like Microsoft 365 Copilot Chat, it can translate your text without any setup: Susi writes a prompt with the text, you paste it into the chat, and then paste the response back into Susi. You don’t need an API key or an administrator. The text is forwarded to the chat assistant you’re using, according to the rules your chat assistant is configured for.</native>
+        <lang id="de" date="20261209155733">Wenn sie einen einen Chat-Assistenten wie Microsoft 365 Copilot Chat nutzen, kann dieser Ihre Texte ohne jegliche Einrichtung übersetzen: Susi schreibt eine Eingabeaufforderung (Prompt) mit den Texten, Sie fügen diese in den Chat ein und fügen die Antwort wieder in Susi ein. Sie benötigen weder einen API-Schlüssel noch einen Administrator. Die Texte werden an den von Ihnen verwendeten Chat-Assistenten weitergeleitet, gemäß den Regeln, für die ihr Chat-Assistent konfiguriert ist..</lang>
       </row>
       <row id="Translating" created="20261209133500">
         <native>Translating</native>
@@ -3143,9 +3143,9 @@
         <native>The tab *Text editor* at the bottom shows everything about the selected text of the current language. It opens with the &lt;span class="icon pencil"&gt;&lt;/span&gt; button above the sheet or with a double-click on a multi-line text.</native>
         <lang id="de" date="20261209102415" status="3">Der Reiter *Texteditor* unten zeigt alles zum ausgewählten Text der aktuellen Sprache. Er öffnet sich mit der Schaltfläche &lt;span class="icon pencil"&gt;&lt;/span&gt; über der Tabelle oder mit einem Doppelklick auf einen mehrzeiligen Text.</lang>
       </row>
-      <row id="The text fields share the height of the panel: to make them taller, drag the upper edge of the panel with the mouse. Longer texts make a field grow; then the tab scrolls." created="20261209133500">
-        <native>The text fields share the height of the panel: to make them taller, drag the upper edge of the panel with the mouse. Longer texts make a field grow; then the tab scrolls.</native>
-        <lang id="de" date="20261205134852" status="3">Die Textfelder teilen sich die Höhe des Bereichs: Um sie höher zu machen, ziehen Sie den oberen Rand des Bereichs mit der Maus. Längere Texte lassen ein Feld wachsen; dann scrollt der Reiter.</lang>
+      <row id="The text fields share the height of the panel: to make them taller, drag the upper edge of the panel with the mouse. A longer text scrolls inside its field, and the right part of the tab scrolls on its own." created="20261209133500" changed="20261209153844" state="3">
+        <native>The text fields share the height of the panel: to make them taller, drag the upper edge of the panel with the mouse. A longer text scrolls inside its field, and the right part of the tab scrolls on its own.</native>
+        <lang id="de" date="20261209153852" status="3">Die Textfelder teilen sich die Höhe des Bereichs: Um sie höher zu machen, ziehen Sie den oberen Rand des Bereichs mit der Maus. Ein längerer Text scrollt in seinem Feld, und der rechte Teil des Reiters scrollt für sich.</lang>
       </row>
       <row id="Left: original and translation" created="20261209133500">
         <native>Left: original and translation</native>

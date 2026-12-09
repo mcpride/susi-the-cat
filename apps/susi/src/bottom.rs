@@ -33,8 +33,10 @@ pub fn show(app: &mut SusiApp, ui: &mut Ui, tab: BottomTab) {
         BottomTab::Search => search(app, ui),
         BottomTab::Statistics => statistics(app, ui),
         BottomTab::Comments => comments(app, ui),
-        // The editor (texts, TM suggestions, picture previews) can be taller than the panel. Its
-        // text fields share the visible height, which is unbounded inside the scroll area.
+        // The text fields and the right column of the editor fit the visible height and scroll on
+        // their own. The tab scrolls as a whole only where that is not enough: picture previews,
+        // and a tab lower than a line per text field. Inside the scroll area the height is
+        // unbounded, so the visible height is passed.
         BottomTab::Editor => {
             let height = ui.available_height();
             egui::ScrollArea::vertical().id_salt("editor").auto_shrink(false).show(ui, |ui| editor(app, ui, height));
@@ -309,21 +311,53 @@ fn editor_buf(app: &SusiApp) -> Option<EditorBuf> {
     })
 }
 
+/// Room left below the editor for rounding, so that the tab does not scroll.
+const ROUNDING: f32 = 2.0;
+
 /// Height of each of the two text fields of an editor column, so that a column fills `height`
 /// (the visible height of the tab) together with its two headings (`line` high, `gap` apart) and,
-/// with `counter`, the character counter below; at least two lines of text.
+/// with `counter`, the character counter below. The two fields share the height equally; each
+/// keeps at least one line of text.
 fn field_height(height: f32, line: f32, gap: f32, counter: bool) -> f32 {
     let (lines, gaps) = if counter { (3.0, 4.0) } else { (2.0, 3.0) };
-    // A little room for rounding, so that no scroll bar appears.
-    let free = height - lines * line - gaps * gap - 2.0;
-    (free / 2.0).floor().max(2.0 * line + 8.0)
+    let free = height - lines * line - gaps * gap - ROUNDING;
+    (free / 2.0).floor().max(line + 8.0)
 }
 
-/// A multi-line text field of the editor, `height` high (taller for longer texts).
-fn editor_field(text: &mut String, height: f32) -> egui::TextEdit<'_> {
-    egui::TextEdit::multiline(text).desired_rows(1).desired_width(f32::INFINITY).min_size(egui::vec2(0.0, height))
+/// A vertical scroll area `name` of the editor in `ui`, `height` high; `top` (another cell) starts
+/// it at the top, without the scrolling still under way for the cell before (wheel, animation).
+fn editor_scroll(ui: &Ui, name: &str, height: f32, top: bool) -> egui::ScrollArea {
+    if top {
+        // The id the scroll area derives from its salt `name`.
+        let id = ui.make_persistent_id(egui::IdSalt::new(name));
+        ui.data_mut(|d| d.remove::<egui::scroll_area::State>(id));
+    }
+    egui::ScrollArea::vertical().id_salt(name).max_height(height).min_scrolled_height(height).auto_shrink(false)
 }
 
+/// A multi-line text field `name` of the editor, `height` high: a longer text scrolls inside it.
+/// The field keeps its id from cell to cell, and so the keyboard focus when the next row is
+/// selected.
+fn editor_field(ui: &mut Ui, name: &str, height: f32, top: bool, enabled: bool, edit: egui::TextEdit<'_>) -> egui::Response {
+    let edit = edit.id(egui::Id::unique(("editor", name))).desired_rows(1).desired_width(f32::INFINITY).min_size(egui::vec2(0.0, height));
+    editor_scroll(ui, name, height, top).show(ui, |ui| ui.add_enabled(enabled, edit)).inner
+}
+
+/// Whether the editor shows another cell than in the last frame.
+fn other_cell(ui: &Ui, cell: &(RowRef, String)) -> bool {
+    let id = egui::Id::unique("editor_cell");
+    ui.data_mut(|d| {
+        let other = d.get_temp::<(RowRef, String)>(id).as_ref() != Some(cell);
+        if other {
+            d.insert_temp(id, cell.clone());
+        }
+        other
+    })
+}
+
+/// The editor of the current cell, `height` high (the visible height of the tab): original and
+/// translation, row and translation comment, each pair sharing the height; right the status,
+/// properties and suggestions, which scroll on their own.
 pub(crate) fn editor(app: &mut SusiApp, ui: &mut Ui, height: f32) {
     let Some(mut b) = editor_buf(app) else {
         ui.label(t("No row or language selected."));
@@ -339,25 +373,26 @@ pub(crate) fn editor(app: &mut SusiApp, ui: &mut Ui, height: f32) {
     let mut take: Option<String> = None;
     let suggestions = suggestions(app, &b);
     let field = field_height(height, ui.text_style_height(&egui::TextStyle::Body), ui.spacing().item_spacing.y, b.max_chars > 0);
+    let top = other_cell(ui, &(b.row.clone(), b.lang.clone()));
     ui.columns(3, |cols| {
         cols[0].label(
             RichText::new(susi_core::tf!("Original [{lang}]", lang = app.project.as_ref().map(|p| p.original_lang(&b.row).to_string()).unwrap_or_default()))
                 .strong(),
         );
         let mut orig = b.original.clone();
-        cols[0].add(editor_field(&mut orig, field).interactive(false));
+        editor_field(&mut cols[0], "original", field, top, true, egui::TextEdit::multiline(&mut orig).interactive(false));
         cols[0].label(RichText::new(susi_core::tf!("Translation – {lang}", lang = SusiApp::lang_label(&b.lang))).strong());
-        changed_text = cols[0].add_enabled(!b.locked, editor_field(&mut b.text, field)).changed();
+        changed_text = editor_field(&mut cols[0], "translation", field, top, !b.locked, egui::TextEdit::multiline(&mut b.text)).changed();
         if b.max_chars > 0 {
             let n = b.text.chars().count();
             let color = if n > b.max_chars { cols[0].visuals().error_fg_color } else { cols[0].visuals().weak_text_color() };
             cols[0].label(RichText::new(susi_core::tf!("{n} / {max} characters", n = n, max = b.max_chars)).color(color));
         }
         cols[1].label(RichText::new(t("Row comment")).strong());
-        changed_note = cols[1].add(editor_field(&mut b.note, field)).changed();
+        changed_note = editor_field(&mut cols[1], "note", field, top, true, egui::TextEdit::multiline(&mut b.note)).changed();
         cols[1].label(RichText::new(t("Translation comment")).strong());
-        changed_comment = cols[1].add_enabled(b.has_translation, editor_field(&mut b.comment, field)).changed();
-        editor_side(app, &mut cols[2], &b, &suggestions, &mut take);
+        changed_comment = editor_field(&mut cols[1], "comment", field, top, b.has_translation, egui::TextEdit::multiline(&mut b.comment)).changed();
+        editor_scroll(&cols[2], "side", height - ROUNDING, top).show(&mut cols[2], |ui| editor_side(app, ui, &b, &suggestions, &mut take));
     });
     if changed_text {
         app.cell_edit = None;
@@ -466,6 +501,6 @@ mod tests {
         assert!(2.0 * h + 2.0 * line + 3.0 * gap <= 300.0 - 2.0 && 2.0 * h + 2.0 * line + 3.0 * gap > 300.0 - 4.0, "{h}");
         assert!(field_height(600.0, line, gap, false) > h + 140.0, "proportional to the panel");
         assert!(field_height(300.0, line, gap, true) < h, "room for the character counter");
-        assert_eq!(field_height(50.0, line, gap, false), 2.0 * line + 8.0, "at least two lines");
+        assert_eq!(field_height(50.0, line, gap, false), line + 8.0, "at least one line");
     }
 }

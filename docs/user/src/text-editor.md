@@ -4,7 +4,8 @@ The tab *Text editor* at the bottom shows everything about the selected text of 
 language. It opens with the <span class="icon pencil"></span> button above the sheet or with a double-click on a multi-line text.
 
 The text fields share the height of the panel: to make them taller, drag the upper edge of the
-panel with the mouse. Longer texts make a field grow; then the tab scrolls.
+panel with the mouse. A longer text scrolls inside its field, and the right part of the tab
+scrolls on its own.
 
 ## Left: original and translation
 

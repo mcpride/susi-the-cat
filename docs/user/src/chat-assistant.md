@@ -1,9 +1,6 @@
 # Translating with a chat assistant
 
-If your company offers a chat assistant such as Microsoft 365 Copilot Chat, it can translate your
-texts without any setup: Susi writes a prompt with the texts, you paste it into the chat and paste
-the answer back into Susi. You need no API key and no administrator. The texts go to the chat
-assistant you use, under the rules your company has for it.
+If you use a chat assistant like Microsoft 365 Copilot Chat, it can translate your text without any setup: Susi writes a prompt with the text, you paste it into the chat, and then paste the response back into Susi. You don’t need an API key or an administrator. The text is forwarded to the chat assistant you’re using, according to the rules your chat assistant is configured for.
 
 ## Translating
 

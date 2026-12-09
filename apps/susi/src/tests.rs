@@ -1471,23 +1471,102 @@ fn deepl_translation_in_the_background() {
 }
 
 /// The text fields of the editor share the visible height of the tab: the editor fills it
-/// without scrolling, in a low and in a high bottom panel.
+/// without scrolling, in a low and in a high bottom panel. Long texts scroll inside their fields
+/// and the right column on its own, so they do not make the editor taller than the tab.
 #[test]
 fn editor_fills_the_height_of_the_tab() {
     let ctx = egui::Context::default();
+    ctx.enable_accesskit();
     let mut app = app_with_fixture(&ctx, &std::env::temp_dir(), "en");
     app.refresh_rows();
     app.lang = app.project.as_ref().and_then(|p| p.target_languages().get(1).cloned());
-    app.select(app.rows[0].clone());
-    for height in [320.0, 640.0] {
-        let mut used = 0.0;
-        for _ in 0..2 {
-            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))), ..Default::default() };
-            let mut out = ctx.run_ui(input, |ui| used = ui.scope(|ui| crate::bottom::editor(&mut app, ui, height)).response.rect.height());
-            out.textures_delta.clear();
+    let (row, lang) = (app.rows[0].clone(), app.lang.clone().unwrap());
+    app.select(row.clone());
+    let long: String = (1..=200).map(|i| format!("Line {i} of a long text\n")).collect();
+    for text in [None, Some(long.as_str())] {
+        if let Some(text) = text {
+            app.write_translation(&row, &lang, text);
+            app.project.as_mut().and_then(|p| p.row_mut(&row)).unwrap().set_note(text);
         }
-        assert!(used <= height && used > height - 8.0, "panel {height}: editor {used}");
+        for height in [160.0, 320.0, 640.0] {
+            let mut used = 0.0;
+            let mut out = Default::default();
+            for _ in 0..2 {
+                let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))), ..Default::default() };
+                let mut o = ctx.run_ui(input, |ui| used = ui.scope(|ui| crate::bottom::editor(&mut app, ui, height)).response.rect.height());
+                o.textures_delta.clear();
+                out = o.platform_output;
+            }
+            assert!(used <= height && used > height - 8.0, "panel {height}, long text {}: editor {used}", text.is_some());
+            // The original (short) and the translation field are equally high: the content of the
+            // translation field is taller only if its text is long.
+            let fields: Vec<f32> = out
+                .accesskit_update
+                .expect("accessibility tree")
+                .nodes
+                .iter()
+                .filter(|(_, n)| n.role() == egui::accesskit::Role::MultilineTextInput)
+                .filter_map(|(_, n)| n.bounds())
+                .map(|b| b.height() as f32)
+                .collect();
+            assert_eq!(fields.len(), 4, "{fields:?}");
+            if text.is_none() {
+                assert!(fields.iter().all(|h| (h - fields[0]).abs() < 0.5), "panel {height}: {fields:?}");
+            } else {
+                assert!(fields.iter().filter(|h| **h > height).count() == 2, "panel {height}: {fields:?}");
+            }
+        }
     }
+}
+
+/// A long text scrolls inside its field with the mouse wheel; the field of the next cell starts at
+/// the top again.
+#[test]
+fn editor_fields_scroll_from_the_top_for_every_cell() {
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let mut app = app_with_fixture(&ctx, &std::env::temp_dir(), "en");
+    app.refresh_rows();
+    app.lang = app.project.as_ref().and_then(|p| p.target_languages().get(1).cloned());
+    let lang = app.lang.clone().unwrap();
+    let long: String = (1..=200).map(|i| format!("Line {i} of a long text\n")).collect();
+    for row in &app.rows[..2].to_vec() {
+        app.write_translation(row, &lang, &long);
+    }
+    app.select(app.rows[0].clone());
+    // Top of the translation (its text field, taller than the field's scroll area) after a frame
+    // with `events`.
+    let frame = |app: &mut SusiApp, events: Vec<egui::Event>| {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 860.0))), events, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| crate::bottom::editor(app, ui, 320.0));
+        out.textures_delta.clear();
+        let nodes = out.platform_output.accesskit_update.expect("accessibility tree").nodes;
+        let b = nodes.iter().find(|(_, n)| n.value().is_some_and(|v| v.starts_with("Line 1 of"))).and_then(|(_, n)| n.bounds()).expect("translation");
+        egui::pos2(b.x0 as f32 + 40.0, b.y0 as f32)
+    };
+    frame(&mut app, Vec::new());
+    let top = frame(&mut app, Vec::new());
+    let wheel = egui::Event::MouseWheel {
+        unit: egui::MouseWheelUnit::Point,
+        delta: egui::vec2(0.0, -300.0),
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Wheel,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let over = top + egui::vec2(0.0, 20.0);
+    let mut scrolled = top;
+    for _ in 0..10 {
+        scrolled = frame(&mut app, vec![egui::Event::PointerMoved(over), wheel.clone()]);
+    }
+    // egui spreads a turn of the wheel over several frames: let it come to rest.
+    frame(&mut app, vec![egui::Event::PointerGone]);
+    for _ in 0..30 {
+        scrolled = frame(&mut app, Vec::new());
+    }
+    assert!(scrolled.y < top.y - 100.0, "the translation did not scroll: {top:?} → {scrolled:?}");
+    app.select(app.rows[1].clone());
+    frame(&mut app, Vec::new());
+    assert_eq!(frame(&mut app, Vec::new()), top, "the next cell starts at the top");
 }
 
 /// The DeepL button of the editor is as wide as its text, like *Apply* of the TM suggestions
