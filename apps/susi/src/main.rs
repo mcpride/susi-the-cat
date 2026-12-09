@@ -13,6 +13,7 @@ mod dock;
 mod export_ui;
 mod grid;
 mod help;
+mod icons;
 mod import_ui;
 mod list;
 mod mascot;

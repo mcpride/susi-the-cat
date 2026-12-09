@@ -387,7 +387,7 @@ fn dedup(mut v: Vec<String>) -> Vec<String> {
 fn add_source(app: &mut SusiApp, ui: &mut egui::Ui, files: &[PathBuf], original: &mut String) -> bool {
     ui.heading(t("Add source"));
     for f in files.iter() {
-        ui.label(format!("📄 {}", f.display()));
+        crate::icons::label(ui, crate::icons::Icon::File, f.display().to_string());
     }
     ui.horizontal(|ui| {
         ui.label(t("Original language:"));

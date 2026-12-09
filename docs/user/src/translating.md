@@ -43,8 +43,8 @@ The menu *Row* and the bar above the sheet switch these marks:
 
 | Mark | Meaning |
 |---|---|
-| *Do not translate* (🔒) | The text stays as it is in all languages. |
-| *Marked* (★) | A personal reminder, for example "ask the developers". The filter bar can show only marked rows. |
+| *Do not translate* (<span class="icon lock"></span>) | The text stays as it is in all languages. |
+| *Marked* (<span class="icon star"></span>) | A personal reminder, for example "ask the developers". The filter bar can show only marked rows. |
 | *Excluded* | The row is left out of the translation and hidden, unless the filter bar shows excluded rows. |
 
 ## Row properties
@@ -65,7 +65,7 @@ the selected row and lets you change:
 | `↓` / `↑` | Next / previous row |
 | `Home` / `End` | First / last row |
 
-The menu *Row* and the buttons ⏮ ◀ ▶ ⏭ above the sheet and in the text editor do the same.
+The menu *Row* and the buttons <span class="icon chevron-first"></span> <span class="icon chevron-left"></span> <span class="icon chevron-right"></span> <span class="icon chevron-last"></span> above the sheet and in the text editor do the same.
 
 ## Saving
 

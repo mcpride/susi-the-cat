@@ -635,7 +635,9 @@ msgid "Command"
 msgstr ""
 
 #: src/main-window.md
-msgid "🗋 🗁 💾"
+msgid ""
+"<span class=\"icon file-plus\"></span> <span class=\"icon "
+"folder-open\"></span> <span class=\"icon save\"></span>"
 msgstr ""
 
 #: src/main-window.md
@@ -643,7 +645,7 @@ msgid "New project, open project, save"
 msgstr ""
 
 #: src/main-window.md
-msgid "➕ Source"
+msgid "<span class=\"icon plus\"></span> Source"
 msgstr ""
 
 #: src/main-window.md
@@ -651,7 +653,7 @@ msgid "Add a file with original texts"
 msgstr ""
 
 #: src/main-window.md
-msgid "⟳ Scan"
+msgid "<span class=\"icon refresh-cw\"></span> Scan"
 msgstr ""
 
 #: src/main-window.md
@@ -659,7 +661,7 @@ msgid "Read the source files again and take over the changes (`F5`)"
 msgstr ""
 
 #: src/main-window.md
-msgid "🔨 Build"
+msgid "<span class=\"icon hammer\"></span> Build"
 msgstr ""
 
 #: src/main-window.md
@@ -683,7 +685,7 @@ msgid "Show all languages side by side, or only the current language"
 msgstr ""
 
 #: src/main-window.md
-msgid "✔ Validate"
+msgid "<span class=\"icon circle-check\"></span> Validate"
 msgstr ""
 
 #: src/main-window.md
@@ -691,7 +693,7 @@ msgid "Check the translations"
 msgstr ""
 
 #: src/main-window.md
-msgid "🗄 TM"
+msgid "<span class=\"icon database\"></span> TM"
 msgstr ""
 
 #: src/main-window.md
@@ -699,7 +701,7 @@ msgid "Translate with the translation memory"
 msgstr ""
 
 #: src/main-window.md
-msgid "🌐 DeepL"
+msgid "<span class=\"icon languages\"></span> DeepL"
 msgstr ""
 
 #: src/main-window.md
@@ -707,7 +709,7 @@ msgid "Translate with [DeepL](machine-translation.md)"
 msgstr ""
 
 #: src/main-window.md
-msgid "📊"
+msgid "<span class=\"icon chart-column\"></span>"
 msgstr ""
 
 #: src/main-window.md
@@ -889,8 +891,10 @@ msgstr ""
 
 #: src/sheet.md
 msgid ""
-"Signs for the row: ✚ new, ✏ changed, ✖ unused, 🔒 do not translate, ★ marked. "
-"Point at it for a description."
+"Signs for the row: <span class=\"icon plus\"></span> new, <span class=\"icon "
+"pencil\"></span> changed, <span class=\"icon x\"></span> unused, <span "
+"class=\"icon lock\"></span> do not translate, <span class=\"icon "
+"star\"></span> marked. Point at it for a description."
 msgstr ""
 
 #: src/sheet.md
@@ -1044,7 +1048,9 @@ msgid "The bar above the sheet"
 msgstr ""
 
 #: src/sheet.md
-msgid "Status: ■ ■ ■ …"
+msgid ""
+"Status: <span class=\"swatch not-translated\"></span> <span class=\"swatch "
+"best-guess\"></span> <span class=\"swatch auto-translated\"></span> …"
 msgstr ""
 
 #: src/sheet.md
@@ -1052,7 +1058,10 @@ msgid "Sets the status of the selected cells. Point at a square to see its name.
 msgstr ""
 
 #: src/sheet.md
-msgid "⏮ ◀ ▶ ⏭"
+msgid ""
+"<span class=\"icon chevron-first\"></span> <span class=\"icon "
+"chevron-left\"></span> <span class=\"icon chevron-right\"></span> <span "
+"class=\"icon chevron-last\"></span>"
 msgstr ""
 
 #: src/sheet.md
@@ -1060,7 +1069,7 @@ msgid "First, previous, next and last row"
 msgstr ""
 
 #: src/sheet.md
-msgid "🔒"
+msgid "<span class=\"icon lock\"></span>"
 msgstr ""
 
 #: src/sheet.md
@@ -1068,7 +1077,7 @@ msgid "Switches _Do not translate_ on or off for the selected rows"
 msgstr ""
 
 #: src/sheet.md
-msgid "★"
+msgid "<span class=\"icon star\"></span>"
 msgstr ""
 
 #: src/sheet.md
@@ -1076,7 +1085,7 @@ msgid "Marks the selected rows or removes the mark"
 msgstr ""
 
 #: src/sheet.md src/statuses.md
-msgid "✏"
+msgid "<span class=\"icon pencil\"></span>"
 msgstr ""
 
 #: src/sheet.md
@@ -1165,7 +1174,8 @@ msgid "More"
 msgstr ""
 
 #: src/filter.md
-msgid "_Only marked rows_: rows you marked with ★."
+msgid ""
+"_Only marked rows_: rows you marked with <span class=\"icon star\"></span>."
 msgstr ""
 
 #: src/filter.md
@@ -1307,7 +1317,7 @@ msgid "Meaning"
 msgstr ""
 
 #: src/translating.md
-msgid "_Do not translate_ (🔒)"
+msgid "_Do not translate_ (<span class=\"icon lock\"></span>)"
 msgstr ""
 
 #: src/translating.md
@@ -1315,7 +1325,7 @@ msgid "The text stays as it is in all languages."
 msgstr ""
 
 #: src/translating.md
-msgid "_Marked_ (★)"
+msgid "_Marked_ (<span class=\"icon star\"></span>)"
 msgstr ""
 
 #: src/translating.md
@@ -1393,8 +1403,10 @@ msgstr ""
 
 #: src/translating.md
 msgid ""
-"The menu _Row_ and the buttons ⏮ ◀ ▶ ⏭ above the sheet and in the text "
-"editor do the same."
+"The menu _Row_ and the buttons <span class=\"icon chevron-first\"></span> "
+"<span class=\"icon chevron-left\"></span> <span class=\"icon "
+"chevron-right\"></span> <span class=\"icon chevron-last\"></span> above the "
+"sheet and in the text editor do the same."
 msgstr ""
 
 #: src/translating.md src/projects.md
@@ -1411,8 +1423,9 @@ msgstr ""
 #: src/text-editor.md
 msgid ""
 "The tab _Text editor_ at the bottom shows everything about the selected text "
-"of the current language. It opens with the ✏ button above the sheet or with "
-"a double-click on a multi-line text."
+"of the current language. It opens with the <span class=\"icon "
+"pencil\"></span> button above the sheet or with a double-click on a "
+"multi-line text."
 msgstr ""
 
 #: src/text-editor.md
@@ -1467,7 +1480,10 @@ msgid "Right: properties and suggestions"
 msgstr ""
 
 #: src/text-editor.md
-msgid "The buttons ⏮ ◀ ▶ ⏭ move to another row."
+msgid ""
+"The buttons <span class=\"icon chevron-first\"></span> <span class=\"icon "
+"chevron-left\"></span> <span class=\"icon chevron-right\"></span> <span "
+"class=\"icon chevron-last\"></span> move to another row."
 msgstr ""
 
 #: src/text-editor.md
@@ -1607,7 +1623,7 @@ msgid "_New_"
 msgstr ""
 
 #: src/statuses.md
-msgid "✚"
+msgid "<span class=\"icon plus\"></span>"
 msgstr ""
 
 #: src/statuses.md
@@ -1627,7 +1643,7 @@ msgid "_Unused_"
 msgstr ""
 
 #: src/statuses.md
-msgid "✖"
+msgid "<span class=\"icon x\"></span>"
 msgstr ""
 
 #: src/statuses.md
@@ -1738,8 +1754,8 @@ msgstr ""
 
 #: src/translation-memory.md
 msgid ""
-"_Translation › Translate with translation memory…_ (toolbar: 🗄 TM) fills in "
-"translations for many rows:"
+"_Translation › Translate with translation memory…_ (toolbar: <span "
+"class=\"icon database\"></span> TM) fills in translations for many rows:"
 msgstr ""
 
 #: src/translation-memory.md src/machine-translation.md src/exchange.md
@@ -1884,8 +1900,8 @@ msgstr ""
 
 #: src/machine-translation.md
 msgid ""
-"_Translation › Translate with DeepL…_ (toolbar: 🌐 DeepL) translates the "
-"empty cells:"
+"_Translation › Translate with DeepL…_ (toolbar: <span class=\"icon "
+"languages\"></span> DeepL) translates the empty cells:"
 msgstr ""
 
 #: src/machine-translation.md
@@ -2216,7 +2232,9 @@ msgid "Running a validation"
 msgstr ""
 
 #: src/validation.md
-msgid "_Validation › Validate_ (toolbar: ✔ Validate) checks all translations."
+msgid ""
+"_Validation › Validate_ (toolbar: <span class=\"icon circle-check\"></span> "
+"Validate) checks all translations."
 msgstr ""
 
 #: src/validation.md
@@ -2523,7 +2541,8 @@ msgstr ""
 #: src/statistics.md
 msgid ""
 "The tab _Statistics_ shows how far the translation is. Open it with _Project "
-"› Statistics_ or the 📊 button in the toolbar."
+"› Statistics_ or the <span class=\"icon chart-column\"></span> button in the "
+"toolbar."
 msgstr ""
 
 #: src/statistics.md
@@ -2713,8 +2732,8 @@ msgid ""
 "Besides texts, a program can contain pictures and other data that differ per "
 "language, for example a logo with text in it or a sound file. Susi shows "
 "such rows in the sheet with a short description, for example `PNG 16 × 8` or "
-"_Binary data_. A 🔗 in front of it means that the translation is linked to a "
-"file."
+"_Binary data_. A <span class=\"icon link\"></span> in front of it means that "
+"the translation is linked to a file."
 msgstr ""
 
 #: src/pictures.md
@@ -3058,8 +3077,8 @@ msgstr ""
 
 #: src/sources.md
 msgid ""
-"Choose _Project › Add source…_ (toolbar: ➕ Source) and select one or more "
-"files."
+"Choose _Project › Add source…_ (toolbar: <span class=\"icon plus\"></span> "
+"Source) and select one or more files."
 msgstr ""
 
 #: src/sources.md
@@ -3080,8 +3099,9 @@ msgstr ""
 
 #: src/sources.md
 msgid ""
-"_Project › Scan for changes_ (`F5`, toolbar: ⟳ Scan) reads all sources "
-"again, for example after the developers changed the program:"
+"_Project › Scan for changes_ (`F5`, toolbar: <span class=\"icon "
+"refresh-cw\"></span> Scan) reads all sources again, for example after the "
+"developers changed the program:"
 msgstr ""
 
 #: src/sources.md
@@ -3112,11 +3132,12 @@ msgstr ""
 
 #: src/sources.md
 msgid ""
-"_Project › Build_ (`F9`, toolbar: 🔨 Build) writes one translated file per "
-"source and language, for example `Resources.de.resx`, `de/messages.po` or "
-"`res/values-b+de/strings.xml`. The tab _Output_ lists every file written. "
-"Texts that are not translated get the original text or are left out, "
-"depending on the kind of file, so the program shows the original instead."
+"_Project › Build_ (`F9`, toolbar: <span class=\"icon hammer\"></span> Build) "
+"writes one translated file per source and language, for example "
+"`Resources.de.resx`, `de/messages.po` or `res/values-b+de/strings.xml`. The "
+"tab _Output_ lists every file written. Texts that are not translated get the "
+"original text or are left out, depending on the kind of file, so the program "
+"shows the original instead."
 msgstr ""
 
 #: src/sources.md
@@ -3637,7 +3658,7 @@ msgid "1"
 msgstr ""
 
 #: src/git-workflow.md
-msgid "📥 _Get translation project…_"
+msgid "<span class=\"icon cloud-download\"></span> _Get translation project…_"
 msgstr ""
 
 #: src/git-workflow.md
@@ -3649,7 +3670,7 @@ msgid "2"
 msgstr ""
 
 #: src/git-workflow.md
-msgid "📤 _Save changes…_"
+msgid "<span class=\"icon cloud-upload\"></span> _Save changes…_"
 msgstr ""
 
 #: src/git-workflow.md
@@ -3663,7 +3684,7 @@ msgid "3"
 msgstr ""
 
 #: src/git-workflow.md
-msgid "🚀 _Prepare publication…_"
+msgid "<span class=\"icon rocket\"></span> _Prepare publication…_"
 msgstr ""
 
 #: src/git-workflow.md
@@ -4160,8 +4181,9 @@ msgstr ""
 
 #: src/faq.md
 msgid ""
-"Select the row and choose _Row › Toggle do not translate_ (or 🔒 above the "
-"sheet). The text then stays as it is in all languages."
+"Select the row and choose _Row › Toggle do not translate_ (or <span "
+"class=\"icon lock\"></span> above the sheet). The text then stays as it is "
+"in all languages."
 msgstr ""
 
 #: src/faq.md

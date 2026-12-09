@@ -1,7 +1,7 @@
 # Statistics and reports
 
 The tab *Statistics* shows how far the translation is. Open it with *Project › Statistics* or the
-📊 button in the toolbar.
+<span class="icon chart-column"></span> button in the toolbar.
 
 - The first line counts the rows, words and characters of the originals, and the rows marked *Do
   not translate*.

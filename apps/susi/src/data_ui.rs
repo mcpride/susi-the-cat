@@ -71,11 +71,12 @@ pub fn cell_text(row: &Row, lang: Option<&str>) -> String {
             None => row.data_kind().map(DataKind::label).unwrap_or_default().to_string(),
         };
     };
-    let text = row.translation_bytes(l).map(|b| custom_data::summary(&b)).unwrap_or_default();
-    match row.translation(l).and_then(|tr| tr.linked_file()) {
-        Some(_) => format!("🔗 {text}"),
-        None => text,
-    }
+    row.translation_bytes(l).map(|b| custom_data::summary(&b)).unwrap_or_default()
+}
+
+/// Whether the translation into `lang` is linked to a file (the sheet shows a link before it).
+pub fn linked(row: &Row, lang: &str) -> bool {
+    row.translation(lang).and_then(|tr| tr.linked_file()).is_some()
 }
 
 /// Picture, or hex dump of other data; `missing` when there is no data.
@@ -138,7 +139,8 @@ pub fn editor(app: &mut SusiApp, ui: &mut Ui, r: &RowRef, lang: &str) {
         cols[1].label(RichText::new(susi_core::tf!("Translation – {lang}", lang = SusiApp::lang_label(lang))).strong());
         preview(&mut app.data_ui, &mut cols[1], translation.as_deref(), t("Not translated."));
         if let Some(f) = &linked {
-            cols[1].label(format!("🔗 {f}")).on_hover_text(t("Linked: a changed file is read again when the project is opened, scanned or built."));
+            crate::icons::label(&mut cols[1], crate::icons::Icon::Link, f)
+                .on_hover_text(t("Linked: a changed file is read again when the project is opened, scanned or built."));
         }
         cols[1].horizontal_wrapped(|ui| {
             button(ui, t("Load…"), editable, Action::Data(DataCmd::Load { link: false }));

@@ -34,7 +34,7 @@ last release.
 
 ## More
 
-- *Only marked rows*: rows you marked with ★.
+- *Only marked rows*: rows you marked with <span class="icon star"></span>.
 - *Only "Do not translate"*: rows that are locked against translation.
 - *Show excluded*: also shows rows that are excluded from the translation.
 - *Screenshot*: only rows with or without a screenshot.

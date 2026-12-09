@@ -1,6 +1,6 @@
 //! Central translation sheet.
 
-use egui::{Align, Color32, Key, Layout, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
+use egui::{Align, Color32, Key, Layout, Rect, RichText, Sense, Stroke, Ui, Vec2, pos2, vec2};
 use egui_extras::{Column, TableBuilder};
 use susi_core::i18n::{t, trn};
 use susi_core::model::{Project, Row, RowRef, display_stamp};
@@ -8,6 +8,7 @@ use susi_core::status::{RowStatus, TranslationStatus};
 
 use crate::actions::Action;
 use crate::app::{Nav, SheetSort, SortColumn, SusiApp};
+use crate::icons::{self, Icon};
 use crate::panels::{RowMenu, column_items, row_menu_items, status_color};
 use crate::selection::Click;
 
@@ -52,7 +53,22 @@ impl Palette {
 }
 
 /// Height of the toolbar of the sheet: as high as its buttons, so it takes little room from the rows.
-const TOOLBAR_HEIGHT: f32 = 22.0;
+const TOOLBAR_HEIGHT: f32 = 24.0;
+
+/// Size of the buttons of the toolbar.
+const TOOL_BUTTON: egui::Vec2 = vec2(32.0, TOOLBAR_HEIGHT);
+
+/// Size of the signs of a row; each takes a square of this size.
+const MARKER_SIZE: f32 = icons::SMALL;
+
+/// Room between two signs of a row (the icons have a margin of their own).
+const MARKER_GAP: f32 = 1.0;
+
+/// Width of the column of the signs: room for the three a row can have (status, lock, mark).
+const MARKER_WIDTH: f32 = 3.0 * MARKER_SIZE + 2.0 * MARKER_GAP;
+
+/// Size of the dot of the status column.
+const STATUS_DOT: f32 = 12.0;
 
 pub fn show(app: &mut SusiApp, ui: &mut Ui) {
     let size = vec2(ui.available_width(), TOOLBAR_HEIGHT);
@@ -76,26 +92,24 @@ pub fn show(app: &mut SusiApp, ui: &mut Ui) {
 fn sheet_toolbar(app: &mut SusiApp, ui: &mut Ui) {
     ui.label(t("Status:"));
     for s in TranslationStatus::ALL {
-        if ui.add(egui::Button::new(RichText::new("■").color(status_color(s))).small()).on_hover_text(s.label()).clicked() {
+        if icons::colored_button(ui, Icon::Swatch, Some(status_color(s)), TOOL_BUTTON, s.label()).clicked() {
             app.actions.push(Action::SetStatus(s));
         }
     }
     ui.separator();
-    for (t, hint, n) in
-        [("⏮", t("First row"), Nav::First), ("◀", t("Previous row"), Nav::Prev), ("▶", t("Next row"), Nav::Next), ("⏭", t("Last row"), Nav::Last)]
-    {
-        if ui.small_button(t).on_hover_text(hint).clicked() {
+    for (icon, hint, n) in nav_buttons() {
+        if icons::button(ui, icon, TOOL_BUTTON, hint).clicked() {
             app.actions.push(Action::Nav(n));
         }
     }
     ui.separator();
-    if ui.small_button("🔒").on_hover_text(t("Toggle do not translate")).clicked() {
+    if icons::button(ui, Icon::Lock, TOOL_BUTTON, t("Toggle do not translate")).clicked() {
         app.actions.push(Action::ToggleLocked);
     }
-    if ui.small_button("★").on_hover_text(t("Toggle mark")).clicked() {
+    if icons::button(ui, Icon::Star, TOOL_BUTTON, t("Toggle mark")).clicked() {
         app.actions.push(Action::ToggleMarked);
     }
-    if ui.small_button("✏").on_hover_text(t("Edit in text editor")).clicked() {
+    if icons::button(ui, Icon::Edit, TOOL_BUTTON, t("Edit in text editor")).clicked() {
         app.show_tab(crate::app::BottomTab::Editor);
     }
     ui.separator();
@@ -105,6 +119,16 @@ fn sheet_toolbar(app: &mut SusiApp, ui: &mut Ui) {
         count += &susi_core::tf!("{count} selected", count = app.selection.len());
     }
     ui.label(count);
+}
+
+/// The buttons that move to another row: icon, hover text, move.
+pub fn nav_buttons() -> [(Icon, &'static str, Nav); 4] {
+    [
+        (Icon::First, t("First row"), Nav::First),
+        (Icon::Previous, t("Previous row"), Nav::Prev),
+        (Icon::Next, t("Next row"), Nav::Next),
+        (Icon::Last, t("Last row"), Nav::Last),
+    ]
 }
 
 fn one_line(s: &str) -> String {
@@ -131,20 +155,20 @@ fn cell_label(ui: &mut Ui, text: &str) {
 }
 
 fn marker_cell(ui: &mut Ui, row: &Row) {
-    let (glyph, color) = match row.status() {
-        RowStatus::New => ("✚", crate::theme::palette(ui).success),
-        RowStatus::Changed => ("✏", ui.visuals().warn_fg_color),
-        RowStatus::Unused => ("✖", ui.visuals().weak_text_color()),
-        RowStatus::InUse => ("", ui.visuals().weak_text_color()),
+    let (status, color) = match row.status() {
+        RowStatus::New => (Some(Icon::Add), crate::theme::palette(ui).success),
+        RowStatus::Changed => (Some(Icon::Edit), ui.visuals().warn_fg_color),
+        RowStatus::Unused => (Some(Icon::Unused), ui.visuals().weak_text_color()),
+        RowStatus::InUse => (None, ui.visuals().weak_text_color()),
     };
-    let mut s = glyph.to_string();
-    if row.locked() {
-        s.push('🔒');
+    let signs = [status, row.locked().then_some(Icon::Lock), row.marked().then_some(Icon::Star)];
+    let cell = ui.max_rect();
+    let mut left = cell.left();
+    for icon in signs.into_iter().flatten() {
+        let square = Rect::from_min_size(pos2(left, cell.center().y - MARKER_SIZE / 2.0), Vec2::splat(MARKER_SIZE));
+        icons::paint(ui, icon, square, color);
+        left += MARKER_SIZE + MARKER_GAP;
     }
-    if row.marked() {
-        s.push('★');
-    }
-    ui.add(egui::Label::new(RichText::new(s).color(color)).selectable(false));
 }
 
 fn marker_hint(row: &Row) -> String {
@@ -176,7 +200,8 @@ fn status_cell(ui: &mut Ui, row: &Row, lang: Option<&str>) {
         return;
     };
     let s = row.tstatus(l);
-    ui.add(egui::Label::new(RichText::new(format!("⏺ {}", s.label())).color(status_color(s))).selectable(false).truncate());
+    icons::show(ui, Icon::Dot, STATUS_DOT, status_color(s));
+    ui.add(egui::Label::new(RichText::new(s.label()).color(status_color(s))).selectable(false).truncate());
 }
 
 struct LangCell<'a> {
@@ -201,6 +226,9 @@ fn lang_cell(ui: &mut Ui, c: &LangCell<'_>, pal: &Palette) {
     ui.painter().rect_filled(Rect::from_min_size(rect.min, vec2(3.0, rect.height())), 0.0, status_color(st));
     ui.add_space(4.0);
     if data {
+        if crate::data_ui::linked(c.row, c.lang) {
+            icons::show(ui, Icon::Link, icons::SMALL, ui.visuals().text_color());
+        }
         cell_label(ui, &crate::data_ui::cell_text(c.row, Some(c.lang)));
         return;
     }
@@ -244,7 +272,7 @@ impl Col {
 
     fn default_width(&self) -> f32 {
         match self {
-            Self::Marker => 34.0,
+            Self::Marker => MARKER_WIDTH,
             Self::Context => 220.0,
             Self::Status => 130.0,
             Self::Original | Self::Lang(_) => 280.0,
@@ -255,7 +283,7 @@ impl Col {
 
     fn min_width(&self) -> f32 {
         match self {
-            Self::Marker => 34.0,
+            Self::Marker => MARKER_WIDTH,
             Self::Original | Self::Lang(_) | Self::Context => 60.0,
             Self::Status | Self::Note | Self::TComment | Self::Date => 40.0,
         }
@@ -285,13 +313,10 @@ impl Col {
         }
     }
 
-    /// Title with an arrow if the sheet is sorted by this column.
-    fn title(&self, cur_lang: Option<&str>, sort: Option<SheetSort>) -> String {
-        let title = self.plain_title(cur_lang);
-        match sort.filter(|s| Some(s.column) == self.sort_column()) {
-            Some(s) => format!("{title} {}", if s.descending { "⏷" } else { "⏶" }),
-            None => title,
-        }
+    /// Title, and an arrow if the sheet is sorted by this column.
+    fn title(&self, cur_lang: Option<&str>, sort: Option<SheetSort>) -> (String, Option<Icon>) {
+        let arrow = sort.filter(|s| Some(s.column) == self.sort_column()).map(|s| if s.descending { Icon::SortDown } else { Icon::SortUp });
+        (self.plain_title(cur_lang), arrow)
     }
 
     fn plain_title(&self, cur_lang: Option<&str>) -> String {
@@ -424,12 +449,15 @@ fn header(ui: &mut Ui, h: &Header<'_>, acts: &mut Vec<Action>) -> (Option<(usize
                 column_items(ui, acts, langs, Some(lang));
             });
         }
-        let galley = painter.layout_no_wrap(col.title(cur_lang, sort), font.clone(), visuals.strong_text_color());
-        painter.with_clip_rect(cell.intersect(rect)).galley(
-            pos2(cell.left() + 2.0, cell.center().y - galley.size().y / 2.0),
-            galley,
-            visuals.strong_text_color(),
-        );
+        let (title, arrow) = col.title(cur_lang, sort);
+        let galley = painter.layout_no_wrap(title, font.clone(), visuals.strong_text_color());
+        let title_painter = painter.with_clip_rect(cell.intersect(rect));
+        let title_end = cell.left() + 2.0 + galley.size().x;
+        title_painter.galley(pos2(cell.left() + 2.0, cell.center().y - galley.size().y / 2.0), galley, visuals.strong_text_color());
+        if let Some(icon) = arrow {
+            let square = Rect::from_min_size(pos2(title_end + 4.0, cell.center().y - icons::SMALL / 2.0), Vec2::splat(icons::SMALL));
+            icons::paint_on(&title_painter, icon, square, visuals.strong_text_color());
+        }
         let sep = cell.right() + spacing / 2.0;
         painter.vline(sep, rect.y_range(), stroke);
         let handle = Rect::from_center_size(pos2(sep, rect.center().y), vec2(8.0, rect.height())).intersect(rect);

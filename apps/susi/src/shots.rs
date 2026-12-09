@@ -15,6 +15,7 @@ use susi_core::tf;
 use crate::actions::{Action, Scope};
 use crate::app::{BottomTab, SusiApp};
 use crate::dialogs::Dialog;
+use crate::icons::{self, Icon};
 
 /// Screenshot commands (menus, bottom tab, manager).
 #[derive(Debug, Clone, PartialEq)]
@@ -105,11 +106,8 @@ fn texture(state: &mut ShotUi, ctx: &egui::Context, file: &str, path: &Path) -> 
 pub fn camera_marker(ui: &Ui) {
     let r = ui.max_rect();
     let color = Color32::from_rgb(40, 110, 200);
-    let body = Rect::from_center_size(pos2(r.right() - 9.0, r.center().y + 1.0), vec2(10.0, 7.0));
-    let p = ui.painter();
-    p.rect_filled(Rect::from_min_size(body.min + vec2(2.0, -2.0), vec2(4.0, 2.0)), 0.5, color);
-    p.rect_filled(body, 1.5, color);
-    p.circle_filled(body.center(), 2.0, ui.visuals().extreme_bg_color);
+    let square = Rect::from_center_size(pos2(r.right() - 9.0, r.center().y), vec2(icons::SMALL, icons::SMALL));
+    icons::paint(ui, Icon::Camera, square, color);
 }
 
 impl SusiApp {
@@ -364,7 +362,7 @@ pub fn tab(app: &mut SusiApp, ui: &mut Ui) {
     let current = app.shot_ui.current.clone().filter(|c| links.iter().any(|(id, _)| id == c)).or_else(|| links.first().map(|(id, _)| id.clone()));
     let area = links.iter().find(|(id, _)| Some(id) == current.as_ref()).and_then(|(_, a)| *a);
     ui.horizontal_wrapped(|ui| {
-        if ui.button(format!("➕ {}", t("Add…"))).on_hover_text(t("Add image files and link them to the selected rows")).clicked() {
+        if ui.button((icons::atom(Icon::Image, icons::SIZE), t("Add…"))).on_hover_text(t("Add image files and link them to the selected rows")).clicked() {
             cmds.push(ShotCmd::Add(None));
         }
         if ui.button(t("Paste")).on_hover_text(t("Paste an image from the clipboard (Ctrl+V)")).clicked() {
@@ -490,7 +488,7 @@ pub fn manager(app: &mut SusiApp, ui: &mut Ui) -> bool {
                         ui.image((tex.id(), vec2(w as f32 * k, h as f32 * k)));
                     }
                     None => {
-                        ui.colored_label(AREA, "✖").on_hover_text(t("Image file missing"));
+                        icons::show(ui, Icon::ImageMissing, icons::SIZE, AREA).on_hover_text(t("Image file missing"));
                     }
                 }
                 ui.label(&s.id);
@@ -505,7 +503,7 @@ pub fn manager(app: &mut SusiApp, ui: &mut Ui) -> bool {
                 } else {
                     ui.label(s.links.len().to_string());
                 }
-                if ui.button("🗑").on_hover_text(t("Remove screenshot")).clicked() {
+                if icons::button(ui, Icon::Remove, vec2(0.0, 0.0), t("Remove screenshot")).clicked() {
                     cmds.push(ShotCmd::Remove(s.id.clone()));
                 }
                 ui.end_row();

@@ -1,7 +1,7 @@
 # Text editor
 
 The tab *Text editor* at the bottom shows everything about the selected text of the current
-language. It opens with the ✏ button above the sheet or with a double-click on a multi-line text.
+language. It opens with the <span class="icon pencil"></span> button above the sheet or with a double-click on a multi-line text.
 
 The text fields share the height of the panel: to make them taller, drag the upper edge of the
 panel with the mouse. Longer texts make a field grow; then the tab scrolls.
@@ -22,7 +22,7 @@ panel with the mouse. Longer texts make a field grow; then the tab scrolls.
 
 ## Right: properties and suggestions
 
-- The buttons ⏮ ◀ ▶ ⏭ move to another row.
+- The buttons <span class="icon chevron-first"></span> <span class="icon chevron-left"></span> <span class="icon chevron-right"></span> <span class="icon chevron-last"></span> move to another row.
 - The colored entries set the status of the translation.
 - Below: row status, context, source file and whether the row may be translated.
 - *Translation memory*: translations of equal or similar texts with their similarity in percent.

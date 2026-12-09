@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261208104043" scan="31" scanned="20261208104043">
+<document created="20261123194613" version="4.0.374" date="20261209102416" scan="32" scanned="20261209102309">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TPoSource" name="po\messages.pot" original="en" date="20261208103742" compile="0">
+  <source class="TPoSource" name="po\messages.pot" original="en" date="20261209102300" compile="0">
     <outputfile dir="." localized="&lt;iso&gt;.po"/>
     <node class="TPoNode" name="messages.pot" state="0" created="20261123194613">
       <row id="##Last-Translator" created="20261123194613" excluded="1">
@@ -519,33 +519,33 @@
         <native>Command</native>
         <lang id="de" date="20261123194651">Befehl</lang>
       </row>
-      <row id="🗋 🗁 💾" created="20261123194613" note="src/main-window.md" notereadonly="1">
-        <native>🗋 🗁 💾</native>
-        <lang id="de" date="20261123194651">🗋 🗁 💾</lang>
+      <row id="&lt;span class=&quot;icon file-plus&quot;&gt;&lt;/span&gt; &lt;span class=&quot;icon folder-open&quot;&gt;&lt;/span&gt; &lt;span class=&quot;icon save&quot;&gt;&lt;/span&gt;" state="0" created="20261209102309" note="src/main-window.md" notereadonly="1">
+        <native>&lt;span class="icon file-plus"&gt;&lt;/span&gt; &lt;span class="icon folder-open"&gt;&lt;/span&gt; &lt;span class="icon save"&gt;&lt;/span&gt;</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon file-plus"&gt;&lt;/span&gt; &lt;span class="icon folder-open"&gt;&lt;/span&gt; &lt;span class="icon save"&gt;&lt;/span&gt;</lang>
       </row>
       <row id="New project, open project, save" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>New project, open project, save</native>
         <lang id="de" date="20261123194651">Neues Projekt, Projekt öffnen, Speichern</lang>
       </row>
-      <row id="➕ Source" created="20261123194613" note="src/main-window.md" notereadonly="1">
-        <native>➕ Source</native>
-        <lang id="de" date="20261123194651">➕ Quelle</lang>
+      <row id="&lt;span class=&quot;icon plus&quot;&gt;&lt;/span&gt; Source" state="0" created="20261209102309" note="src/main-window.md" notereadonly="1">
+        <native>&lt;span class="icon plus"&gt;&lt;/span&gt; Source</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon plus"&gt;&lt;/span&gt; Quelle</lang>
       </row>
       <row id="Add a file with original texts" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>Add a file with original texts</native>
         <lang id="de" date="20261123194651">Eine Datei mit Originaltexten hinzufügen</lang>
       </row>
-      <row id="⟳ Scan" created="20261123194613" note="src/main-window.md" notereadonly="1">
-        <native>⟳ Scan</native>
-        <lang id="de" date="20261123194651">⟳ Scannen</lang>
+      <row id="&lt;span class=&quot;icon refresh-cw&quot;&gt;&lt;/span&gt; Scan" state="0" created="20261209102309" note="src/main-window.md" notereadonly="1">
+        <native>&lt;span class="icon refresh-cw"&gt;&lt;/span&gt; Scan</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon refresh-cw"&gt;&lt;/span&gt; Scannen</lang>
       </row>
       <row id="Read the source files again and take over the changes (`F5`)" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>Read the source files again and take over the changes (`F5`)</native>
         <lang id="de" date="20261123194651">Die Quelldateien neu einlesen und die Änderungen übernehmen (`F5`)</lang>
       </row>
-      <row id="🔨 Build" created="20261123194613" note="src/main-window.md" notereadonly="1">
-        <native>🔨 Build</native>
-        <lang id="de" date="20261123194651">🔨 Erstellen</lang>
+      <row id="&lt;span class=&quot;icon hammer&quot;&gt;&lt;/span&gt; Build" state="0" created="20261209102309" note="src/main-window.md" notereadonly="1">
+        <native>&lt;span class="icon hammer"&gt;&lt;/span&gt; Build</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon hammer"&gt;&lt;/span&gt; Erstellen</lang>
       </row>
       <row id="Write the translated files (`F9`)" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>Write the translated files (`F9`)</native>
@@ -567,33 +567,33 @@
         <native>Show all languages side by side, or only the current language</native>
         <lang id="de" date="20261123194651">Alle Sprachen nebeneinander zeigen oder nur die aktuelle Sprache</lang>
       </row>
-      <row id="✔ Validate" created="20261123194613" note="src/main-window.md" notereadonly="1">
-        <native>✔ Validate</native>
-        <lang id="de" date="20261123194651">✔ Prüfen</lang>
+      <row id="&lt;span class=&quot;icon circle-check&quot;&gt;&lt;/span&gt; Validate" state="0" created="20261209102309" note="src/main-window.md" notereadonly="1">
+        <native>&lt;span class="icon circle-check"&gt;&lt;/span&gt; Validate</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon circle-check"&gt;&lt;/span&gt; Prüfen</lang>
       </row>
       <row id="Check the translations" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>Check the translations</native>
         <lang id="de" date="20261123194651">Die Übersetzungen prüfen</lang>
       </row>
-      <row id="🗄 TM" created="20261123194613" note="src/main-window.md" notereadonly="1">
-        <native>🗄 TM</native>
-        <lang id="de" date="20261123194651">🗄 TM</lang>
+      <row id="&lt;span class=&quot;icon database&quot;&gt;&lt;/span&gt; TM" state="0" created="20261209102309" note="src/main-window.md" notereadonly="1">
+        <native>&lt;span class="icon database"&gt;&lt;/span&gt; TM</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon database"&gt;&lt;/span&gt; TM</lang>
       </row>
       <row id="Translate with the translation memory" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>Translate with the translation memory</native>
         <lang id="de" date="20261123194651">Mit dem Translation Memory übersetzen</lang>
       </row>
-      <row id="🌐 DeepL" created="20261129180017" note="src/main-window.md" notereadonly="1">
-        <native>🌐 DeepL</native>
-        <lang id="de" date="20261129180208">🌐 DeepL</lang>
+      <row id="&lt;span class=&quot;icon languages&quot;&gt;&lt;/span&gt; DeepL" state="0" created="20261209102309" note="src/main-window.md" notereadonly="1">
+        <native>&lt;span class="icon languages"&gt;&lt;/span&gt; DeepL</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon languages"&gt;&lt;/span&gt; DeepL</lang>
       </row>
       <row id="Translate with [DeepL](machine-translation.md)" created="20261129180017" note="src/main-window.md" notereadonly="1">
         <native>Translate with [DeepL](machine-translation.md)</native>
         <lang id="de" date="20261129180208">Mit [DeepL](machine-translation.md) übersetzen</lang>
       </row>
-      <row id="📊" created="20261123194613" note="src/main-window.md" notereadonly="1">
-        <native>📊</native>
-        <lang id="de" date="20261123194651">📊</lang>
+      <row id="&lt;span class=&quot;icon chart-column&quot;&gt;&lt;/span&gt;" state="0" created="20261209102309" note="src/main-window.md" notereadonly="1">
+        <native>&lt;span class="icon chart-column"&gt;&lt;/span&gt;</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon chart-column"&gt;&lt;/span&gt;</lang>
       </row>
       <row id="Statistics" created="20261123194613" note="src/main-window.md" notereadonly="1">
         <native>Statistics</native>
@@ -747,9 +747,9 @@
         <native>(first column)</native>
         <lang id="de" date="20261123194651">(erste Spalte)</lang>
       </row>
-      <row id="Signs for the row: ✚ new, ✏ changed, ✖ unused, 🔒 do not translate, ★ marked. Point at it for a description." created="20261123194613" note="src/sheet.md" notereadonly="1">
-        <native>Signs for the row: ✚ new, ✏ changed, ✖ unused, 🔒 do not translate, ★ marked. Point at it for a description.</native>
-        <lang id="de" date="20261123194651">Zeichen für die Zeile: ✚ neu, ✏ geändert, ✖ nicht verwendet, 🔒 nicht übersetzen, ★ markiert. Zeigen Sie darauf, um eine Beschreibung zu sehen.</lang>
+      <row id="Signs for the row: &lt;span class=&quot;icon plus&quot;&gt;&lt;/span&gt; new, &lt;span class=&quot;icon pencil&quot;&gt;&lt;/span&gt; changed, &lt;span class=&quot;icon x&quot;&gt;&lt;/span&gt; unused, &lt;span class=&quot;icon lock&quot;&gt;&lt;/span&gt; do not translate, &lt;span class=&quot;icon star&quot;&gt;&lt;/span&gt; marked. Point at it for a description." state="0" created="20261209102309" note="src/sheet.md" notereadonly="1">
+        <native>Signs for the row: &lt;span class="icon plus"&gt;&lt;/span&gt; new, &lt;span class="icon pencil"&gt;&lt;/span&gt; changed, &lt;span class="icon x"&gt;&lt;/span&gt; unused, &lt;span class="icon lock"&gt;&lt;/span&gt; do not translate, &lt;span class="icon star"&gt;&lt;/span&gt; marked. Point at it for a description.</native>
+        <lang id="de" date="20261209102415" status="3">Zeichen für die Zeile: &lt;span class="icon plus"&gt;&lt;/span&gt; neu, &lt;span class="icon pencil"&gt;&lt;/span&gt; geändert, &lt;span class="icon x"&gt;&lt;/span&gt; nicht verwendet, &lt;span class="icon lock"&gt;&lt;/span&gt; nicht übersetzen, &lt;span class="icon star"&gt;&lt;/span&gt; markiert. Zeigen Sie darauf, um eine Beschreibung zu sehen.</lang>
       </row>
       <row id="Context" created="20261123194613" note="src/sheet.md" notereadonly="1">
         <native>Context</native>
@@ -867,41 +867,41 @@
         <native>The bar above the sheet</native>
         <lang id="de" date="20261123194651">Die Leiste über der Tabelle</lang>
       </row>
-      <row id="Status: ■ ■ ■ …" created="20261123194613" note="src/sheet.md" notereadonly="1">
-        <native>Status: ■ ■ ■ …</native>
-        <lang id="de" date="20261123194651">Status: ■ ■ ■ …</lang>
+      <row id="Status: &lt;span class=&quot;swatch not-translated&quot;&gt;&lt;/span&gt; &lt;span class=&quot;swatch best-guess&quot;&gt;&lt;/span&gt; &lt;span class=&quot;swatch auto-translated&quot;&gt;&lt;/span&gt; …" state="0" created="20261209102309" note="src/sheet.md" notereadonly="1">
+        <native>Status: &lt;span class="swatch not-translated"&gt;&lt;/span&gt; &lt;span class="swatch best-guess"&gt;&lt;/span&gt; &lt;span class="swatch auto-translated"&gt;&lt;/span&gt; …</native>
+        <lang id="de" date="20261209102415" status="3">Status: &lt;span class="swatch not-translated"&gt;&lt;/span&gt; &lt;span class="swatch best-guess"&gt;&lt;/span&gt; &lt;span class="swatch auto-translated"&gt;&lt;/span&gt; …</lang>
       </row>
       <row id="Sets the status of the selected cells. Point at a square to see its name." created="20261127172757" note="src/sheet.md" notereadonly="1">
         <native>Sets the status of the selected cells. Point at a square to see its name.</native>
         <lang id="de" date="20261127172845">Setzt den Status der ausgewählten Zellen. Zeigen Sie auf ein Quadrat, um seinen Namen zu sehen.</lang>
       </row>
-      <row id="⏮ ◀ ▶ ⏭" created="20261123194613" note="src/sheet.md" notereadonly="1">
-        <native>⏮ ◀ ▶ ⏭</native>
-        <lang id="de" date="20261123194651">⏮ ◀ ▶ ⏭</lang>
+      <row id="&lt;span class=&quot;icon chevron-first&quot;&gt;&lt;/span&gt; &lt;span class=&quot;icon chevron-left&quot;&gt;&lt;/span&gt; &lt;span class=&quot;icon chevron-right&quot;&gt;&lt;/span&gt; &lt;span class=&quot;icon chevron-last&quot;&gt;&lt;/span&gt;" state="0" created="20261209102309" note="src/sheet.md" notereadonly="1">
+        <native>&lt;span class="icon chevron-first"&gt;&lt;/span&gt; &lt;span class="icon chevron-left"&gt;&lt;/span&gt; &lt;span class="icon chevron-right"&gt;&lt;/span&gt; &lt;span class="icon chevron-last"&gt;&lt;/span&gt;</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon chevron-first"&gt;&lt;/span&gt; &lt;span class="icon chevron-left"&gt;&lt;/span&gt; &lt;span class="icon chevron-right"&gt;&lt;/span&gt; &lt;span class="icon chevron-last"&gt;&lt;/span&gt;</lang>
       </row>
       <row id="First, previous, next and last row" created="20261123194613" note="src/sheet.md" notereadonly="1">
         <native>First, previous, next and last row</native>
         <lang id="de" date="20261123194651">Erste, vorherige, nächste und letzte Zeile</lang>
       </row>
-      <row id="🔒" created="20261123194613" note="src/sheet.md" notereadonly="1">
-        <native>🔒</native>
-        <lang id="de" date="20261123194651">🔒</lang>
+      <row id="&lt;span class=&quot;icon lock&quot;&gt;&lt;/span&gt;" state="0" created="20261209102309" note="src/sheet.md" notereadonly="1">
+        <native>&lt;span class="icon lock"&gt;&lt;/span&gt;</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon lock"&gt;&lt;/span&gt;</lang>
       </row>
       <row id="Switches _Do not translate_ on or off for the selected rows" created="20261127172757" note="src/sheet.md" notereadonly="1">
         <native>Switches _Do not translate_ on or off for the selected rows</native>
         <lang id="de" date="20261127172845">Schaltet _Nicht übersetzen_ für die ausgewählten Zeilen ein oder aus</lang>
       </row>
-      <row id="★" created="20261123194613" note="src/sheet.md" notereadonly="1">
-        <native>★</native>
-        <lang id="de" date="20261123194651">★</lang>
+      <row id="&lt;span class=&quot;icon star&quot;&gt;&lt;/span&gt;" state="0" created="20261209102309" note="src/sheet.md" notereadonly="1">
+        <native>&lt;span class="icon star"&gt;&lt;/span&gt;</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon star"&gt;&lt;/span&gt;</lang>
       </row>
       <row id="Marks the selected rows or removes the mark" created="20261127172757" note="src/sheet.md" notereadonly="1">
         <native>Marks the selected rows or removes the mark</native>
         <lang id="de" date="20261127172845">Markiert die ausgewählten Zeilen oder entfernt die Markierung</lang>
       </row>
-      <row id="✏" created="20261123194613" note="src/sheet.md src/statuses.md" notereadonly="1">
-        <native>✏</native>
-        <lang id="de" date="20261123194651">✏</lang>
+      <row id="&lt;span class=&quot;icon pencil&quot;&gt;&lt;/span&gt;" state="0" created="20261209102309" note="src/sheet.md src/statuses.md" notereadonly="1">
+        <native>&lt;span class="icon pencil"&gt;&lt;/span&gt;</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon pencil"&gt;&lt;/span&gt;</lang>
       </row>
       <row id="Opens the selected text in the [text editor](text-editor.md)" created="20261123194613" note="src/sheet.md" notereadonly="1">
         <native>Opens the selected text in the [text editor](text-editor.md)</native>
@@ -967,9 +967,9 @@
         <native>More</native>
         <lang id="de" date="20261123194651">Weitere</lang>
       </row>
-      <row id="_Only marked rows_: rows you marked with ★." created="20261123194613" note="src/filter.md" notereadonly="1">
-        <native>_Only marked rows_: rows you marked with ★.</native>
-        <lang id="de" date="20261123194651">_Nur markierte Zeilen_: Zeilen, die Sie mit ★ markiert haben.</lang>
+      <row id="_Only marked rows_: rows you marked with &lt;span class=&quot;icon star&quot;&gt;&lt;/span&gt;." state="0" created="20261209102309" note="src/filter.md" notereadonly="1">
+        <native>_Only marked rows_: rows you marked with &lt;span class="icon star"&gt;&lt;/span&gt;.</native>
+        <lang id="de" date="20261209102415" status="3">_Nur markierte Zeilen_: Zeilen, die Sie mit &lt;span class="icon star"&gt;&lt;/span&gt; markiert haben.</lang>
       </row>
       <row id="_Only &quot;Do not translate&quot;_: rows that are locked against translation." created="20261123194613" note="src/filter.md" notereadonly="1">
         <native>_Only "Do not translate"_: rows that are locked against translation.</native>
@@ -1079,17 +1079,17 @@
         <native>Meaning</native>
         <lang id="de" date="20261123194651">Bedeutung</lang>
       </row>
-      <row id="_Do not translate_ (🔒)" created="20261123194613" note="src/translating.md" notereadonly="1">
-        <native>_Do not translate_ (🔒)</native>
-        <lang id="de" date="20261123194651">_Nicht übersetzen_ (🔒)</lang>
+      <row id="_Do not translate_ (&lt;span class=&quot;icon lock&quot;&gt;&lt;/span&gt;)" state="0" created="20261209102309" note="src/translating.md" notereadonly="1">
+        <native>_Do not translate_ (&lt;span class="icon lock"&gt;&lt;/span&gt;)</native>
+        <lang id="de" date="20261209102415" status="3">_Nicht übersetzen_ (&lt;span class="icon lock"&gt;&lt;/span&gt;)</lang>
       </row>
       <row id="The text stays as it is in all languages." created="20261123194613" note="src/translating.md" notereadonly="1">
         <native>The text stays as it is in all languages.</native>
         <lang id="de" date="20261123194651">Der Text bleibt in allen Sprachen, wie er ist.</lang>
       </row>
-      <row id="_Marked_ (★)" created="20261123194613" note="src/translating.md" notereadonly="1">
-        <native>_Marked_ (★)</native>
-        <lang id="de" date="20261123194651">_Markiert_ (★)</lang>
+      <row id="_Marked_ (&lt;span class=&quot;icon star&quot;&gt;&lt;/span&gt;)" state="0" created="20261209102309" note="src/translating.md" notereadonly="1">
+        <native>_Marked_ (&lt;span class="icon star"&gt;&lt;/span&gt;)</native>
+        <lang id="de" date="20261209102415" status="3">_Markiert_ (&lt;span class="icon star"&gt;&lt;/span&gt;)</lang>
       </row>
       <row id="A personal reminder, for example &quot;ask the developers&quot;. The filter bar can show only marked rows." created="20261123194613" note="src/translating.md" notereadonly="1">
         <native>A personal reminder, for example "ask the developers". The filter bar can show only marked rows.</native>
@@ -1155,9 +1155,9 @@
         <native>First / last row</native>
         <lang id="de" date="20261123194651">Erste / letzte Zeile</lang>
       </row>
-      <row id="The menu _Row_ and the buttons ⏮ ◀ ▶ ⏭ above the sheet and in the text editor do the same." created="20261123194613" note="src/translating.md" notereadonly="1">
-        <native>The menu _Row_ and the buttons ⏮ ◀ ▶ ⏭ above the sheet and in the text editor do the same.</native>
-        <lang id="de" date="20261123194651">Das Menü _Zeile_ und die Schaltflächen ⏮ ◀ ▶ ⏭ über der Tabelle und im Texteditor tun dasselbe.</lang>
+      <row id="The menu _Row_ and the buttons &lt;span class=&quot;icon chevron-first&quot;&gt;&lt;/span&gt; &lt;span class=&quot;icon chevron-left&quot;&gt;&lt;/span&gt; &lt;span class=&quot;icon chevron-right&quot;&gt;&lt;/span&gt; &lt;span class=&quot;icon chevron-last&quot;&gt;&lt;/span&gt; above the sheet and in the text editor do the same." state="0" created="20261209102309" note="src/translating.md" notereadonly="1">
+        <native>The menu _Row_ and the buttons &lt;span class="icon chevron-first"&gt;&lt;/span&gt; &lt;span class="icon chevron-left"&gt;&lt;/span&gt; &lt;span class="icon chevron-right"&gt;&lt;/span&gt; &lt;span class="icon chevron-last"&gt;&lt;/span&gt; above the sheet and in the text editor do the same.</native>
+        <lang id="de" date="20261209102415" status="3">Das Menü _Zeile_ und die Schaltflächen &lt;span class="icon chevron-first"&gt;&lt;/span&gt; &lt;span class="icon chevron-left"&gt;&lt;/span&gt; &lt;span class="icon chevron-right"&gt;&lt;/span&gt; &lt;span class="icon chevron-last"&gt;&lt;/span&gt; über der Tabelle und im Texteditor tun dasselbe.</lang>
       </row>
       <row id="Saving" created="20261123194613" note="src/translating.md src/projects.md" notereadonly="1">
         <native>Saving</native>
@@ -1167,9 +1167,9 @@
         <native>Your translations are part of the project file. Save it with _File › Save_ (`Ctrl+S`). When you close Susi or open another project with unsaved changes, Susi asks whether to save them.</native>
         <lang id="de" date="20261123194651">Ihre Übersetzungen sind Teil der Projektdatei. Speichern Sie sie mit _Datei › Speichern_ (`Strg+S`). Wenn Sie Susi schließen oder bei ungespeicherten Änderungen ein anderes Projekt öffnen, fragt Susi, ob die Änderungen gespeichert werden sollen.</lang>
       </row>
-      <row id="The tab _Text editor_ at the bottom shows everything about the selected text of the current language. It opens with the ✏ button above the sheet or with a double-click on a multi-line text." created="20261123194613" note="src/text-editor.md" notereadonly="1">
-        <native>The tab _Text editor_ at the bottom shows everything about the selected text of the current language. It opens with the ✏ button above the sheet or with a double-click on a multi-line text.</native>
-        <lang id="de" date="20261123194651">Der Reiter _Texteditor_ unten zeigt alles zum ausgewählten Text der aktuellen Sprache. Er öffnet sich mit der Schaltfläche ✏ über der Tabelle oder mit einem Doppelklick auf einen mehrzeiligen Text.</lang>
+      <row id="The tab _Text editor_ at the bottom shows everything about the selected text of the current language. It opens with the &lt;span class=&quot;icon pencil&quot;&gt;&lt;/span&gt; button above the sheet or with a double-click on a multi-line text." state="0" created="20261209102309" note="src/text-editor.md" notereadonly="1">
+        <native>The tab _Text editor_ at the bottom shows everything about the selected text of the current language. It opens with the &lt;span class="icon pencil"&gt;&lt;/span&gt; button above the sheet or with a double-click on a multi-line text.</native>
+        <lang id="de" date="20261209102415" status="3">Der Reiter _Texteditor_ unten zeigt alles zum ausgewählten Text der aktuellen Sprache. Er öffnet sich mit der Schaltfläche &lt;span class="icon pencil"&gt;&lt;/span&gt; über der Tabelle oder mit einem Doppelklick auf einen mehrzeiligen Text.</lang>
       </row>
       <row id="The text fields share the height of the panel: to make them taller, drag the upper edge of the panel with the mouse. Longer texts make a field grow; then the tab scrolls." state="0" created="20261205134826" note="src/text-editor.md" notereadonly="1">
         <native>The text fields share the height of the panel: to make them taller, drag the upper edge of the panel with the mouse. Longer texts make a field grow; then the tab scrolls.</native>
@@ -1207,9 +1207,9 @@
         <native>Right: properties and suggestions</native>
         <lang id="de" date="20261123194651">Rechts: Eigenschaften und Vorschläge</lang>
       </row>
-      <row id="The buttons ⏮ ◀ ▶ ⏭ move to another row." created="20261123194613" note="src/text-editor.md" notereadonly="1">
-        <native>The buttons ⏮ ◀ ▶ ⏭ move to another row.</native>
-        <lang id="de" date="20261123194651">Die Schaltflächen ⏮ ◀ ▶ ⏭ wechseln zu einer anderen Zeile.</lang>
+      <row id="The buttons &lt;span class=&quot;icon chevron-first&quot;&gt;&lt;/span&gt; &lt;span class=&quot;icon chevron-left&quot;&gt;&lt;/span&gt; &lt;span class=&quot;icon chevron-right&quot;&gt;&lt;/span&gt; &lt;span class=&quot;icon chevron-last&quot;&gt;&lt;/span&gt; move to another row." state="0" created="20261209102309" note="src/text-editor.md" notereadonly="1">
+        <native>The buttons &lt;span class="icon chevron-first"&gt;&lt;/span&gt; &lt;span class="icon chevron-left"&gt;&lt;/span&gt; &lt;span class="icon chevron-right"&gt;&lt;/span&gt; &lt;span class="icon chevron-last"&gt;&lt;/span&gt; move to another row.</native>
+        <lang id="de" date="20261209102415" status="3">Die Schaltflächen &lt;span class="icon chevron-first"&gt;&lt;/span&gt; &lt;span class="icon chevron-left"&gt;&lt;/span&gt; &lt;span class="icon chevron-right"&gt;&lt;/span&gt; &lt;span class="icon chevron-last"&gt;&lt;/span&gt; wechseln zu einer anderen Zeile.</lang>
       </row>
       <row id="The colored entries set the status of the translation." created="20261123194613" note="src/text-editor.md" notereadonly="1">
         <native>The colored entries set the status of the translation.</native>
@@ -1319,9 +1319,9 @@
         <native>_New_</native>
         <lang id="de" date="20261123194651">_Neu_</lang>
       </row>
-      <row id="✚" created="20261123194613" note="src/statuses.md" notereadonly="1">
-        <native>✚</native>
-        <lang id="de" date="20261123194651">✚</lang>
+      <row id="&lt;span class=&quot;icon plus&quot;&gt;&lt;/span&gt;" state="0" created="20261209102309" note="src/statuses.md" notereadonly="1">
+        <native>&lt;span class="icon plus"&gt;&lt;/span&gt;</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon plus"&gt;&lt;/span&gt;</lang>
       </row>
       <row id="The text was added with the last scans." created="20261123194613" note="src/statuses.md" notereadonly="1">
         <native>The text was added with the last scans.</native>
@@ -1339,9 +1339,9 @@
         <native>_Unused_</native>
         <lang id="de" date="20261123194651">_Nicht verwendet_</lang>
       </row>
-      <row id="✖" created="20261123194613" note="src/statuses.md" notereadonly="1">
-        <native>✖</native>
-        <lang id="de" date="20261123194651">✖</lang>
+      <row id="&lt;span class=&quot;icon x&quot;&gt;&lt;/span&gt;" state="0" created="20261209102309" note="src/statuses.md" notereadonly="1">
+        <native>&lt;span class="icon x"&gt;&lt;/span&gt;</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon x"&gt;&lt;/span&gt;</lang>
       </row>
       <row id="The text is no longer in the source file." created="20261123194613" note="src/statuses.md" notereadonly="1">
         <native>The text is no longer in the source file.</native>
@@ -1423,9 +1423,9 @@
         <native>Translating many texts at once</native>
         <lang id="de" date="20261123194651">Viele Texte auf einmal übersetzen</lang>
       </row>
-      <row id="_Translation › Translate with translation memory…_ (toolbar: 🗄 TM) fills in translations for many rows:" created="20261123194613" note="src/translation-memory.md" notereadonly="1">
-        <native>_Translation › Translate with translation memory…_ (toolbar: 🗄 TM) fills in translations for many rows:</native>
-        <lang id="de" date="20261123194651">_Übersetzung › Mit Translation Memory übersetzen…_ (Werkzeugleiste: 🗄 TM) füllt Übersetzungen für viele Zeilen aus:</lang>
+      <row id="_Translation › Translate with translation memory…_ (toolbar: &lt;span class=&quot;icon database&quot;&gt;&lt;/span&gt; TM) fills in translations for many rows:" state="0" created="20261209102309" note="src/translation-memory.md" notereadonly="1">
+        <native>_Translation › Translate with translation memory…_ (toolbar: &lt;span class="icon database"&gt;&lt;/span&gt; TM) fills in translations for many rows:</native>
+        <lang id="de" date="20261209102415" status="3">_Übersetzung › Mit Translation Memory übersetzen…_ (Werkzeugleiste: &lt;span class="icon database"&gt;&lt;/span&gt; TM) füllt Übersetzungen für viele Zeilen aus:</lang>
       </row>
       <row id="Option" created="20261123194613" note="src/translation-memory.md src/machine-translation.md src/exchange.md" notereadonly="1">
         <native>Option</native>
@@ -1527,9 +1527,9 @@
         <native>Without an _Endpoint_, Susi sends the texts to the server of DeepL that fits the key: `api-free.deepl.com` for keys ending in `:fx`, otherwise `api.deepl.com`. Enter another server, for example a regional endpoint of DeepL or a proxy of your company, as _Endpoint_. If no key is stored, Susi then sends the texts to it without a key: this suits a proxy that adds the key, or a server compatible with DeepL that needs none. The servers of DeepL itself always need a key.</native>
         <lang id="de" date="20261130102153">Ohne _Endpunkt_ sendet Susi die Texte an den Server von DeepL, der zum Schlüssel passt: `api-free.deepl.com` für Schlüssel mit der Endung `:fx`, sonst `api.deepl.com`. Tragen Sie einen anderen Server, zum Beispiel einen regionalen Endpunkt von DeepL oder einen Proxy Ihrer Firma, als _Endpunkt_ ein. Ist kein Schlüssel gespeichert, sendet Susi die Texte dann ohne Schlüssel dorthin: Das passt zu einem Proxy, der den Schlüssel ergänzt, oder zu einem mit DeepL kompatiblen Server, der keinen braucht. Die Server von DeepL selbst brauchen immer einen Schlüssel.</lang>
       </row>
-      <row id="_Translation › Translate with DeepL…_ (toolbar: 🌐 DeepL) translates the empty cells:" created="20261129180017" note="src/machine-translation.md" notereadonly="1">
-        <native>_Translation › Translate with DeepL…_ (toolbar: 🌐 DeepL) translates the empty cells:</native>
-        <lang id="de" date="20261129180208">_Übersetzung › Mit DeepL übersetzen…_ (Werkzeugleiste: 🌐 DeepL) übersetzt die leeren Zellen:</lang>
+      <row id="_Translation › Translate with DeepL…_ (toolbar: &lt;span class=&quot;icon languages&quot;&gt;&lt;/span&gt; DeepL) translates the empty cells:" state="0" created="20261209102309" note="src/machine-translation.md" notereadonly="1">
+        <native>_Translation › Translate with DeepL…_ (toolbar: &lt;span class="icon languages"&gt;&lt;/span&gt; DeepL) translates the empty cells:</native>
+        <lang id="de" date="20261209102415" status="3">_Übersetzung › Mit DeepL übersetzen…_ (Werkzeugleiste: &lt;span class="icon languages"&gt;&lt;/span&gt; DeepL) übersetzt die leeren Zellen:</lang>
       </row>
       <row id="Also translates cells that already have a translation. Without it, only empty cells are filled." created="20261129180017" note="src/machine-translation.md" notereadonly="1">
         <native>Also translates cells that already have a translation. Without it, only empty cells are filled.</native>
@@ -1751,9 +1751,9 @@
         <native>Running a validation</native>
         <lang id="de" date="20261123194651">Eine Prüfung starten</lang>
       </row>
-      <row id="_Validation › Validate_ (toolbar: ✔ Validate) checks all translations." created="20261123194613" note="src/validation.md" notereadonly="1">
-        <native>_Validation › Validate_ (toolbar: ✔ Validate) checks all translations.</native>
-        <lang id="de" date="20261123194651">_Prüfung › Prüfen_ (Werkzeugleiste: ✔ Prüfen) prüft alle Übersetzungen.</lang>
+      <row id="_Validation › Validate_ (toolbar: &lt;span class=&quot;icon circle-check&quot;&gt;&lt;/span&gt; Validate) checks all translations." state="0" created="20261209102309" note="src/validation.md" notereadonly="1">
+        <native>_Validation › Validate_ (toolbar: &lt;span class="icon circle-check"&gt;&lt;/span&gt; Validate) checks all translations.</native>
+        <lang id="de" date="20261209102415" status="3">_Prüfung › Prüfen_ (Werkzeugleiste: &lt;span class="icon circle-check"&gt;&lt;/span&gt; Prüfen) prüft alle Übersetzungen.</lang>
       </row>
       <row id="_Validation › Validate (including missing translations)_ also reports texts that are not translated yet." created="20261123194613" note="src/validation.md" notereadonly="1">
         <native>_Validation › Validate (including missing translations)_ also reports texts that are not translated yet.</native>
@@ -1995,9 +1995,9 @@
         <native>Comments can be included in exports, so external translators see them, and imported with their answers. See [Exchanging files](exchange.md).</native>
         <lang id="de" date="20261123194651">Kommentare lassen sich mit exportieren, damit externe Übersetzer sie sehen, und mit ihren Antworten wieder importieren. Siehe [Dateien austauschen](exchange.md).</lang>
       </row>
-      <row id="The tab _Statistics_ shows how far the translation is. Open it with _Project › Statistics_ or the 📊 button in the toolbar." created="20261123194613" note="src/statistics.md" notereadonly="1">
-        <native>The tab _Statistics_ shows how far the translation is. Open it with _Project › Statistics_ or the 📊 button in the toolbar.</native>
-        <lang id="de" date="20261123194651">Der Reiter _Statistik_ zeigt, wie weit die Übersetzung ist. Öffnen Sie ihn mit _Projekt › Statistik_ oder der Schaltfläche 📊 in der Werkzeugleiste.</lang>
+      <row id="The tab _Statistics_ shows how far the translation is. Open it with _Project › Statistics_ or the &lt;span class=&quot;icon chart-column&quot;&gt;&lt;/span&gt; button in the toolbar." state="0" created="20261209102309" note="src/statistics.md" notereadonly="1">
+        <native>The tab _Statistics_ shows how far the translation is. Open it with _Project › Statistics_ or the &lt;span class="icon chart-column"&gt;&lt;/span&gt; button in the toolbar.</native>
+        <lang id="de" date="20261209102415" status="3">Der Reiter _Statistik_ zeigt, wie weit die Übersetzung ist. Öffnen Sie ihn mit _Projekt › Statistik_ oder der Schaltfläche &lt;span class="icon chart-column"&gt;&lt;/span&gt; in der Werkzeugleiste.</lang>
       </row>
       <row id="The first line counts the rows, words and characters of the originals, and the rows marked _Do not translate_." created="20261123194613" note="src/statistics.md" notereadonly="1">
         <native>The first line counts the rows, words and characters of the originals, and the rows marked _Do not translate_.</native>
@@ -2131,9 +2131,9 @@
         <native>Screenshots are included in exports, so external translators see them too, see [Exchanging files](exchange.md).</native>
         <lang id="de" date="20261123194651">Screenshots werden mit exportiert, damit auch externe Übersetzer sie sehen, siehe [Dateien austauschen](exchange.md).</lang>
       </row>
-      <row id="Besides texts, a program can contain pictures and other data that differ per language, for example a logo with text in it or a sound file. Susi shows such rows in the sheet with a short description, for example `PNG 16 × 8` or _Binary data_. A 🔗 in front of it means that the translation is linked to a file." created="20261123194613" note="src/pictures.md" notereadonly="1">
-        <native>Besides texts, a program can contain pictures and other data that differ per language, for example a logo with text in it or a sound file. Susi shows such rows in the sheet with a short description, for example `PNG 16 × 8` or _Binary data_. A 🔗 in front of it means that the translation is linked to a file.</native>
-        <lang id="de" date="20261123194651">Neben Texten kann ein Programm Bilder und andere Daten enthalten, die je Sprache verschieden sind, zum Beispiel ein Logo mit Schrift darin oder eine Tondatei. Susi zeigt solche Zeilen in der Tabelle mit einer kurzen Beschreibung, zum Beispiel `PNG 16 × 8` oder _Binärdaten_. Ein 🔗 davor bedeutet, dass die Übersetzung mit einer Datei verknüpft ist.</lang>
+      <row id="Besides texts, a program can contain pictures and other data that differ per language, for example a logo with text in it or a sound file. Susi shows such rows in the sheet with a short description, for example `PNG 16 × 8` or _Binary data_. A &lt;span class=&quot;icon link&quot;&gt;&lt;/span&gt; in front of it means that the translation is linked to a file." state="0" created="20261209102309" note="src/pictures.md" notereadonly="1">
+        <native>Besides texts, a program can contain pictures and other data that differ per language, for example a logo with text in it or a sound file. Susi shows such rows in the sheet with a short description, for example `PNG 16 × 8` or _Binary data_. A &lt;span class="icon link"&gt;&lt;/span&gt; in front of it means that the translation is linked to a file.</native>
+        <lang id="de" date="20261209102415" status="3">Neben Texten kann ein Programm Bilder und andere Daten enthalten, die je Sprache verschieden sind, zum Beispiel ein Logo mit Schrift darin oder eine Tondatei. Susi zeigt solche Zeilen in der Tabelle mit einer kurzen Beschreibung, zum Beispiel `PNG 16 × 8` oder _Binärdaten_. Ein &lt;span class="icon link"&gt;&lt;/span&gt; davor bedeutet, dass die Übersetzung mit einer Datei verknüpft ist.</lang>
       </row>
       <row id="Translating a picture" created="20261123194613" note="src/pictures.md" notereadonly="1">
         <native>Translating a picture</native>
@@ -2407,9 +2407,9 @@
         <native>Adding a source</native>
         <lang id="de" date="20261123194651">Eine Quelle hinzufügen</lang>
       </row>
-      <row id="Choose _Project › Add source…_ (toolbar: ➕ Source) and select one or more files." created="20261123194613" note="src/sources.md" notereadonly="1">
-        <native>Choose _Project › Add source…_ (toolbar: ➕ Source) and select one or more files.</native>
-        <lang id="de" date="20261123194651">Wählen Sie _Projekt › Quelle hinzufügen…_ (Werkzeugleiste: ➕ Quelle) und wählen Sie eine oder mehrere Dateien aus.</lang>
+      <row id="Choose _Project › Add source…_ (toolbar: &lt;span class=&quot;icon plus&quot;&gt;&lt;/span&gt; Source) and select one or more files." state="0" created="20261209102309" note="src/sources.md" notereadonly="1">
+        <native>Choose _Project › Add source…_ (toolbar: &lt;span class="icon plus"&gt;&lt;/span&gt; Source) and select one or more files.</native>
+        <lang id="de" date="20261209102415" status="3">Wählen Sie _Projekt › Quelle hinzufügen…_ (Werkzeugleiste: &lt;span class="icon plus"&gt;&lt;/span&gt; Quelle) und wählen Sie eine oder mehrere Dateien aus.</lang>
       </row>
       <row id="Enter the _Original language_ of the files, for example `en`." created="20261123194613" note="src/sources.md" notereadonly="1">
         <native>Enter the _Original language_ of the files, for example `en`.</native>
@@ -2427,9 +2427,9 @@
         <native>Scanning</native>
         <lang id="de" date="20261123194651">Scannen</lang>
       </row>
-      <row id="_Project › Scan for changes_ (`F5`, toolbar: ⟳ Scan) reads all sources again, for example after the developers changed the program:" created="20261123194613" note="src/sources.md" notereadonly="1">
-        <native>_Project › Scan for changes_ (`F5`, toolbar: ⟳ Scan) reads all sources again, for example after the developers changed the program:</native>
-        <lang id="de" date="20261123194651">_Projekt › Scannen_ (`F5`, Werkzeugleiste: ⟳ Scannen) liest alle Quellen neu ein, zum Beispiel nachdem die Entwickler das Programm geändert haben:</lang>
+      <row id="_Project › Scan for changes_ (`F5`, toolbar: &lt;span class=&quot;icon refresh-cw&quot;&gt;&lt;/span&gt; Scan) reads all sources again, for example after the developers changed the program:" state="0" created="20261209102309" note="src/sources.md" notereadonly="1">
+        <native>_Project › Scan for changes_ (`F5`, toolbar: &lt;span class="icon refresh-cw"&gt;&lt;/span&gt; Scan) reads all sources again, for example after the developers changed the program:</native>
+        <lang id="de" date="20261209102415" status="3">_Projekt › Scannen_ (`F5`, Werkzeugleiste: &lt;span class="icon refresh-cw"&gt;&lt;/span&gt; Scannen) liest alle Quellen neu ein, zum Beispiel nachdem die Entwickler das Programm geändert haben:</lang>
       </row>
       <row id="New texts are added with the row status _New_." created="20261123194613" note="src/sources.md" notereadonly="1">
         <native>New texts are added with the row status _New_.</native>
@@ -2451,9 +2451,9 @@
         <native>Building</native>
         <lang id="de" date="20261123194651">Erstellen</lang>
       </row>
-      <row id="_Project › Build_ (`F9`, toolbar: 🔨 Build) writes one translated file per source and language, for example `Resources.de.resx`, `de/messages.po` or `res/values-b+de/strings.xml`. The tab _Output_ lists every file written. Texts that are not translated get the original text or are left out, depending on the kind of file, so the program shows the original instead." created="20261123194613" note="src/sources.md" notereadonly="1">
-        <native>_Project › Build_ (`F9`, toolbar: 🔨 Build) writes one translated file per source and language, for example `Resources.de.resx`, `de/messages.po` or `res/values-b+de/strings.xml`. The tab _Output_ lists every file written. Texts that are not translated get the original text or are left out, depending on the kind of file, so the program shows the original instead.</native>
-        <lang id="de" date="20261123194651">_Projekt › Erstellen_ (`F9`, Werkzeugleiste: 🔨 Erstellen) schreibt je Quelle und Sprache eine übersetzte Datei, zum Beispiel `Resources.de.resx`, `de/messages.po` oder `res/values-b+de/strings.xml`. Der Reiter _Ausgabe_ listet jede geschriebene Datei auf. Texte, die nicht übersetzt sind, bekommen je nach Dateiart den Originaltext oder werden weggelassen, sodass das Programm stattdessen das Original zeigt.</lang>
+      <row id="_Project › Build_ (`F9`, toolbar: &lt;span class=&quot;icon hammer&quot;&gt;&lt;/span&gt; Build) writes one translated file per source and language, for example `Resources.de.resx`, `de/messages.po` or `res/values-b+de/strings.xml`. The tab _Output_ lists every file written. Texts that are not translated get the original text or are left out, depending on the kind of file, so the program shows the original instead." state="0" created="20261209102309" note="src/sources.md" notereadonly="1">
+        <native>_Project › Build_ (`F9`, toolbar: &lt;span class="icon hammer"&gt;&lt;/span&gt; Build) writes one translated file per source and language, for example `Resources.de.resx`, `de/messages.po` or `res/values-b+de/strings.xml`. The tab _Output_ lists every file written. Texts that are not translated get the original text or are left out, depending on the kind of file, so the program shows the original instead.</native>
+        <lang id="de" date="20261209102415" status="3">_Projekt › Erstellen_ (`F9`, Werkzeugleiste: &lt;span class="icon hammer"&gt;&lt;/span&gt; Erstellen) schreibt je Quelle und Sprache eine übersetzte Datei, zum Beispiel `Resources.de.resx`, `de/messages.po` oder `res/values-b+de/strings.xml`. Der Reiter _Ausgabe_ listet jede geschriebene Datei auf. Texte, die nicht übersetzt sind, bekommen je nach Dateiart den Originaltext oder werden weggelassen, sodass das Programm stattdessen das Original zeigt.</lang>
       </row>
       <row id="To scan or build a single source, use the context menu of the source in the project tree." created="20261123194613" note="src/sources.md" notereadonly="1">
         <native>To scan or build a single source, use the context menu of the source in the project tree.</native>
@@ -2883,9 +2883,9 @@
         <native>1</native>
         <lang id="de" date="20261123194651">1</lang>
       </row>
-      <row id="📥 _Get translation project…_" created="20261123194613" note="src/git-workflow.md" notereadonly="1">
-        <native>📥 _Get translation project…_</native>
-        <lang id="de" date="20261123194651">📥 _Übersetzungsprojekt holen…_</lang>
+      <row id="&lt;span class=&quot;icon cloud-download&quot;&gt;&lt;/span&gt; _Get translation project…_" state="0" created="20261209102309" note="src/git-workflow.md" notereadonly="1">
+        <native>&lt;span class="icon cloud-download"&gt;&lt;/span&gt; _Get translation project…_</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon cloud-download"&gt;&lt;/span&gt; _Übersetzungsprojekt holen…_</lang>
       </row>
       <row id="Fetches the latest version of the project from the server and opens it." created="20261123194613" note="src/git-workflow.md" notereadonly="1">
         <native>Fetches the latest version of the project from the server and opens it.</native>
@@ -2895,9 +2895,9 @@
         <native>2</native>
         <lang id="de" date="20261123194651">2</lang>
       </row>
-      <row id="📤 _Save changes…_" created="20261123194613" note="src/git-workflow.md" notereadonly="1">
-        <native>📤 _Save changes…_</native>
-        <lang id="de" date="20261123194651">📤 _Änderungen zwischenspeichern…_</lang>
+      <row id="&lt;span class=&quot;icon cloud-upload&quot;&gt;&lt;/span&gt; _Save changes…_" state="0" created="20261209102309" note="src/git-workflow.md" notereadonly="1">
+        <native>&lt;span class="icon cloud-upload"&gt;&lt;/span&gt; _Save changes…_</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon cloud-upload"&gt;&lt;/span&gt; _Änderungen zwischenspeichern…_</lang>
       </row>
       <row id="Builds the translated files, saves the project and sends your changes to the server, into a branch of your own." created="20261123194613" note="src/git-workflow.md" notereadonly="1">
         <native>Builds the translated files, saves the project and sends your changes to the server, into a branch of your own.</native>
@@ -2907,9 +2907,9 @@
         <native>3</native>
         <lang id="de" date="20261123194651">3</lang>
       </row>
-      <row id="🚀 _Prepare publication…_" created="20261123194613" note="src/git-workflow.md" notereadonly="1">
-        <native>🚀 _Prepare publication…_</native>
-        <lang id="de" date="20261123194651">🚀 _Veröffentlichung vorbereiten…_</lang>
+      <row id="&lt;span class=&quot;icon rocket&quot;&gt;&lt;/span&gt; _Prepare publication…_" state="0" created="20261209102309" note="src/git-workflow.md" notereadonly="1">
+        <native>&lt;span class="icon rocket"&gt;&lt;/span&gt; _Prepare publication…_</native>
+        <lang id="de" date="20261209102415" status="3">&lt;span class="icon rocket"&gt;&lt;/span&gt; _Veröffentlichung vorbereiten…_</lang>
       </row>
       <row id="Asks a reviewer to check your changes and take them over (a merge request on GitLab, a pull request on GitHub)." created="20261123194613" note="src/git-workflow.md" notereadonly="1">
         <native>Asks a reviewer to check your changes and take them over (a merge request on GitLab, a pull request on GitHub).</native>
@@ -3335,9 +3335,9 @@
         <native>A text must stay in English. How do I prevent it from being translated?</native>
         <lang id="de" date="20261123194651">Ein Text muss englisch bleiben. Wie verhindere ich, dass er übersetzt wird?</lang>
       </row>
-      <row id="Select the row and choose _Row › Toggle do not translate_ (or 🔒 above the sheet). The text then stays as it is in all languages." created="20261123194613" note="src/faq.md" notereadonly="1">
-        <native>Select the row and choose _Row › Toggle do not translate_ (or 🔒 above the sheet). The text then stays as it is in all languages.</native>
-        <lang id="de" date="20261123194651">Wählen Sie die Zeile aus und wählen Sie _Zeile › Nicht übersetzen ein/aus_ (oder 🔒 über der Tabelle). Der Text bleibt dann in allen Sprachen, wie er ist.</lang>
+      <row id="Select the row and choose _Row › Toggle do not translate_ (or &lt;span class=&quot;icon lock&quot;&gt;&lt;/span&gt; above the sheet). The text then stays as it is in all languages." state="0" created="20261209102309" note="src/faq.md" notereadonly="1">
+        <native>Select the row and choose _Row › Toggle do not translate_ (or &lt;span class="icon lock"&gt;&lt;/span&gt; above the sheet). The text then stays as it is in all languages.</native>
+        <lang id="de" date="20261209102415" status="3">Wählen Sie die Zeile aus und wählen Sie _Zeile › Nicht übersetzen ein/aus_ (oder &lt;span class="icon lock"&gt;&lt;/span&gt; über der Tabelle). Der Text bleibt dann in allen Sprachen, wie er ist.</lang>
       </row>
       <row id="I have translated everything, but the program still shows English texts." created="20261123194613" note="src/faq.md" notereadonly="1">
         <native>I have translated everything, but the program still shows English texts.</native>

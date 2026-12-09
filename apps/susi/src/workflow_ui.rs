@@ -15,6 +15,7 @@ use susi_workflow::{FetchOptions, FetchReport, PublishOptions, PublishReport, Sa
 use crate::actions::Action;
 use crate::app::SusiApp;
 use crate::dialogs::{Dialog, ok_cancel};
+use crate::icons::{self, Icon};
 
 /// Workflow commands (menu, toolbar, dialogs).
 #[derive(Debug, Clone, PartialEq)]
@@ -500,17 +501,17 @@ pub fn menu(app: &SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>) {
 pub fn toolbar(app: &SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>) {
     let idle = !busy(app);
     let buttons = [
-        ("📥", t("Get"), t("Get translation project: latest version from the server"), Command::FetchDialog),
-        ("📤", t("Save"), t("Save changes on the server"), Command::SaveDialog),
+        (Icon::Download, t("Get"), t("Get translation project: latest version from the server"), Command::FetchDialog),
+        (Icon::Upload, t("Save"), t("Save changes on the server"), Command::SaveDialog),
         (
-            "🚀",
+            Icon::Publish,
             t("Publish"),
             if github(app) { t("Prepare publication: create a pull request for review") } else { t("Prepare publication: create a merge request for review") },
             Command::PublishDialog,
         ),
     ];
     for (icon, text, hint, c) in buttons {
-        if ui.add_enabled(idle, egui::Button::new(format!("{icon} {text}"))).on_hover_text(hint).clicked() {
+        if ui.add_enabled(idle, egui::Button::new((icons::atom(icon, icons::SIZE), text))).on_hover_text(hint).clicked() {
             acts.push(Action::Workflow(c));
         }
     }

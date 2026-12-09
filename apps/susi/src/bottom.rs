@@ -11,7 +11,8 @@ use susi_core::tm::TmMatch;
 use susi_core::validate::Severity;
 
 use crate::actions::Action;
-use crate::app::{BottomTab, LogKind, Nav, SusiApp};
+use crate::app::{BottomTab, LogKind, SusiApp};
+use crate::icons::{self, Icon};
 use crate::list::{self, col};
 use crate::panels::{SEARCH_IN, search_in_label, status_color};
 
@@ -378,8 +379,8 @@ pub(crate) fn editor(app: &mut SusiApp, ui: &mut Ui, height: f32) {
 
 fn editor_side(app: &mut SusiApp, ui: &mut Ui, b: &EditorBuf, suggestions: &[TmMatch], take: &mut Option<String>) {
     ui.horizontal(|ui| {
-        for (t, n) in [("⏮", Nav::First), ("◀", Nav::Prev), ("▶", Nav::Next), ("⏭", Nav::Last)] {
-            if ui.button(t).clicked() {
+        for (icon, hint, n) in crate::grid::nav_buttons() {
+            if icons::button(ui, icon, egui::Vec2::ZERO, hint).clicked() {
                 app.actions.push(Action::Nav(n));
             }
         }
@@ -388,7 +389,8 @@ fn editor_side(app: &mut SusiApp, ui: &mut Ui, b: &EditorBuf, suggestions: &[TmM
     ui.horizontal_wrapped(|ui| {
         for s in TranslationStatus::ALL {
             let on = current == Some(s);
-            if ui.selectable_label(on, RichText::new(format!("■ {}", s.label())).color(status_color(s))).clicked() {
+            let swatch = icons::colored_atom(Icon::Swatch, icons::SMALL, status_color(s));
+            if ui.selectable_label(on, (swatch, RichText::new(s.label()).color(status_color(s)))).clicked() {
                 app.actions.push(Action::SetCellStatus(s));
             }
         }

@@ -30,7 +30,7 @@ server compatible with DeepL that needs none. The servers of DeepL itself always
 
 ## Translating many texts at once
 
-*Translation › Translate with DeepL…* (toolbar: 🌐 DeepL) translates the empty cells:
+*Translation › Translate with DeepL…* (toolbar: <span class="icon languages"></span> DeepL) translates the empty cells:
 
 | Option | Meaning |
 |---|---|

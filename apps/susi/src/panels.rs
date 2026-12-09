@@ -14,6 +14,7 @@ use crate::actions::{Action, Scope};
 use crate::app::{BottomTab, Nav, SusiApp};
 use crate::data_ui::DataCmd;
 use crate::dock::Pane;
+use crate::icons::{self, Icon};
 use crate::shots::ShotCmd;
 
 pub fn status_color(s: TranslationStatus) -> Color32 {
@@ -330,7 +331,8 @@ fn copy_from_menu(ui: &mut egui::Ui, acts: &mut Vec<Action>, langs: &[String], t
 /// One entry per translation status, with its color.
 fn status_buttons(ui: &mut egui::Ui, acts: &mut Vec<Action>, action: impl Fn(TranslationStatus) -> Action) {
     for s in TranslationStatus::ALL {
-        if ui.button(RichText::new(format!("■ {}", s.label())).color(status_color(s))).clicked() {
+        let swatch = icons::colored_atom(Icon::Swatch, icons::SMALL, status_color(s));
+        if ui.button((swatch, RichText::new(s.label()).color(status_color(s)))).clicked() {
             acts.push(action(s));
             ui.close();
         }
@@ -395,8 +397,13 @@ pub fn row_menu_items(ui: &mut egui::Ui, acts: &mut Vec<Action>, langs: &[String
     }
 }
 
-fn tool(ui: &mut egui::Ui, acts: &mut Vec<Action>, text: &str, hint: &str, a: Action) {
-    if ui.button(text).on_hover_text(hint).clicked() {
+/// A button of the toolbar: `icon`, with `text` after it if there is one.
+fn tool(ui: &mut egui::Ui, acts: &mut Vec<Action>, icon: Icon, text: Option<&str>, hint: &str, a: Action) {
+    let clicked = match text {
+        Some(text) => ui.add(egui::Button::new((icons::atom(icon, icons::SIZE), text))).on_hover_text(hint).clicked(),
+        None => icons::button(ui, icon, egui::Vec2::ZERO, hint).clicked(),
+    };
+    if clicked {
         acts.push(a);
     }
 }
@@ -497,14 +504,14 @@ fn toolbar_row(app: &mut SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>, gro
 fn tool_group(app: &mut SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>, group: ToolGroup) {
     match group {
         ToolGroup::Project => {
-            tool(ui, acts, "🗋", &format!("{} (Ctrl+N)", t("New project")), Action::New);
-            tool(ui, acts, "🗁", &format!("{} (Ctrl+O)", t("Open project")), Action::Open);
-            tool(ui, acts, "💾", &format!("{} (Ctrl+S)", t("Save")), Action::Save);
+            tool(ui, acts, Icon::NewFile, None, &format!("{} (Ctrl+N)", t("New project")), Action::New);
+            tool(ui, acts, Icon::Open, None, &format!("{} (Ctrl+O)", t("Open project")), Action::Open);
+            tool(ui, acts, Icon::Save, None, &format!("{} (Ctrl+S)", t("Save")), Action::Save);
         }
         ToolGroup::Sources => {
-            tool(ui, acts, &format!("➕ {}", t("Source")), t("Add source"), Action::AddSource);
-            tool(ui, acts, &format!("⟳ {}", t("Scan")), &format!("{} (F5)", t("Scan sources")), Action::Scan);
-            tool(ui, acts, &format!("🔨 {}", t("Build")), &format!("{} (F9)", t("Build localized files")), Action::Build);
+            tool(ui, acts, Icon::Add, Some(t("Source")), t("Add source"), Action::AddSource);
+            tool(ui, acts, Icon::Scan, Some(t("Scan")), &format!("{} (F5)", t("Scan sources")), Action::Scan);
+            tool(ui, acts, Icon::Build, Some(t("Build")), &format!("{} (F9)", t("Build localized files")), Action::Build);
         }
         ToolGroup::Language => {
             ui.label(t("Language:"));
@@ -516,10 +523,10 @@ fn tool_group(app: &mut SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>, grou
             }
         }
         ToolGroup::Tools => {
-            tool(ui, acts, &format!("✔ {}", t("Validate")), t("Validate translations"), Action::Validate { missing: false });
-            tool(ui, acts, "🗄 TM", t("Translate with translation memory"), Action::TmTranslate);
-            tool(ui, acts, "🌐 DeepL", t("Translate with DeepL"), Action::DeeplTranslate);
-            tool(ui, acts, "📊", t("Statistics"), Action::Statistics);
+            tool(ui, acts, Icon::Validate, Some(t("Validate")), t("Validate translations"), Action::Validate { missing: false });
+            tool(ui, acts, Icon::Database, Some("TM"), t("Translate with translation memory"), Action::TmTranslate);
+            tool(ui, acts, Icon::Machine, Some("DeepL"), t("Translate with DeepL"), Action::DeeplTranslate);
+            tool(ui, acts, Icon::Statistics, None, t("Statistics"), Action::Statistics);
         }
         ToolGroup::Workflow => crate::workflow_ui::toolbar(app, ui, acts),
     }
@@ -579,7 +586,7 @@ pub fn tree(app: &mut SusiApp, ui: &mut egui::Ui) {
             return;
         };
         let total: usize = p.sources.iter().map(|s| s.row_count()).sum();
-        let root = ui.selectable_label(app.tree.is_none(), format!("🗀 {} ({total})", t("All")));
+        let root = tree_label(ui, app.tree.is_none(), Some(Icon::Folder), format!("{} ({total})", t("All")));
         if root.clicked() {
             out.clicked = Some(None);
         }
@@ -592,8 +599,8 @@ pub fn tree(app: &mut SusiApp, ui: &mut egui::Ui) {
         });
         for (si, s) in p.sources.iter().enumerate() {
             let node = NodeRef { source: si, path: Vec::new() };
-            let label = format!("📄 {} ({})", s.name(), s.row_count());
-            tree_node(ui, &node, label, &s.items, app.tree.as_ref(), &mut out);
+            let label = format!("{} ({})", s.name(), s.row_count());
+            tree_node(ui, &node, (Some(Icon::File), label), &s.items, app.tree.as_ref(), &mut out);
         }
     });
     if let Some(sel) = out.clicked {
@@ -614,31 +621,46 @@ fn child_nodes(items: &[Item]) -> Vec<(usize, &Node)> {
         .collect()
 }
 
-fn tree_node(ui: &mut egui::Ui, node: &NodeRef, label: String, items: &[Item], selected: Option<&NodeRef>, out: &mut TreeOut) {
+/// A node of the project tree and the nodes below it; `label`: icon and text.
+fn tree_node(ui: &mut egui::Ui, node: &NodeRef, label: (Option<Icon>, String), items: &[Item], selected: Option<&NodeRef>, out: &mut TreeOut) {
     let children = child_nodes(items);
     let is_sel = selected == Some(node);
+    let (icon, text) = label;
     if children.is_empty() {
         let r = ui.horizontal(|ui| {
             ui.add_space(ui.spacing().indent);
-            ui.selectable_label(is_sel, label)
+            tree_label(ui, is_sel, icon, text)
         });
         tree_label_events(&r.inner, node, out);
         return;
     }
     let id = ui.make_persistent_id(("tree", node.source, &node.path));
-    egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, node.path.is_empty())
-        .show_header(ui, |ui| {
-            let r = ui.selectable_label(is_sel, label);
-            tree_label_events(&r, node, out);
-        })
-        .body(|ui| {
-            for (i, n) in children {
-                let mut path = node.path.clone();
-                path.push(i);
-                let child = NodeRef { source: node.source, path };
-                tree_node(ui, &child, n.name().to_string(), &n.items, selected, out);
-            }
-        });
+    let mut state = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, node.path.is_empty());
+    // As `CollapsingState::show_header`, with the toggle button showing an icon.
+    let header = ui.horizontal(|ui| {
+        let spacing = ui.spacing().item_spacing;
+        ui.spacing_mut().item_spacing.x = 0.0;
+        state.show_toggle_button(ui, icons::tree_toggle);
+        ui.spacing_mut().item_spacing = spacing;
+        let r = tree_label(ui, is_sel, icon, text);
+        tree_label_events(&r, node, out);
+    });
+    state.show_body_indented(&header.response, ui, |ui| {
+        for (i, n) in children {
+            let mut path = node.path.clone();
+            path.push(i);
+            let child = NodeRef { source: node.source, path };
+            tree_node(ui, &child, (None, n.name().to_string()), &n.items, selected, out);
+        }
+    });
+}
+
+/// The label of a node of the project tree, with `icon` before `text` if there is one.
+fn tree_label(ui: &mut egui::Ui, selected: bool, icon: Option<Icon>, text: String) -> egui::Response {
+    match icon {
+        Some(icon) => ui.selectable_label(selected, (icons::atom(icon, icons::SIZE), text)),
+        None => ui.selectable_label(selected, text),
+    }
 }
 
 fn tree_label_events(r: &egui::Response, node: &NodeRef, out: &mut TreeOut) {
@@ -717,7 +739,7 @@ pub fn filter_panel(app: &mut SusiApp, ui: &mut egui::Ui) {
         for (i, s) in TranslationStatus::ALL.into_iter().enumerate() {
             ui.horizontal(|ui| {
                 changed |= ui.add(Checkbox::new(&mut f.statuses[i], "")).changed();
-                ui.colored_label(status_color(s), "■");
+                icons::show(ui, Icon::Swatch, icons::SMALL, status_color(s));
                 ui.label(s.label());
             });
         }

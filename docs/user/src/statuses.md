@@ -33,9 +33,9 @@ The row status tells what a scan found out about the text:
 
 | Status | Sign | Meaning |
 |---|---|---|
-| *New* | ✚ | The text was added with the last scans. |
-| *Changed* | ✏ | The original has changed. |
-| *Unused* | ✖ | The text is no longer in the source file. |
+| *New* | <span class="icon plus"></span> | The text was added with the last scans. |
+| *Changed* | <span class="icon pencil"></span> | The original has changed. |
+| *Unused* | <span class="icon x"></span> | The text is no longer in the source file. |
 | *In use* | | The text is unchanged. |
 
 *Project › Clear new status (all rows)* removes the mark *New*, for example when you have

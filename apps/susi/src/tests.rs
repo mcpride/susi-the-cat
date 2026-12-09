@@ -921,23 +921,26 @@ fn screenshots_of_rows() {
     let _ = std::fs::remove_dir_all(&tmp);
 }
 
+/// The sources of the user interface.
+const UI_SOURCES: [&str; 9] = [
+    include_str!("panels.rs"),
+    include_str!("grid.rs"),
+    include_str!("bottom.rs"),
+    include_str!("dialogs.rs"),
+    include_str!("app.rs"),
+    include_str!("actions.rs"),
+    include_str!("workflow_ui.rs"),
+    include_str!("shots.rs"),
+    include_str!("data_ui.rs"),
+];
+
 /// Every symbol used in the UI sources must exist in egui's built-in fonts, otherwise it renders as an empty box.
 #[test]
 fn all_ui_glyphs_exist_in_default_fonts() {
     let ctx = egui::Context::default();
     let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
     out.textures_delta.clear();
-    let sources = [
-        include_str!("panels.rs"),
-        include_str!("grid.rs"),
-        include_str!("bottom.rs"),
-        include_str!("dialogs.rs"),
-        include_str!("app.rs"),
-        include_str!("actions.rs"),
-        include_str!("workflow_ui.rs"),
-        include_str!("shots.rs"),
-        include_str!("data_ui.rs"),
-    ];
+    let sources = UI_SOURCES;
     // Translations are shown in the same fonts.
     let i18n = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../crates/core/src/i18n");
     let mut catalogs = Vec::new();
@@ -960,6 +963,17 @@ fn all_ui_glyphs_exist_in_default_fonts() {
     missing.dedup();
     let list: Vec<String> = missing.iter().map(|c| format!("{c} U+{:04X}", u32::from(*c))).collect();
     assert!(missing.is_empty(), "glyphs missing in default fonts: {}", list.join(", "));
+}
+
+/// The icons are Lucide icons (`icons`): the UI sources use no symbols of the fonts (arrows, shapes,
+/// pictographs, emoji) as icons.
+#[test]
+fn ui_uses_no_font_symbols_as_icons() {
+    let symbol = |c: char| matches!(u32::from(c), 0x2190..=0x2BFF | 0x1F000..=0x1FFFF | 0xE000..=0xF8FF);
+    let mut found: Vec<char> = UI_SOURCES.iter().flat_map(|s| s.chars()).filter(|&c| symbol(c)).collect();
+    found.sort_unstable();
+    found.dedup();
+    assert!(found.is_empty(), "symbols in the UI sources: {found:?}");
 }
 
 /// Changing the interface language takes effect immediately (texts are translated at render time).
@@ -1260,7 +1274,8 @@ fn custom_data_rows() {
     let (logo, icon, bytes) = (find(&app, "Logo"), find(&app, "AppIcon"), find(&app, "FileBytes"));
     let row = |app: &SusiApp, r: &susi_core::model::RowRef| app.project.as_ref().unwrap().row(r).unwrap().clone();
     assert_eq!(data_ui::cell_text(&row(&app, &logo), None), "PNG 16 × 8");
-    assert_eq!(data_ui::cell_text(&row(&app, &logo), Some("de")), "🔗 PNG 16 × 8");
+    assert_eq!(data_ui::cell_text(&row(&app, &logo), Some("de")), "PNG 16 × 8");
+    assert!(data_ui::linked(&row(&app, &logo), "de") && !data_ui::linked(&row(&app, &icon), "de"));
     assert_eq!(data_ui::cell_text(&row(&app, &bytes), None), "Binary data");
 
     // Editing a data cell opens the editor tab with both pictures; binary data as hex dump.

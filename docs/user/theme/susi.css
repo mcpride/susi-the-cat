@@ -21,3 +21,31 @@
 .content table td:first-child {
     white-space: nowrap;
 }
+
+/* Icons of the user interface, in the colour of the text: <span class="icon lock"></span>. The class
+   after `icon` is the name of the Lucide icon in assets/icons; icons.css sets its SVG as --icon. */
+.icon {
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.2em;
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+/* The colours of the translation statuses (TranslationStatus::color), as on the status buttons. */
+.swatch {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    vertical-align: -0.1em;
+    border-radius: 2px;
+}
+
+.swatch.not-translated { background-color: rgb(220, 60, 60); }
+.swatch.best-guess { background-color: rgb(230, 150, 30); }
+.swatch.auto-translated { background-color: rgb(200, 170, 0); }
+.swatch.translated { background-color: rgb(40, 120, 220); }
+.swatch.for-review { background-color: rgb(150, 80, 200); }
+.swatch.complete { background-color: rgb(30, 150, 60); }

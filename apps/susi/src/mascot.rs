@@ -67,18 +67,7 @@ impl Pose {
 
 /// The pose as image of `px` × `px` pixels.
 pub fn render(pose: Pose, px: u32) -> Option<egui::ColorImage> {
-    rasterize(SVG, pose.style_sheet(), px)
-}
-
-/// The square SVG `svg` with the injected CSS `style_sheet` as image of `px` × `px` pixels.
-fn rasterize(svg: &[u8], style_sheet: String, px: u32) -> Option<egui::ColorImage> {
-    use resvg::{tiny_skia, usvg};
-    let options = usvg::Options { style_sheet: Some(style_sheet), ..Default::default() };
-    let tree = usvg::Tree::from_data(svg, &options).ok()?;
-    let mut pixmap = tiny_skia::Pixmap::new(px, px)?;
-    let scale = px as f32 / tree.size().width();
-    resvg::render(&tree, tiny_skia::Transform::from_scale(scale, scale), &mut pixmap.as_mut());
-    Some(egui::ColorImage::from_rgba_premultiplied([px as usize, px as usize], pixmap.data()))
+    crate::icons::rasterize(SVG, pose.style_sheet(), px)
 }
 
 /// A short animation.
@@ -286,7 +275,8 @@ fn speech_bubble(ui: &egui::Ui, cat: Rect, text: &str) {
 mod tests {
     use egui::Color32;
 
-    use super::{Act, INK, Mascot, PAUSE, Pose, rasterize, render};
+    use super::{Act, INK, Mascot, PAUSE, Pose, render};
+    use crate::icons::rasterize;
 
     fn pixels(pose: Pose, px: u32) -> Vec<Color32> {
         render(pose, px).unwrap().pixels

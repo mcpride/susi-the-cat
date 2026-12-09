@@ -8,9 +8,9 @@ afterwards Susi shows the menu *Workflow* and three buttons in the toolbar.
 
 | Step | Command | What happens |
 |---|---|---|
-| 1 | 📥 *Get translation project…* | Fetches the latest version of the project from the server and opens it. |
-| 2 | 📤 *Save changes…* | Builds the translated files, saves the project and sends your changes to the server, into a branch of your own. |
-| 3 | 🚀 *Prepare publication…* | Asks a reviewer to check your changes and take them over (a merge request on GitLab, a pull request on GitHub). |
+| 1 | <span class="icon cloud-download"></span> *Get translation project…* | Fetches the latest version of the project from the server and opens it. |
+| 2 | <span class="icon cloud-upload"></span> *Save changes…* | Builds the translated files, saves the project and sends your changes to the server, into a branch of your own. |
+| 3 | <span class="icon rocket"></span> *Prepare publication…* | Asks a reviewer to check your changes and take them over (a merge request on GitLab, a pull request on GitHub). |
 
 You can save your changes as often as you like, also after preparing the publication: the
 reviewer then sees the latest state.

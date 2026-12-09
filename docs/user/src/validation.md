@@ -4,7 +4,7 @@ The validation checks the translations for typical mistakes before they reach th
 
 ## Running a validation
 
-- *Validation › Validate* (toolbar: ✔ Validate) checks all translations.
+- *Validation › Validate* (toolbar: <span class="icon circle-check"></span> Validate) checks all translations.
 - *Validation › Validate (including missing translations)* also reports texts that are not
   translated yet.
 - *Validation › Clear validation results* removes the results.

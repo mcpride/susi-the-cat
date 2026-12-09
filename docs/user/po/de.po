@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Susi the CAT – User guide\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-12-08 10:40+0100\n"
+"PO-Revision-Date: 2026-12-09 10:24+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -634,32 +634,34 @@ msgid "Command"
 msgstr "Befehl"
 
 #: src/main-window.md
-msgid "🗋 🗁 💾"
-msgstr "🗋 🗁 💾"
+msgid ""
+"<span class=\"icon file-plus\"></span> <span class=\"icon "
+"folder-open\"></span> <span class=\"icon save\"></span>"
+msgstr "<span class=\"icon file-plus\"></span> <span class=\"icon folder-open\"></span> <span class=\"icon save\"></span>"
 
 #: src/main-window.md
 msgid "New project, open project, save"
 msgstr "Neues Projekt, Projekt öffnen, Speichern"
 
 #: src/main-window.md
-msgid "➕ Source"
-msgstr "➕ Quelle"
+msgid "<span class=\"icon plus\"></span> Source"
+msgstr "<span class=\"icon plus\"></span> Quelle"
 
 #: src/main-window.md
 msgid "Add a file with original texts"
 msgstr "Eine Datei mit Originaltexten hinzufügen"
 
 #: src/main-window.md
-msgid "⟳ Scan"
-msgstr "⟳ Scannen"
+msgid "<span class=\"icon refresh-cw\"></span> Scan"
+msgstr "<span class=\"icon refresh-cw\"></span> Scannen"
 
 #: src/main-window.md
 msgid "Read the source files again and take over the changes (`F5`)"
 msgstr "Die Quelldateien neu einlesen und die Änderungen übernehmen (`F5`)"
 
 #: src/main-window.md
-msgid "🔨 Build"
-msgstr "🔨 Erstellen"
+msgid "<span class=\"icon hammer\"></span> Build"
+msgstr "<span class=\"icon hammer\"></span> Erstellen"
 
 #: src/main-window.md
 msgid "Write the translated files (`F9`)"
@@ -682,32 +684,32 @@ msgid "Show all languages side by side, or only the current language"
 msgstr "Alle Sprachen nebeneinander zeigen oder nur die aktuelle Sprache"
 
 #: src/main-window.md
-msgid "✔ Validate"
-msgstr "✔ Prüfen"
+msgid "<span class=\"icon circle-check\"></span> Validate"
+msgstr "<span class=\"icon circle-check\"></span> Prüfen"
 
 #: src/main-window.md
 msgid "Check the translations"
 msgstr "Die Übersetzungen prüfen"
 
 #: src/main-window.md
-msgid "🗄 TM"
-msgstr "🗄 TM"
+msgid "<span class=\"icon database\"></span> TM"
+msgstr "<span class=\"icon database\"></span> TM"
 
 #: src/main-window.md
 msgid "Translate with the translation memory"
 msgstr "Mit dem Translation Memory übersetzen"
 
 #: src/main-window.md
-msgid "🌐 DeepL"
-msgstr "🌐 DeepL"
+msgid "<span class=\"icon languages\"></span> DeepL"
+msgstr "<span class=\"icon languages\"></span> DeepL"
 
 #: src/main-window.md
 msgid "Translate with [DeepL](machine-translation.md)"
 msgstr "Mit [DeepL](machine-translation.md) übersetzen"
 
 #: src/main-window.md
-msgid "📊"
-msgstr "📊"
+msgid "<span class=\"icon chart-column\"></span>"
+msgstr "<span class=\"icon chart-column\"></span>"
 
 #: src/main-window.md
 msgid "Statistics"
@@ -888,9 +890,11 @@ msgstr "(erste Spalte)"
 
 #: src/sheet.md
 msgid ""
-"Signs for the row: ✚ new, ✏ changed, ✖ unused, 🔒 do not translate, ★ marked. "
-"Point at it for a description."
-msgstr "Zeichen für die Zeile: ✚ neu, ✏ geändert, ✖ nicht verwendet, 🔒 nicht übersetzen, ★ markiert. Zeigen Sie darauf, um eine Beschreibung zu sehen."
+"Signs for the row: <span class=\"icon plus\"></span> new, <span class=\"icon "
+"pencil\"></span> changed, <span class=\"icon x\"></span> unused, <span "
+"class=\"icon lock\"></span> do not translate, <span class=\"icon "
+"star\"></span> marked. Point at it for a description."
+msgstr "Zeichen für die Zeile: <span class=\"icon plus\"></span> neu, <span class=\"icon pencil\"></span> geändert, <span class=\"icon x\"></span> nicht verwendet, <span class=\"icon lock\"></span> nicht übersetzen, <span class=\"icon star\"></span> markiert. Zeigen Sie darauf, um eine Beschreibung zu sehen."
 
 #: src/sheet.md
 msgid "Context"
@@ -1043,40 +1047,45 @@ msgid "The bar above the sheet"
 msgstr "Die Leiste über der Tabelle"
 
 #: src/sheet.md
-msgid "Status: ■ ■ ■ …"
-msgstr "Status: ■ ■ ■ …"
+msgid ""
+"Status: <span class=\"swatch not-translated\"></span> <span class=\"swatch "
+"best-guess\"></span> <span class=\"swatch auto-translated\"></span> …"
+msgstr "Status: <span class=\"swatch not-translated\"></span> <span class=\"swatch best-guess\"></span> <span class=\"swatch auto-translated\"></span> …"
 
 #: src/sheet.md
 msgid "Sets the status of the selected cells. Point at a square to see its name."
 msgstr "Setzt den Status der ausgewählten Zellen. Zeigen Sie auf ein Quadrat, um seinen Namen zu sehen."
 
 #: src/sheet.md
-msgid "⏮ ◀ ▶ ⏭"
-msgstr "⏮ ◀ ▶ ⏭"
+msgid ""
+"<span class=\"icon chevron-first\"></span> <span class=\"icon "
+"chevron-left\"></span> <span class=\"icon chevron-right\"></span> <span "
+"class=\"icon chevron-last\"></span>"
+msgstr "<span class=\"icon chevron-first\"></span> <span class=\"icon chevron-left\"></span> <span class=\"icon chevron-right\"></span> <span class=\"icon chevron-last\"></span>"
 
 #: src/sheet.md
 msgid "First, previous, next and last row"
 msgstr "Erste, vorherige, nächste und letzte Zeile"
 
 #: src/sheet.md
-msgid "🔒"
-msgstr "🔒"
+msgid "<span class=\"icon lock\"></span>"
+msgstr "<span class=\"icon lock\"></span>"
 
 #: src/sheet.md
 msgid "Switches _Do not translate_ on or off for the selected rows"
 msgstr "Schaltet _Nicht übersetzen_ für die ausgewählten Zeilen ein oder aus"
 
 #: src/sheet.md
-msgid "★"
-msgstr "★"
+msgid "<span class=\"icon star\"></span>"
+msgstr "<span class=\"icon star\"></span>"
 
 #: src/sheet.md
 msgid "Marks the selected rows or removes the mark"
 msgstr "Markiert die ausgewählten Zeilen oder entfernt die Markierung"
 
 #: src/sheet.md src/statuses.md
-msgid "✏"
-msgstr "✏"
+msgid "<span class=\"icon pencil\"></span>"
+msgstr "<span class=\"icon pencil\"></span>"
 
 #: src/sheet.md
 msgid "Opens the selected text in the [text editor](text-editor.md)"
@@ -1164,8 +1173,9 @@ msgid "More"
 msgstr "Weitere"
 
 #: src/filter.md
-msgid "_Only marked rows_: rows you marked with ★."
-msgstr "_Nur markierte Zeilen_: Zeilen, die Sie mit ★ markiert haben."
+msgid ""
+"_Only marked rows_: rows you marked with <span class=\"icon star\"></span>."
+msgstr "_Nur markierte Zeilen_: Zeilen, die Sie mit <span class=\"icon star\"></span> markiert haben."
 
 #: src/filter.md
 msgid "_Only \"Do not translate\"_: rows that are locked against translation."
@@ -1306,16 +1316,16 @@ msgid "Meaning"
 msgstr "Bedeutung"
 
 #: src/translating.md
-msgid "_Do not translate_ (🔒)"
-msgstr "_Nicht übersetzen_ (🔒)"
+msgid "_Do not translate_ (<span class=\"icon lock\"></span>)"
+msgstr "_Nicht übersetzen_ (<span class=\"icon lock\"></span>)"
 
 #: src/translating.md
 msgid "The text stays as it is in all languages."
 msgstr "Der Text bleibt in allen Sprachen, wie er ist."
 
 #: src/translating.md
-msgid "_Marked_ (★)"
-msgstr "_Markiert_ (★)"
+msgid "_Marked_ (<span class=\"icon star\"></span>)"
+msgstr "_Markiert_ (<span class=\"icon star\"></span>)"
 
 #: src/translating.md
 msgid ""
@@ -1392,9 +1402,11 @@ msgstr "Erste / letzte Zeile"
 
 #: src/translating.md
 msgid ""
-"The menu _Row_ and the buttons ⏮ ◀ ▶ ⏭ above the sheet and in the text "
-"editor do the same."
-msgstr "Das Menü _Zeile_ und die Schaltflächen ⏮ ◀ ▶ ⏭ über der Tabelle und im Texteditor tun dasselbe."
+"The menu _Row_ and the buttons <span class=\"icon chevron-first\"></span> "
+"<span class=\"icon chevron-left\"></span> <span class=\"icon "
+"chevron-right\"></span> <span class=\"icon chevron-last\"></span> above the "
+"sheet and in the text editor do the same."
+msgstr "Das Menü _Zeile_ und die Schaltflächen <span class=\"icon chevron-first\"></span> <span class=\"icon chevron-left\"></span> <span class=\"icon chevron-right\"></span> <span class=\"icon chevron-last\"></span> über der Tabelle und im Texteditor tun dasselbe."
 
 #: src/translating.md src/projects.md
 msgid "Saving"
@@ -1410,9 +1422,10 @@ msgstr "Ihre Übersetzungen sind Teil der Projektdatei. Speichern Sie sie mit _D
 #: src/text-editor.md
 msgid ""
 "The tab _Text editor_ at the bottom shows everything about the selected text "
-"of the current language. It opens with the ✏ button above the sheet or with "
-"a double-click on a multi-line text."
-msgstr "Der Reiter _Texteditor_ unten zeigt alles zum ausgewählten Text der aktuellen Sprache. Er öffnet sich mit der Schaltfläche ✏ über der Tabelle oder mit einem Doppelklick auf einen mehrzeiligen Text."
+"of the current language. It opens with the <span class=\"icon "
+"pencil\"></span> button above the sheet or with a double-click on a "
+"multi-line text."
+msgstr "Der Reiter _Texteditor_ unten zeigt alles zum ausgewählten Text der aktuellen Sprache. Er öffnet sich mit der Schaltfläche <span class=\"icon pencil\"></span> über der Tabelle oder mit einem Doppelklick auf einen mehrzeiligen Text."
 
 #: src/text-editor.md
 msgid ""
@@ -1466,8 +1479,11 @@ msgid "Right: properties and suggestions"
 msgstr "Rechts: Eigenschaften und Vorschläge"
 
 #: src/text-editor.md
-msgid "The buttons ⏮ ◀ ▶ ⏭ move to another row."
-msgstr "Die Schaltflächen ⏮ ◀ ▶ ⏭ wechseln zu einer anderen Zeile."
+msgid ""
+"The buttons <span class=\"icon chevron-first\"></span> <span class=\"icon "
+"chevron-left\"></span> <span class=\"icon chevron-right\"></span> <span "
+"class=\"icon chevron-last\"></span> move to another row."
+msgstr "Die Schaltflächen <span class=\"icon chevron-first\"></span> <span class=\"icon chevron-left\"></span> <span class=\"icon chevron-right\"></span> <span class=\"icon chevron-last\"></span> wechseln zu einer anderen Zeile."
 
 #: src/text-editor.md
 msgid "The colored entries set the status of the translation."
@@ -1606,8 +1622,8 @@ msgid "_New_"
 msgstr "_Neu_"
 
 #: src/statuses.md
-msgid "✚"
-msgstr "✚"
+msgid "<span class=\"icon plus\"></span>"
+msgstr "<span class=\"icon plus\"></span>"
 
 #: src/statuses.md
 msgid "The text was added with the last scans."
@@ -1626,8 +1642,8 @@ msgid "_Unused_"
 msgstr "_Nicht verwendet_"
 
 #: src/statuses.md
-msgid "✖"
-msgstr "✖"
+msgid "<span class=\"icon x\"></span>"
+msgstr "<span class=\"icon x\"></span>"
 
 #: src/statuses.md
 msgid "The text is no longer in the source file."
@@ -1737,9 +1753,9 @@ msgstr "Viele Texte auf einmal übersetzen"
 
 #: src/translation-memory.md
 msgid ""
-"_Translation › Translate with translation memory…_ (toolbar: 🗄 TM) fills in "
-"translations for many rows:"
-msgstr "_Übersetzung › Mit Translation Memory übersetzen…_ (Werkzeugleiste: 🗄 TM) füllt Übersetzungen für viele Zeilen aus:"
+"_Translation › Translate with translation memory…_ (toolbar: <span "
+"class=\"icon database\"></span> TM) fills in translations for many rows:"
+msgstr "_Übersetzung › Mit Translation Memory übersetzen…_ (Werkzeugleiste: <span class=\"icon database\"></span> TM) füllt Übersetzungen für viele Zeilen aus:"
 
 #: src/translation-memory.md src/machine-translation.md src/exchange.md
 msgid "Option"
@@ -1883,9 +1899,9 @@ msgstr "Ohne _Endpunkt_ sendet Susi die Texte an den Server von DeepL, der zum S
 
 #: src/machine-translation.md
 msgid ""
-"_Translation › Translate with DeepL…_ (toolbar: 🌐 DeepL) translates the "
-"empty cells:"
-msgstr "_Übersetzung › Mit DeepL übersetzen…_ (Werkzeugleiste: 🌐 DeepL) übersetzt die leeren Zellen:"
+"_Translation › Translate with DeepL…_ (toolbar: <span class=\"icon "
+"languages\"></span> DeepL) translates the empty cells:"
+msgstr "_Übersetzung › Mit DeepL übersetzen…_ (Werkzeugleiste: <span class=\"icon languages\"></span> DeepL) übersetzt die leeren Zellen:"
 
 #: src/machine-translation.md
 msgid ""
@@ -2215,8 +2231,10 @@ msgid "Running a validation"
 msgstr "Eine Prüfung starten"
 
 #: src/validation.md
-msgid "_Validation › Validate_ (toolbar: ✔ Validate) checks all translations."
-msgstr "_Prüfung › Prüfen_ (Werkzeugleiste: ✔ Prüfen) prüft alle Übersetzungen."
+msgid ""
+"_Validation › Validate_ (toolbar: <span class=\"icon circle-check\"></span> "
+"Validate) checks all translations."
+msgstr "_Prüfung › Prüfen_ (Werkzeugleiste: <span class=\"icon circle-check\"></span> Prüfen) prüft alle Übersetzungen."
 
 #: src/validation.md
 msgid ""
@@ -2522,8 +2540,9 @@ msgstr "Kommentare lassen sich mit exportieren, damit externe Übersetzer sie se
 #: src/statistics.md
 msgid ""
 "The tab _Statistics_ shows how far the translation is. Open it with _Project "
-"› Statistics_ or the 📊 button in the toolbar."
-msgstr "Der Reiter _Statistik_ zeigt, wie weit die Übersetzung ist. Öffnen Sie ihn mit _Projekt › Statistik_ oder der Schaltfläche 📊 in der Werkzeugleiste."
+"› Statistics_ or the <span class=\"icon chart-column\"></span> button in the "
+"toolbar."
+msgstr "Der Reiter _Statistik_ zeigt, wie weit die Übersetzung ist. Öffnen Sie ihn mit _Projekt › Statistik_ oder der Schaltfläche <span class=\"icon chart-column\"></span> in der Werkzeugleiste."
 
 #: src/statistics.md
 msgid ""
@@ -2712,9 +2731,9 @@ msgid ""
 "Besides texts, a program can contain pictures and other data that differ per "
 "language, for example a logo with text in it or a sound file. Susi shows "
 "such rows in the sheet with a short description, for example `PNG 16 × 8` or "
-"_Binary data_. A 🔗 in front of it means that the translation is linked to a "
-"file."
-msgstr "Neben Texten kann ein Programm Bilder und andere Daten enthalten, die je Sprache verschieden sind, zum Beispiel ein Logo mit Schrift darin oder eine Tondatei. Susi zeigt solche Zeilen in der Tabelle mit einer kurzen Beschreibung, zum Beispiel `PNG 16 × 8` oder _Binärdaten_. Ein 🔗 davor bedeutet, dass die Übersetzung mit einer Datei verknüpft ist."
+"_Binary data_. A <span class=\"icon link\"></span> in front of it means that "
+"the translation is linked to a file."
+msgstr "Neben Texten kann ein Programm Bilder und andere Daten enthalten, die je Sprache verschieden sind, zum Beispiel ein Logo mit Schrift darin oder eine Tondatei. Susi zeigt solche Zeilen in der Tabelle mit einer kurzen Beschreibung, zum Beispiel `PNG 16 × 8` oder _Binärdaten_. Ein <span class=\"icon link\"></span> davor bedeutet, dass die Übersetzung mit einer Datei verknüpft ist."
 
 #: src/pictures.md
 msgid "Translating a picture"
@@ -3057,9 +3076,9 @@ msgstr "Eine Quelle hinzufügen"
 
 #: src/sources.md
 msgid ""
-"Choose _Project › Add source…_ (toolbar: ➕ Source) and select one or more "
-"files."
-msgstr "Wählen Sie _Projekt › Quelle hinzufügen…_ (Werkzeugleiste: ➕ Quelle) und wählen Sie eine oder mehrere Dateien aus."
+"Choose _Project › Add source…_ (toolbar: <span class=\"icon plus\"></span> "
+"Source) and select one or more files."
+msgstr "Wählen Sie _Projekt › Quelle hinzufügen…_ (Werkzeugleiste: <span class=\"icon plus\"></span> Quelle) und wählen Sie eine oder mehrere Dateien aus."
 
 #: src/sources.md
 msgid "Enter the _Original language_ of the files, for example `en`."
@@ -3079,9 +3098,10 @@ msgstr "Scannen"
 
 #: src/sources.md
 msgid ""
-"_Project › Scan for changes_ (`F5`, toolbar: ⟳ Scan) reads all sources "
-"again, for example after the developers changed the program:"
-msgstr "_Projekt › Scannen_ (`F5`, Werkzeugleiste: ⟳ Scannen) liest alle Quellen neu ein, zum Beispiel nachdem die Entwickler das Programm geändert haben:"
+"_Project › Scan for changes_ (`F5`, toolbar: <span class=\"icon "
+"refresh-cw\"></span> Scan) reads all sources again, for example after the "
+"developers changed the program:"
+msgstr "_Projekt › Scannen_ (`F5`, Werkzeugleiste: <span class=\"icon refresh-cw\"></span> Scannen) liest alle Quellen neu ein, zum Beispiel nachdem die Entwickler das Programm geändert haben:"
 
 #: src/sources.md
 msgid "New texts are added with the row status _New_."
@@ -3111,12 +3131,13 @@ msgstr "Erstellen"
 
 #: src/sources.md
 msgid ""
-"_Project › Build_ (`F9`, toolbar: 🔨 Build) writes one translated file per "
-"source and language, for example `Resources.de.resx`, `de/messages.po` or "
-"`res/values-b+de/strings.xml`. The tab _Output_ lists every file written. "
-"Texts that are not translated get the original text or are left out, "
-"depending on the kind of file, so the program shows the original instead."
-msgstr "_Projekt › Erstellen_ (`F9`, Werkzeugleiste: 🔨 Erstellen) schreibt je Quelle und Sprache eine übersetzte Datei, zum Beispiel `Resources.de.resx`, `de/messages.po` oder `res/values-b+de/strings.xml`. Der Reiter _Ausgabe_ listet jede geschriebene Datei auf. Texte, die nicht übersetzt sind, bekommen je nach Dateiart den Originaltext oder werden weggelassen, sodass das Programm stattdessen das Original zeigt."
+"_Project › Build_ (`F9`, toolbar: <span class=\"icon hammer\"></span> Build) "
+"writes one translated file per source and language, for example "
+"`Resources.de.resx`, `de/messages.po` or `res/values-b+de/strings.xml`. The "
+"tab _Output_ lists every file written. Texts that are not translated get the "
+"original text or are left out, depending on the kind of file, so the program "
+"shows the original instead."
+msgstr "_Projekt › Erstellen_ (`F9`, Werkzeugleiste: <span class=\"icon hammer\"></span> Erstellen) schreibt je Quelle und Sprache eine übersetzte Datei, zum Beispiel `Resources.de.resx`, `de/messages.po` oder `res/values-b+de/strings.xml`. Der Reiter _Ausgabe_ listet jede geschriebene Datei auf. Texte, die nicht übersetzt sind, bekommen je nach Dateiart den Originaltext oder werden weggelassen, sodass das Programm stattdessen das Original zeigt."
 
 #: src/sources.md
 msgid ""
@@ -3636,8 +3657,8 @@ msgid "1"
 msgstr "1"
 
 #: src/git-workflow.md
-msgid "📥 _Get translation project…_"
-msgstr "📥 _Übersetzungsprojekt holen…_"
+msgid "<span class=\"icon cloud-download\"></span> _Get translation project…_"
+msgstr "<span class=\"icon cloud-download\"></span> _Übersetzungsprojekt holen…_"
 
 #: src/git-workflow.md
 msgid "Fetches the latest version of the project from the server and opens it."
@@ -3648,8 +3669,8 @@ msgid "2"
 msgstr "2"
 
 #: src/git-workflow.md
-msgid "📤 _Save changes…_"
-msgstr "📤 _Änderungen zwischenspeichern…_"
+msgid "<span class=\"icon cloud-upload\"></span> _Save changes…_"
+msgstr "<span class=\"icon cloud-upload\"></span> _Änderungen zwischenspeichern…_"
 
 #: src/git-workflow.md
 msgid ""
@@ -3662,8 +3683,8 @@ msgid "3"
 msgstr "3"
 
 #: src/git-workflow.md
-msgid "🚀 _Prepare publication…_"
-msgstr "🚀 _Veröffentlichung vorbereiten…_"
+msgid "<span class=\"icon rocket\"></span> _Prepare publication…_"
+msgstr "<span class=\"icon rocket\"></span> _Veröffentlichung vorbereiten…_"
 
 #: src/git-workflow.md
 msgid ""
@@ -4159,9 +4180,10 @@ msgstr "Ein Text muss englisch bleiben. Wie verhindere ich, dass er übersetzt w
 
 #: src/faq.md
 msgid ""
-"Select the row and choose _Row › Toggle do not translate_ (or 🔒 above the "
-"sheet). The text then stays as it is in all languages."
-msgstr "Wählen Sie die Zeile aus und wählen Sie _Zeile › Nicht übersetzen ein/aus_ (oder 🔒 über der Tabelle). Der Text bleibt dann in allen Sprachen, wie er ist."
+"Select the row and choose _Row › Toggle do not translate_ (or <span "
+"class=\"icon lock\"></span> above the sheet). The text then stays as it is "
+"in all languages."
+msgstr "Wählen Sie die Zeile aus und wählen Sie _Zeile › Nicht übersetzen ein/aus_ (oder <span class=\"icon lock\"></span> über der Tabelle). Der Text bleibt dann in allen Sprachen, wie er ist."
 
 #: src/faq.md
 msgid "I have translated everything, but the program still shows English texts."

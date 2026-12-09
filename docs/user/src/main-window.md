@@ -37,16 +37,16 @@ start. Susi remembers the arrangement for the next start.
 
 | Button | Command |
 |---|---|
-| 🗋 🗁 💾 | New project, open project, save |
-| ➕ Source | Add a file with original texts |
-| ⟳ Scan | Read the source files again and take over the changes (`F5`) |
-| 🔨 Build | Write the translated files (`F9`) |
+| <span class="icon file-plus"></span> <span class="icon folder-open"></span> <span class="icon save"></span> | New project, open project, save |
+| <span class="icon plus"></span> Source | Add a file with original texts |
+| <span class="icon refresh-cw"></span> Scan | Read the source files again and take over the changes (`F5`) |
+| <span class="icon hammer"></span> Build | Write the translated files (`F9`) |
 | Language | The current language, the language you translate into |
 | All languages | Show all languages side by side, or only the current language |
-| ✔ Validate | Check the translations |
-| 🗄 TM | Translate with the translation memory |
-| 🌐 DeepL | Translate with [DeepL](machine-translation.md) |
-| 📊 | Statistics |
+| <span class="icon circle-check"></span> Validate | Check the translations |
+| <span class="icon database"></span> TM | Translate with the translation memory |
+| <span class="icon languages"></span> DeepL | Translate with [DeepL](machine-translation.md) |
+| <span class="icon chart-column"></span> | Statistics |
 
 If the project is part of a prepared git working copy, the toolbar also shows the buttons of the
 [git workflow](git-workflow.md).

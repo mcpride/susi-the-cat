@@ -19,7 +19,7 @@ developers. Susi reads the texts from the sources (*scan*) and writes translated
 
 ## Adding a source
 
-1. Choose *Project › Add source…* (toolbar: ➕ Source) and select one or more files.
+1. Choose *Project › Add source…* (toolbar: <span class="icon plus"></span> Source) and select one or more files.
 2. Enter the *Original language* of the files, for example `en`.
 3. Click *Add*.
 
@@ -27,7 +27,7 @@ Susi stores the files relative to the project and reads them immediately.
 
 ## Scanning
 
-*Project › Scan for changes* (`F5`, toolbar: ⟳ Scan) reads all sources again, for example after
+*Project › Scan for changes* (`F5`, toolbar: <span class="icon refresh-cw"></span> Scan) reads all sources again, for example after
 the developers changed the program:
 
 - New texts are added with the row status *New*.
@@ -40,7 +40,7 @@ are no longer needed.
 
 ## Building
 
-*Project › Build* (`F9`, toolbar: 🔨 Build) writes one translated file per source and language,
+*Project › Build* (`F9`, toolbar: <span class="icon hammer"></span> Build) writes one translated file per source and language,
 for example `Resources.de.resx`, `de/messages.po` or `res/values-b+de/strings.xml`. The tab
 *Output* lists every file written. Texts that are not translated get the original text or are
 left out, depending on the kind of file, so the program shows the original instead.

@@ -13,7 +13,7 @@ look. Check whether it still fits, correct it if necessary, and set the status t
 
 ## A text must stay in English. How do I prevent it from being translated?
 
-Select the row and choose *Row › Toggle do not translate* (or 🔒 above the sheet). The text then
+Select the row and choose *Row › Toggle do not translate* (or <span class="icon lock"></span> above the sheet). The text then
 stays as it is in all languages.
 
 ## I have translated everything, but the program still shows English texts.

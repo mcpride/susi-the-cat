@@ -6,7 +6,7 @@ The translation sheet in the center shows the texts of the project, one row per 
 
 | Column | Content |
 |---|---|
-| (first column) | Signs for the row: ✚ new, ✏ changed, ✖ unused, 🔒 do not translate, ★ marked. Point at it for a description. |
+| (first column) | Signs for the row: <span class="icon plus"></span> new, <span class="icon pencil"></span> changed, <span class="icon x"></span> unused, <span class="icon lock"></span> do not translate, <span class="icon star"></span> marked. Point at it for a description. |
 | Context | Where the text comes from, for example the file and the key. It tells equal texts apart. |
 | Status | The status of the translation in the current language, see [Statuses](statuses.md). |
 | Original | The text in the original language. |
@@ -53,11 +53,11 @@ cell in a language column.
 
 | Button | Command |
 |---|---|
-| Status: ■ ■ ■ … | Sets the status of the selected cells. Point at a square to see its name. |
-| ⏮ ◀ ▶ ⏭ | First, previous, next and last row |
-| 🔒 | Switches *Do not translate* on or off for the selected rows |
-| ★ | Marks the selected rows or removes the mark |
-| ✏ | Opens the selected text in the [text editor](text-editor.md) |
+| Status: <span class="swatch not-translated"></span> <span class="swatch best-guess"></span> <span class="swatch auto-translated"></span> … | Sets the status of the selected cells. Point at a square to see its name. |
+| <span class="icon chevron-first"></span> <span class="icon chevron-left"></span> <span class="icon chevron-right"></span> <span class="icon chevron-last"></span> | First, previous, next and last row |
+| <span class="icon lock"></span> | Switches *Do not translate* on or off for the selected rows |
+| <span class="icon star"></span> | Marks the selected rows or removes the mark |
+| <span class="icon pencil"></span> | Opens the selected text in the [text editor](text-editor.md) |
 
 At the end, the bar shows the number of rows in the current view and, if several rows are
 selected, how many.

@@ -11,7 +11,7 @@ text, with their similarity in percent. *Apply* takes over a suggestion as the t
 
 ## Translating many texts at once
 
-*Translation › Translate with translation memory…* (toolbar: 🗄 TM) fills in translations for
+*Translation › Translate with translation memory…* (toolbar: <span class="icon database"></span> TM) fills in translations for
 many rows:
 
 | Option | Meaning |

@@ -2,7 +2,7 @@
 
 Besides texts, a program can contain pictures and other data that differ per language, for example
 a logo with text in it or a sound file. Susi shows such rows in the sheet with a short description,
-for example `PNG 16 × 8` or *Binary data*. A 🔗 in front of it means that the translation is
+for example `PNG 16 × 8` or *Binary data*. A <span class="icon link"></span> in front of it means that the translation is
 linked to a file.
 
 ## Translating a picture
