@@ -156,6 +156,7 @@ fn node_class(kind: SourceKind) -> &'static str {
         SourceKind::Arb => "TArbNode",
         SourceKind::WebExtension => "TWebExtensionNode",
         SourceKind::QtTs => "TQtTsNode",
+        SourceKind::Markdown => "TMarkdownNode",
         _ => "TJsonNode",
     }
 }
@@ -217,6 +218,7 @@ pub fn scan_file(src: &Source, bytes: &[u8], langs: &[String]) -> Result<Vec<Sca
         SourceKind::Arb => formats::arb::scan(bytes),
         SourceKind::WebExtension => formats::webext::scan(bytes),
         SourceKind::QtTs => formats::ts::scan(bytes, langs),
+        SourceKind::Markdown => formats::markdown::scan(bytes, src.markdown_dialect()),
         SourceKind::Other => Err(Error::Unsupported(crate::i18n::t("source type not supported by susi").into())),
     }
 }
@@ -324,7 +326,8 @@ fn scan_source_impl(p: &mut Project, si: usize, import_existing: bool) -> Result
     let (root, _) = source_location(p, p.sources.get(si).ok_or_else(|| Error::NotFound(format!("source #{si}")))?);
     let mut rep = ScanReport::default();
     let wildcard = p.sources.get(si).is_some_and(Source::is_wildcard);
-    let importer: Option<TranslationsFn> = match p.sources.get(si).map(Source::kind) {
+    let kind = p.sources.get(si).map(Source::kind);
+    let importer: Option<TranslationsFn> = match kind {
         Some(SourceKind::Tsv) => Some(formats::tsv::translations),
         Some(SourceKind::Properties) if import_existing => Some(formats::properties::translations),
         Some(SourceKind::Android) if import_existing => Some(formats::android::translations),
@@ -335,7 +338,7 @@ fn scan_source_impl(p: &mut Project, si: usize, import_existing: bool) -> Result
         _ => None,
     };
     // Unfinished Qt translations are taken over as best guesses.
-    let drafts: Option<TranslationsFn> = match p.sources.get(si).map(Source::kind) {
+    let drafts: Option<TranslationsFn> = match kind {
         Some(SourceKind::QtTs) if import_existing => Some(formats::ts::drafts),
         _ => None,
     };
@@ -365,6 +368,10 @@ fn scan_source_impl(p: &mut Project, si: usize, import_existing: bool) -> Result
         let Some(path) = container_for(src, &name, wildcard, true) else { continue };
         let node = NodeRef { source: si, path };
         let Some(items) = p.items_at_mut(&node) else { continue };
+        // Documents: a changed paragraph keeps its row (and translations, for review).
+        if kind == Some(SourceKind::Markdown) {
+            formats::doc::rekey(items, &scan.strings);
+        }
         let mut r = merge_rows(items, &scan.strings);
         let (new, changed, unused) = custom_data::merge_data(items, &scan.data, excluded, &stamp);
         r.add(&ScanReport { new, changed, unused, total: scan.data.len(), errors: scan.errors, ..Default::default() });
@@ -423,11 +430,24 @@ pub fn scan_project(p: &mut Project, sources: Option<&[usize]>) -> Result<ScanRe
     Ok(rep)
 }
 
+/// Settings of a new source that differ from what [`add_source`] chooses for the file.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct AddOptions {
+    /// Markdown sources: the dialect instead of the detected one (mdBook in a book, otherwise GFM).
+    /// Ignored for other sources.
+    pub markdown_dialect: Option<formats::markdown::Dialect>,
+}
+
 /// Adds a new source file (relative paths are stored relative to the project) and scans it.
 pub fn add_source(p: &mut Project, file: &Path, original_lang: &str) -> Result<(usize, ScanReport)> {
+    add_source_with(p, file, original_lang, AddOptions::default())
+}
+
+/// [`add_source`] with settings applied before the first scan.
+pub fn add_source_with(p: &mut Project, file: &Path, original_lang: &str, opts: AddOptions) -> Result<(usize, ScanReport)> {
     let kind = SourceKind::from_path(file).ok_or_else(|| {
         Error::Unsupported(crate::tf!(
-            "{file}: only .json, .resx, .resw, .po, .pot, .tsv, .properties, .xml, .arb and .ts are supported",
+            "{file}: only .json, .resx, .resw, .po, .pot, .tsv, .properties, .xml, .arb, .ts and .md are supported",
             file = file.display()
         ))
     })?;
@@ -439,6 +459,9 @@ pub fn add_source(p: &mut Project, file: &Path, original_lang: &str) -> Result<(
         return Err(Error::Invalid(crate::tf!("source '{source}' is already part of the project", source = rel)));
     }
     let mut src = Source::new(kind, &rel, original_lang);
+    if kind == SourceKind::Markdown {
+        src.set_markdown_dialect(opts.markdown_dialect.unwrap_or_else(|| formats::markdown::Dialect::detect(&abs)));
+    }
     let (dir, mut pattern) = src.output_pattern();
     // Keep an Android project's legacy resource directories (`values-de`): BCP 47 directories for
     // the same locales would be duplicate resources.
@@ -570,6 +593,11 @@ pub fn build_content(src: &Source, original: &[u8], rows: &HashMap<&str, &Row>, 
                 row.build_text(lang).map(|t| (t.to_string(), finished))
             };
             formats::ts::build(original, lang, own_file, &translation)
+        }
+        // A document is always complete: untranslated texts stay in the original language.
+        SourceKind::Markdown => {
+            let translate = |text: &str| rows.get(text).and_then(|r| r.build_text(lang)).map(str::to_string);
+            formats::markdown::build(original, src.markdown_dialect(), &translate)
         }
         SourceKind::Other => Err(Error::Unsupported(crate::i18n::t("source type not supported by susi").into())),
     }

@@ -48,7 +48,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo xtask ci
 
-  # User guide (docs/user): builds every language and fails if po/messages.pot is out of date.
+  # User guide (docs/user): builds every language and fails if the translation project
+  # susi-help.slp is out of date with the pages.
   help:
     name: user guide
     runs-on: ubuntu-latest
@@ -61,7 +62,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
         with:
-          tool: mdbook@0.5.4,mdbook-i18n-helpers@0.4.0
+          tool: mdbook@0.5.4
       - run: cargo xtask help --check
 
   release:
@@ -124,7 +125,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
         with:
-          tool: cargo-cyclonedx@0.5.10,mdbook@0.5.4,mdbook-i18n-helpers@0.4.0
+          tool: cargo-cyclonedx@0.5.10,mdbook@0.5.4
       # Release build into dist/; on Windows with icon and version info (rc.exe is required),
       # with the user guide of this version in dist/help/ (opened by F1).
       - run: cargo xtask dist
@@ -196,7 +197,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
         with:
-          tool: mdbook@0.5.4,mdbook-i18n-helpers@0.4.0
+          tool: mdbook@0.5.4
       - run: cargo xtask help
       # One artifact per attempt: a re-run keeps the artifacts of the earlier attempts, and
       # deploy-pages refuses to choose between several artifacts of the same name.

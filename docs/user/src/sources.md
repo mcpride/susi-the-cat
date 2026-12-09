@@ -16,6 +16,12 @@ developers. Susi reads the texts from the sources (*scan*) and writes translated
 | Android | `res/values/strings.xml` |
 | Flutter | `.arb` |
 | Qt Linguist | `.ts` |
+| Documents | Markdown `.md` |
+
+In a Markdown document, every heading, paragraph, list item and table cell is a row. Keep the
+Markdown of the original in the translation: `*italic*`, `**bold**`, `` `code` `` and links
+`[text](page.md)` with the target unchanged. You do not need line breaks: Susi breaks the
+translated paragraph into lines like the original.
 
 ## Adding a source
 
@@ -59,6 +65,7 @@ Right-click the source in the project tree and choose *Properties…*:
 | *Encoding* | For Java `.properties` files: the character encoding of the translated files. |
 | *PO options* | For gettext files: read comments, create `.mo` files and more. |
 | *Excluded data types* | For `.resx` files: pictures, binary data or text files that are not to be translated. |
+| *Markdown dialect* | For Markdown files: the variant of Markdown, *GitHub Flavored Markdown*, *mdBook* or *CommonMark*. |
 
 Usually the developers set these up once. Ask them before you change the output settings: the
 program expects the translated files in a certain place.

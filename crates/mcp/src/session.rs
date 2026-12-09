@@ -9,8 +9,9 @@ use serde_json::{Value, json};
 use susi_core::custom_data::{self, DataKind, PictureInfo};
 use susi_core::exchange::{self, ExportOptions, ImportOptions, ScreenshotExport};
 use susi_core::filter::{DateField, RowFilter, SearchIn, parse_date};
+use susi_core::formats::markdown::Dialect;
 use susi_core::keys::{KeyError, RowKeys};
-use susi_core::model::{Project, RowRef, display_stamp};
+use susi_core::model::{Project, RowRef, Source, SourceKind, display_stamp};
 use susi_core::screenshots::{Area, Link, ScreenshotIndex, ScreenshotStore};
 use susi_core::status::{RowStatus, TranslationStatus};
 use susi_core::tm::{self, TranslateOptions, TranslationMemory};
@@ -59,6 +60,11 @@ pub struct DeeplTranslateInput {
 
 fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
+}
+
+/// The dialect key (`gfm`, `mdbook`, `commonmark`) of a Markdown source.
+fn markdown_dialect_of(s: &Source) -> Option<&'static str> {
+    (s.kind() == SourceKind::Markdown).then(|| s.markdown_dialect().key())
 }
 
 pub fn parse_status(s: &str) -> Result<TranslationStatus, String> {
@@ -346,7 +352,11 @@ impl Session {
             .enumerate()
             .map(|(i, s)| {
                 let (dir, file) = s.output_pattern();
-                json!({ "index": i, "name": s.name(), "type": s.kind().label(), "original_lang": s.original(), "rows": s.row_count(), "output_dir": dir, "output_file": file, "write_method": format!("{:?}", s.write_method()) })
+                let mut v = json!({ "index": i, "name": s.name(), "type": s.kind().label(), "original_lang": s.original(), "rows": s.row_count(), "output_dir": dir, "output_file": file, "write_method": format!("{:?}", s.write_method()) });
+                if let Some(d) = markdown_dialect_of(s) {
+                    v["markdown_dialect"] = json!(d);
+                }
+                v
             })
             .collect();
         let st = stats::statistics(p, None);
@@ -616,11 +626,21 @@ impl Session {
         Ok(json!({ "added": added, "name": lang::name_en(id) }))
     }
 
-    pub fn add_source(&mut self, file: &Path, original_lang: &str) -> ToolResult {
+    /// Adds and scans a source; `dialect` (Markdown only) overrides the detected dialect.
+    pub fn add_source(&mut self, file: &Path, original_lang: &str, dialect: Option<&str>) -> ToolResult {
+        let markdown_dialect = match dialect {
+            None => None,
+            Some(d) => Some(Dialect::parse(d).ok_or_else(|| format!("Markdown dialect '{d}' is not supported (gfm, mdbook, commonmark)"))?),
+        };
         let p = self.project_mut()?;
-        let (i, rep) = ops::add_source(p, file, original_lang).map_err(err)?;
+        let (i, rep) = ops::add_source_with(p, file, original_lang, ops::AddOptions { markdown_dialect }).map_err(err)?;
+        let dialect = p.sources.get(i).and_then(markdown_dialect_of);
         self.dirty = true;
-        Ok(json!({ "source": i, "scan": rep.summary(), "new_rows": rep.new }))
+        let mut v = json!({ "source": i, "scan": rep.summary(), "new_rows": rep.new });
+        if let Some(d) = dialect {
+            v["markdown_dialect"] = json!(d);
+        }
+        Ok(v)
     }
 
     /// Reads translations of pictures and binary data again whose linked file changed.
@@ -898,7 +918,7 @@ mod tests {
         let mut s = Session::new();
         s.tm_path = Some(dir.path().join("tm.tmx"));
         s.create(&slp_path, &["en".into(), "de".into()]).unwrap();
-        s.add_source(&dir.path().join("app.json"), "en").unwrap();
+        s.add_source(&dir.path().join("app.json"), "en", None).unwrap();
         let rows = s.list_rows(&ListRowsInput { status: vec!["untranslated".into()], langs: vec!["de".into()], ..Default::default() }).unwrap();
         assert_eq!(rows["total"], 2);
         assert_eq!(rows["rows"][0]["key"], "app.json/menu.open");
@@ -922,5 +942,31 @@ mod tests {
         assert_eq!(saved["added"], 1);
         let e = s.workflow_status(false).unwrap_err();
         assert!(e.contains("not in a git working copy"), "{e}");
+    }
+
+    /// `dialect` overrides the detected Markdown dialect (mdBook in a book) before the first scan.
+    #[test]
+    fn markdown_dialect() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path();
+        std::fs::write(d.join("book.toml"), "[book]\n").unwrap();
+        for name in ["a.md", "b.md"] {
+            std::fs::write(d.join(name), "{{#include other.md}}\n\nText.\n").unwrap();
+        }
+        let mut s = Session::new();
+        s.create(&d.join("docs.slp"), &["en".into(), "de".into()]).unwrap();
+        let a = s.add_source(&d.join("a.md"), "en", None).unwrap();
+        assert_eq!((a["markdown_dialect"].as_str(), a["new_rows"].as_u64()), (Some("mdbook"), Some(1)), "{a}");
+        let b = s.add_source(&d.join("b.md"), "en", Some("GFM")).unwrap();
+        assert_eq!((b["markdown_dialect"].as_str(), b["new_rows"].as_u64()), (Some("gfm"), Some(2)), "{b}");
+        let e = s.add_source(&d.join("b.md"), "en", Some("asciidoc")).unwrap_err();
+        assert!(e.contains("'asciidoc' is not supported"), "{e}");
+        let info = s.info().unwrap();
+        let dialects: Vec<_> = info["sources"].as_array().unwrap().iter().map(|s| s["markdown_dialect"].as_str()).collect();
+        assert_eq!(dialects, [Some("mdbook"), Some("gfm")]);
+
+        std::fs::write(d.join("app.json"), r#"{"a":"A"}"#).unwrap();
+        let j = s.add_source(&d.join("app.json"), "en", Some("gfm")).unwrap();
+        assert!(j.get("markdown_dialect").is_none(), "{j}");
     }
 }

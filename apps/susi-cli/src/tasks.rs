@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use susi_core::exchange::{self, ExportOptions, ImportOptions, ScreenshotExport};
 use susi_core::filter::{DateField, RowFilter, parse_date};
+use susi_core::formats::markdown::Dialect;
 use susi_core::i18n::{self, trn};
 use susi_core::model::{Project, RowRef, SourceKind};
 use susi_core::screenshots::ScreenshotStore;
@@ -326,7 +327,14 @@ fn add(t: &TaskArgs, st: &mut State, o: &mut Output<'_>) -> Result<(), String> {
         Some("arb" | "flutter") => Some(SourceKind::Arb),
         Some("webext" | "webextension") => Some(SourceKind::WebExtension),
         Some("ts" | "qt") => Some(SourceKind::QtTs),
-        Some(x) => return Err(tf!("Source type '{kind}' is not supported (json, resx, po, tsv, properties, android, arb, webext, ts)", kind = x)),
+        Some("md" | "markdown") => Some(SourceKind::Markdown),
+        Some(x) => return Err(tf!("Source type '{kind}' is not supported (json, resx, po, tsv, properties, android, arb, webext, ts, md)", kind = x)),
+    };
+    let opts = ops::AddOptions {
+        markdown_dialect: match t.value("dialect") {
+            None => None,
+            Some(x) => Some(Dialect::parse(x).ok_or_else(|| tf!("Markdown dialect '{dialect}' is not supported (gfm, mdbook, commonmark)", dialect = x))?),
+        },
     };
     if st.project.is_none() && !st.path.exists() {
         let mut p = Project::new();
@@ -353,7 +361,7 @@ fn add(t: &TaskArgs, st: &mut State, o: &mut Output<'_>) -> Result<(), String> {
             o.error(tf!("{file}: file type does not match -type:{kind}", file = f.display(), kind = t.value("type").unwrap_or_default()));
             continue;
         }
-        match ops::add_source(p, &f, &orig) {
+        match ops::add_source_with(p, &f, &orig, opts) {
             Ok((i, rep)) => {
                 changed = true;
                 let name = p.sources.get(i).map(|s| s.name()).unwrap_or_default();

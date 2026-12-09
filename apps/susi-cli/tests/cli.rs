@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use susi_core::exchange;
+use susi_core::formats::markdown::Dialect;
 use susi_core::validate::{self, ValidateOptions};
 
 struct Run {
@@ -187,6 +188,31 @@ fn errors_and_result_codes() {
 
     let r = run(&["export", "-h"]);
     assert!(r.code == 0 && r.out.contains("-status"));
+}
+
+/// `add -dialect:` overrides the detected Markdown dialect (mdBook in a book) before the first scan.
+#[test]
+fn markdown_dialect() {
+    let dir = tempfile::tempdir().unwrap();
+    let d = dir.path();
+    std::fs::write(d.join("book.toml"), "[book]\n").unwrap();
+    for name in ["a.md", "b.md"] {
+        std::fs::write(d.join(name), "{{#include other.md}}\n\nText.\n").unwrap();
+    }
+    let slp = d.join("docs.slp");
+    let r = run(&["add", &s(&d.join("a.md")), "-lang:de", &s(&slp)]);
+    assert!(r.code == 0 && r.out.contains("1 rows"), "{}{}", r.out, r.err);
+    let r = run(&["add", &s(&d.join("b.md")), "-dialect:GFM", &s(&slp)]);
+    assert!(r.code == 0 && r.out.contains("2 rows"), "{}{}", r.out, r.err);
+    let p = susi_core::slp::load(&slp).unwrap();
+    let dialects: Vec<_> = p.sources.iter().map(|s| s.markdown_dialect()).collect();
+    assert_eq!(dialects, [Dialect::MdBook, Dialect::Gfm]);
+
+    let before = std::fs::read(&slp).unwrap();
+    std::fs::write(d.join("c.md"), "Text.\n").unwrap();
+    let r = run(&["add", &s(&d.join("c.md")), "-dialect:asciidoc", &s(&slp)]);
+    assert!(r.code == 1 && r.err.contains("'asciidoc' is not supported"), "{}{}", r.out, r.err);
+    assert_eq!(std::fs::read(&slp).unwrap(), before);
 }
 
 /// Findings excluded in the desktop file (`.sds`, as Sisulizer writes it) are not reported: they

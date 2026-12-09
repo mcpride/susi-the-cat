@@ -8,10 +8,11 @@
 //! - `dist`  – release build (icon and version info required on Windows); copies `susi`, `susi-cli`,
 //!   `README.md` and `CHANGELOG.md` to `dist/` and builds the user guide into `dist/help/` (without
 //!   mdbook only a warning, unless `SUSI_REQUIRE_HELP` is set, as in the release build)
-//! - `help`  – user guide (`docs/user`, mdBook): updates `theme/icons.css` from `assets/icons` and
-//!   `po/messages.pot` from the English texts, and builds all languages into
-//!   `target/help/<lang>/`; `--check` fails if one of the two was out of date (CI). Requires
-//!   mdbook 0.5 and mdbook-i18n-helpers 0.4 (see `MDBOOK_HINT`)
+//! - `help`  – user guide (`docs/user`, mdBook): updates `theme/icons.css` from `assets/icons`,
+//!   scans the translation project `susi-help.slp` (source: the pages `src/*.md`) and builds all
+//!   languages into `target/help/<lang>/`, the translated pages with susi-core into
+//!   `target/help-src/<lang>/` first; `--check` fails if `icons.css` or the project was out of date
+//!   (CI). Requires mdbook 0.5 (see `MDBOOK_HINT`)
 //! - `sbom`  – CycloneDX SBOM (JSON) of `susi` and `susi-cli` for the host platform into `dist/`
 //!   (`susi.cdx.json`, `susi-cli.cdx.json`; requires `cargo install cargo-cyclonedx --locked`)
 //! - `icons` – renders `assets/app-icon/susi.svg` to `susi.ico` (16–256 px) and `susi-256.png`
@@ -110,13 +111,13 @@ fn dist() -> Result {
     Ok(())
 }
 
-/// Languages of the user guide with their titles (mdbook-gettext translates the chapters, not the
-/// book title). English is written in `docs/user/src`, the others are translated in `po/<lang>.po`.
+/// Languages of the user guide with their titles (the book title is not a text of the pages).
+/// English is written in `docs/user/src`, the other languages are translated in the Susi project
+/// `docs/user/susi-help.slp`.
 const HELP_LANGUAGES: [(&str, &str); 2] = [("en", "Susi the CAT {version} – User guide"), ("de", "Susi the CAT {version} – Benutzerhandbuch")];
 /// Path of the online help (GitHub Pages: https://mcpride.github.io/susi-the-cat/).
 const HELP_SITE: &str = "/susi-the-cat/";
-const MDBOOK_HINT: &str = "mdbook 0.5 and mdbook-i18n-helpers 0.4 are required: \
-    cargo install mdbook --version 0.5.4 --locked; cargo install mdbook-i18n-helpers --version 0.4.0 --locked";
+const MDBOOK_HINT: &str = "mdbook 0.5 is required: cargo install mdbook --version 0.5.4 --locked";
 
 fn help_dir() -> PathBuf {
     root().join("docs").join("user")
@@ -131,8 +132,8 @@ fn help(args: &[String]) -> Result {
     if update_icons_css()? && check {
         return Err("docs/user/theme/icons.css was out of date (now updated): commit it".into());
     }
-    if update_pot()? && check {
-        return Err("docs/user/po/messages.pot was out of date (now updated): commit it and update the translations with Susi (docs/dev/user-guide.md)".into());
+    if update_help_project()? && check {
+        return Err("docs/user/susi-help.slp was out of date (now updated): translate the new texts with Susi and commit it (docs/dev/user-guide.md)".into());
     }
     build_help(&root().join("target").join("help"))
 }
@@ -148,21 +149,60 @@ fn mdbook(args: &[&str], env: &[(&str, &str)]) -> Result {
     if status.success() { Ok(()) } else { Err(format!("`mdbook {}` failed ({status}); {MDBOOK_HINT}", args.join(" "))) }
 }
 
-/// Extracts the English texts into `docs/user/po/messages.pot`, the source of the translation
-/// project `susi-help.slp`. Returns whether the file changed.
-fn update_pot() -> Result<bool> {
-    let tmp = root().join("target").join("help-pot");
-    mdbook(&["build", "-d", &tmp.to_string_lossy()], &[("MDBOOK_OUTPUT", r#"{"xgettext": {"granularity": 0}}"#)])?;
-    let generated = tmp.join("messages.pot");
-    let text = std::fs::read_to_string(&generated).map_err(|e| format!("{}: {e}", generated.display()))?;
-    let pot = normalize_pot(&text);
-    let path = help_dir().join("po").join("messages.pot");
-    if std::fs::read_to_string(&path).is_ok_and(|old| old == pot) {
+/// The translation project of the user guide: a Markdown source with the pages `src/*.md`.
+fn help_project() -> Result<susi_core::Project> {
+    let path = help_dir().join("susi-help.slp");
+    susi_core::slp::load(&path).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// Scans `susi-help.slp` for changed pages: new texts become new rows, changed ones keep their
+/// translations for review. Saves the project if rows changed and returns whether they did.
+fn update_help_project() -> Result<bool> {
+    let mut p = help_project()?;
+    let rep = susi_core::ops::scan_project(&mut p, None).map_err(|e| e.to_string())?;
+    if !rep.errors.is_empty() {
+        return Err(rep.errors.join("; "));
+    }
+    if rep.new + rep.changed + rep.unused == 0 {
         return Ok(false);
     }
-    std::fs::write(&path, pot).map_err(|e| format!("{}: {e}", path.display()))?;
-    eprintln!("{}", path.display());
+    let path = help_dir().join("susi-help.slp");
+    susi_core::slp::save(&mut p, &path).map_err(|e| format!("{}: {e}", path.display()))?;
+    eprintln!("{}: {} new, {} changed, {} unused rows", path.display(), rep.new, rep.changed, rep.unused);
     Ok(true)
+}
+
+/// Builds the pages of `lang` from `susi-help.slp` into the output directory of the project
+/// (`target/help-src/<lang>/`), next to copies of the other files of `src/` (pictures), and
+/// returns that directory: the book of the language.
+fn translated_pages(p: &susi_core::Project, lang: &str) -> Result<PathBuf> {
+    let src = help_dir().join("src");
+    let si = p.sources.iter().position(|s| s.kind() == susi_core::SourceKind::Markdown).ok_or("docs/user/susi-help.slp has no Markdown source")?;
+    let pages = susi_core::ops::output_path(p, si, &src.join("SUMMARY.md"), lang).and_then(|f| f.parent().map(Path::to_path_buf));
+    let pages = pages.ok_or("docs/user/susi-help.slp has no output directory")?;
+    let _ = std::fs::remove_dir_all(&pages);
+    copy_files(&src, &pages, &|p| p.extension().is_none_or(|x| x != "md"))?;
+    let rep = susi_core::ops::build_project(p, &[lang.to_string()], Some(&[si]));
+    if !rep.errors.is_empty() {
+        return Err(rep.errors.join("; "));
+    }
+    eprintln!("{} ({} pages)", pages.display(), rep.written.len() + rep.unchanged.len());
+    Ok(pages)
+}
+
+/// Copies the files of `from` for which `wanted` holds into `to`, subdirectories included.
+fn copy_files(from: &Path, to: &Path, wanted: &dyn Fn(&Path) -> bool) -> Result {
+    std::fs::create_dir_all(to).map_err(|e| format!("{}: {e}", to.display()))?;
+    for entry in std::fs::read_dir(from).map_err(|e| format!("{}: {e}", from.display()))?.flatten() {
+        let path = entry.path();
+        let target = to.join(entry.file_name());
+        if path.is_dir() {
+            copy_files(&path, &target, wanted)?;
+        } else if wanted(&path) {
+            std::fs::copy(&path, &target).map_err(|e| format!("{}: {e}", path.display()))?;
+        }
+    }
+    Ok(())
 }
 
 /// Writes `docs/user/theme/icons.css`: for every icon of the app (`assets/icons/<name>.svg`) a rule
@@ -206,31 +246,20 @@ fn svg_data_url(svg: &str) -> String {
     url
 }
 
-/// Makes the POT depend on the texts only: no creation time, `/` in the references on every platform.
-fn normalize_pot(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for line in text.lines() {
-        if line.starts_with("\"POT-Creation-Date:") {
-            out.push_str("\"POT-Creation-Date: \\n\"");
-        } else if let Some(refs) = line.strip_prefix("#: ") {
-            out.push_str("#: ");
-            out.push_str(&refs.replace('\\', "/"));
-        } else {
-            out.push_str(line);
-        }
-        out.push('\n');
-    }
-    out
-}
-
 /// Builds the user guide in every language into `out/<lang>/`, plus `out/index.html` choosing
-/// the language of the browser (the start page of the online help).
+/// the language of the browser (the start page of the online help). English is the book in
+/// `docs/user/src`, every other language a book of the translated pages.
 fn build_help(out: &Path) -> Result {
+    let project = help_project()?;
     for (lang, title) in HELP_LANGUAGES {
         let dir = out.join(lang);
         let title = title.replace("{version}", env!("CARGO_PKG_VERSION"));
         let site = format!("{HELP_SITE}{lang}/");
-        let env = [("MDBOOK_BOOK__LANGUAGE", lang), ("MDBOOK_BOOK__TITLE", title.as_str()), ("MDBOOK_OUTPUT__HTML__SITE_URL", site.as_str())];
+        let pages = if lang == "en" { None } else { Some(translated_pages(&project, lang)?.to_string_lossy().to_string()) };
+        let mut env = vec![("MDBOOK_BOOK__LANGUAGE", lang), ("MDBOOK_BOOK__TITLE", title.as_str()), ("MDBOOK_OUTPUT__HTML__SITE_URL", site.as_str())];
+        if let Some(pages) = &pages {
+            env.push(("MDBOOK_BOOK__SRC", pages.as_str()));
+        }
         eprintln!("Building mdbook with the following environment: {env:?}");
         mdbook(&["build", "-d", &dir.to_string_lossy()], &env)?;
         eprintln!("{}", dir.display());

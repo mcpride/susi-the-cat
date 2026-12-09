@@ -22,7 +22,7 @@ line of text, with all its columns.
 |---|---|
 | *Missing translation* | Texts without a translation (only with *including missing translations*). |
 | *Inconsistent<br>format string* | Placeholders such as `{0}`, `%s` or `{name}` that differ from the original. |
-| *Inconsistent tags* | Markup such as `<b>` that differs from the original. A lone `<name>`, as in `<project>.files`, is a placeholder: it may be translated, but not left out. |
+| *Inconsistent tags* | Markup such as `<b>` that differs from the original. A lone `<name>`, as in `<project>.files`, is a placeholder: it may be translated, but not left out. Line breaks `<br>` are not compared: a translation may break a long text in other places. |
 | *Invalid number<br>of spaces* | Different leading or trailing spaces. |
 | *Invalid number<br>of line breaks* | A different number of line breaks. |
 | *Missing period*,<br>*colon*,<br>*exclamation mark*,<br>*question mark* | The original ends with the sign, the translation does not. |

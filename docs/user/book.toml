@@ -1,5 +1,7 @@
-# User guide of Susi the CAT (mdBook + mdbook-i18n-helpers), built with `cargo xtask help`.
-# English is written in src/, translations live in po/<lang>.po (maintained with Susi: susi-help.slp).
+# User guide of Susi the CAT (mdBook), built with `cargo xtask help`.
+# English is written in src/. The translations are maintained with Susi (susi-help.slp, Markdown
+# source src/*.md); `cargo xtask help` builds the translated pages into target/help-src/<lang>/ and
+# each language as a book of its own (book.src).
 [book]
 title = "Susi the CAT – User guide"
 language = "en"
@@ -7,11 +9,6 @@ src = "src"
 
 [build]
 create-missing = false
-extra-watch-dirs = ["po"]
-
-# Replaces the text with the translation of book.language from po/<lang>.po (no file: English).
-[preprocessor.gettext]
-after = ["links"]
 
 [output.html]
 default-theme = "light"

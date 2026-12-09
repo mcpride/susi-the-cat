@@ -105,6 +105,7 @@ flowchart TB
     dl --> wf
     dl --> core
     wf --> core
+    xtask --> core
 ```
 
 | Path            | Crate           | Responsibility                                                                                   |
@@ -115,7 +116,7 @@ flowchart TB
 | `crates/mcp`    | `susi-mcp`      | MCP server (rmcp) exposing a project session as tools                                            |
 | `apps/susi`     | `susi`          | Desktop GUI (egui immediate mode)                                                                |
 | `apps/susi-cli` | `susi-cli`      | Command line front end; also hosts the MCP server (`mcp` task)                                   |
-| `xtask`         | `xtask`         | `cargo xtask ci / dist / help / sbom / icons / set-version / fmt / lint / test`                  |
+| `xtask`         | `xtask`         | `cargo xtask ci / dist / help / sbom / icons / set-version / fmt / lint / test`; `help` uses `susi-core` to scan and build the translation project of the user guide |
 | `assets/`       | –               | App icon master (`susi.svg`) and rendered `.ico`/`.png`, embedded by `apps/*/build.rs`; poses of the animated cat (`mascot/`) |
 | `testdata/`     | –               | Anonymized fixtures: demo projects and 193 further `.slp` files for round-trip tests             |
 
@@ -128,7 +129,8 @@ Dependency rules:
   `susi-workflow` (`secret`, `git`); it knows nothing about the front ends either.
 - The front ends (`susi`, `susi-cli`, `susi-mcp`) orchestrate: they call `susi-core` operations and
   `susi-workflow` actions, but contain no format or git logic of their own.
-- `xtask` is a standalone build helper and is not linked into any shipped binary.
+- `xtask` is a build helper and is not linked into any shipped binary; it uses `susi-core` for
+  the translated pages of the user guide.
 
 ---
 
@@ -151,7 +153,7 @@ flowchart TB
         keys["keys<br/>rows by context or id"]
     end
     subgraph formats_layer["File formats - formats/"]
-        formats["json, resx, po + mo, tsv, properties,<br/>android, arb, webext, ts"]
+        formats["json, resx, po + mo, tsv, properties,<br/>android, arb, webext, ts,<br/>markdown + doc"]
     end
     subgraph model_layer["Project model and persistence"]
         model["model<br/>Project, Source, Node, Row, Translation"]
@@ -182,7 +184,7 @@ flowchart TB
 | `xml`       | Small DOM on top of `quick-xml` that keeps attribute order, unknown elements and whitespace       |
 | `status`    | `TranslationStatus` (Not translated … Complete) and `RowStatus` (New, Changed, Unused, In use) with their `.slp` encodings |
 | `ops`       | `add_source`, `scan_source`/`scan_project`, `merge_rows`, `build_project`, output path resolution; cell commands for many rows: `copy_cells` (from the original or another language, with `copy_targets` as dry run) and `clear_translations` |
-| `formats::*`| One module per source type with `scan`, `build` and (where applicable) `translations` to import existing localized files |
+| `formats::*`| One module per source type with `scan`, `build` and (where applicable) `translations` to import existing localized files; `formats::doc` is the format-neutral part of the document formats (Markdown, see [3.3](#33-file-formats-and-the-scanbuild-pipeline)) |
 | `tm`        | TMX 1.4 translation memory: exact and fuzzy lookup, `translate_project`, `save_to_tm`             |
 | `exchange`  | Export/import of a project table to Excel, delimited text, XLIFF 1.2 and TMX, including the screenshots of the exported rows; an export writes the columns of a table in the order asked for (`ExportOptions::column_order`, `export_columns`; screenshot columns always last), an import detects them from their headers (`detect_columns`) or takes them from the caller (`import_columns`) |
 | `screenshots` | `ScreenshotStore`: screenshots linked to rows (with areas) in `<project>.files/`, never in the `.slp`; manifest import, refresh, prune; `ScreenshotIndex` resolves links to rows |
@@ -294,6 +296,7 @@ dispatches on it in two places: `scan_file` and `build_content`.
 | `Arb`          | `TArbSource` *(Susi)*   | `formats::arb`       | `lib/l10n/app_en.arb`                |
 | `WebExtension` | `TWebExtensionSource` *(Susi)* | `formats::webext` | `_locales/en/messages.json`        |
 | `QtTs`         | `TQtTsSource` *(Susi)*  | `formats::ts`        | `i18n/app_de.ts`                     |
+| `Markdown`     | `TMarkdownSource` *(Susi)* | `formats::markdown`, `formats::doc` | `README.md`, `docs/user/src/*.md` |
 | `Other`        | any other class         | –                    | preserved, neither scanned nor built |
 
 ```mermaid
@@ -328,13 +331,24 @@ flowchart LR
   translated values (`select_output` applies the write method *All / Translated / Different*).
   Comments, order, indentation, BOM and line endings of the original are preserved, so diffs of
   localized files stay minimal.
+- **Documents** (Markdown) are split into segments instead of keyed entries: `markdown::segments`
+  walks the pulldown-cmark events with their byte ranges and returns a `doc::Segment` per heading,
+  paragraph, list item and table cell (text with joined lines, `Layout` of the original). The row
+  id is the text, so the scan first calls `doc::rekey`: a row whose text vanished takes the id of a
+  new text between the same unchanged neighbours, and the merge then sees a changed original
+  (*For review*) instead of a new row. The build splices the translations into the ranges of a copy
+  of the original (`doc::splice`), wrapping running text like the original (`doc::wrap`).
+  Everything format-specific (parser, dialect, block starts, escaping) stays in `markdown`, so a
+  further document format (AsciiDoc) only needs its own segmenter and renderer.
 - Output paths are computed from the source's `<outputfile>` pattern (`lang::expand_pattern`).
 - Pseudo languages are built from on-the-fly pseudo translations of untranslated cells.
 
 Adding a new source type therefore means: a `formats::<name>` module with `scan`/`build`
 (and `translations` for import of existing files), a `SourceKind` variant with its class name and
 detection rule, the two `match` arms in `ops`, a default output pattern, and the type keyword in
-the CLI `add -type:` option.
+the CLI `add -type:` option. Settings that must be known before the first scan (the Markdown
+dialect: CLI `add -dialect:`, MCP `add_source` `dialect`) go into `ops::AddOptions` for
+`ops::add_source_with`.
 
 ---
 
