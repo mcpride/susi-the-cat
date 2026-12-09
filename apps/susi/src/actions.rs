@@ -568,8 +568,8 @@ impl SusiApp {
     fn add_source_dialog(&mut self) {
         let Some(files) = rfd::FileDialog::new()
             .add_filter(
-                t("Supported sources (JSON, .NET RESX/RESW, PO, TSV, Java, Android, ARB, Qt TS, Markdown)"),
-                &["json", "resx", "resw", "po", "pot", "tsv", "properties", "xml", "arb", "ts", "md", "markdown"],
+                t("Supported sources (JSON, .NET RESX/RESW, PO, TSV, Java, Android, ARB, Qt TS, Markdown, AsciiDoc)"),
+                &["json", "resx", "resw", "po", "pot", "tsv", "properties", "xml", "arb", "ts", "md", "markdown", "adoc", "asciidoc"],
             )
             .add_filter(t("JSON (also WebExtension messages.json)"), &["json"])
             .add_filter(t(".NET resources"), &["resx", "resw"])
@@ -580,6 +580,7 @@ impl SusiApp {
             .add_filter("Flutter ARB", &["arb"])
             .add_filter("Qt Linguist (TS)", &["ts"])
             .add_filter("Markdown", &["md", "markdown"])
+            .add_filter("AsciiDoc", &["adoc", "asciidoc"])
             .set_title(t("Add source"))
             .pick_files()
         else {

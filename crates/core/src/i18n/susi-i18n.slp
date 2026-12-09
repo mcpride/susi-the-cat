@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261103155355" version="4.0.374" date="20261209142438" scan="50" scanned="20261209142438">
+<document created="20261103155355" version="4.0.374" date="20261209172657" scan="51" scanned="20261209172633">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261209132536">
+  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261209171340">
     <outputfile dir="." localized="&lt;iso&gt;-core.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-core.tsv" state="0" created="20261103155355">
       <row id="Not translated" created="20261103155355" note="Status" notereadonly="1">
@@ -93,9 +93,9 @@
         <native>source type not supported by susi</native>
         <lang id="de" date="20261103155355" status="3">Quelltyp wird von susi nicht unterstützt</lang>
       </row>
-      <row id="{file}: only .json, .resx, .resw, .po, .pot, .tsv, .properties, .xml, .arb, .ts and .md are supported" state="0" created="20261209132654" note="Scan / build / translation memory" notereadonly="1">
-        <native>{file}: only .json, .resx, .resw, .po, .pot, .tsv, .properties, .xml, .arb, .ts and .md are supported</native>
-        <lang id="de" date="20261209132654" status="3">{file}: Nur .json, .resx, .resw, .po, .pot, .tsv, .properties, .xml, .arb, .ts und .md werden unterstützt</lang>
+      <row id="{file}: only .json, .resx, .resw, .po, .pot, .tsv, .properties, .xml, .arb, .ts, .md and .adoc are supported" state="0" created="20261209172633" note="Scan / build / translation memory" notereadonly="1">
+        <native>{file}: only .json, .resx, .resw, .po, .pot, .tsv, .properties, .xml, .arb, .ts, .md and .adoc are supported</native>
+        <lang id="de" date="20261209172633" status="3">{file}: Nur .json, .resx, .resw, .po, .pot, .tsv, .properties, .xml, .arb, .ts, .md und .adoc werden unterstützt</lang>
       </row>
       <row id="@plural|{n} translation imported|{n} translations imported" created="20261103155355" note="Scan / build / translation memory#lContext: @plural" notereadonly="1">
         <native>{n} translation imported|{n} translations imported</native>
@@ -571,7 +571,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-cli.tsv" original="en" date="20261209142255">
+  <source class="TTsvSource" name="de-cli.tsv" original="en" date="20261209171341">
     <outputfile dir="." localized="&lt;iso&gt;-cli.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-cli.tsv" state="0" created="20261103155355">
       <row id="susi-cli {version} – Susi the CAT (SlMake compatible)" created="20261103162607" note="Help: general" notereadonly="1">
@@ -714,17 +714,17 @@
         <native>Examples:</native>
         <lang id="de" date="20261103155355" status="3">Beispiele:</lang>
       </row>
-      <row id="Adds sources (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android .xml, .arb, Qt .ts,\n_locales/&lt;lang&gt;/messages.json, Markdown .md; wildcards * and ? allowed) and scans them. If the\nproject does not exist, it is created." state="0" created="20261209132654" note="Help: tasks" notereadonly="1">
-        <native>Adds sources (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android .xml, .arb, Qt .ts,#l_locales/&lt;lang&gt;/messages.json, Markdown .md; wildcards * and ? allowed) and scans them. If the#lproject does not exist, it is created.</native>
-        <lang id="de" date="20261209132654" status="3">Fügt Quellen (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android-.xml, .arb, Qt-.ts,#l_locales/&lt;lang&gt;/messages.json, Markdown-.md; Platzhalter * und ? erlaubt) hinzu und scannt sie.#lExistiert das Projekt nicht, wird es angelegt.</lang>
+      <row id="Adds sources (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android .xml, .arb, Qt .ts,\n_locales/&lt;lang&gt;/messages.json, Markdown .md, AsciiDoc .adoc; wildcards * and ? allowed) and\nscans them. If the project does not exist, it is created." state="0" created="20261209172633" note="Help: tasks" notereadonly="1">
+        <native>Adds sources (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android .xml, .arb, Qt .ts,#l_locales/&lt;lang&gt;/messages.json, Markdown .md, AsciiDoc .adoc; wildcards * and ? allowed) and#lscans them. If the project does not exist, it is created.</native>
+        <lang id="de" date="20261209172633" status="3">Fügt Quellen (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android-.xml, .arb, Qt-.ts,#l_locales/&lt;lang&gt;/messages.json, Markdown-.md, AsciiDoc-.adoc; Platzhalter * und ? erlaubt) hinzu#lund scannt sie. Existiert das Projekt nicht, wird es angelegt.</lang>
       </row>
       <row id="Original language of the source (default: en)." created="20261103155355" note="Help: tasks" notereadonly="1">
         <native>Original language of the source (default: en).</native>
         <lang id="de" date="20261103155355" status="3">Originalsprache der Quelle (Standard: en).</lang>
       </row>
-      <row id="json, resx, po, tsv, properties, android, arb, webext, ts or md (default: by file name)." state="0" created="20261209132654" note="Help: tasks" notereadonly="1">
-        <native>json, resx, po, tsv, properties, android, arb, webext, ts or md (default: by file name).</native>
-        <lang id="de" date="20261209132654" status="3">json, resx, po, tsv, properties, android, arb, webext, ts oder md (Standard: anhand des Dateinamens).</lang>
+      <row id="json, resx, po, tsv, properties, android, arb, webext, ts, md or adoc (default: by file name)." state="0" created="20261209172633" note="Help: tasks" notereadonly="1">
+        <native>json, resx, po, tsv, properties, android, arb, webext, ts, md or adoc (default: by file name).</native>
+        <lang id="de" date="20261209172633" status="3">json, resx, po, tsv, properties, android, arb, webext, ts, md oder adoc (Standard: anhand des Dateinamens).</lang>
       </row>
       <row id="Markdown: gfm, mdbook or commonmark (default: mdbook if a book.toml is found above the file, otherwise gfm)." state="0" created="20261209142438" note="Help: tasks" notereadonly="1">
         <native>Markdown: gfm, mdbook or commonmark (default: mdbook if a book.toml is found above the file, otherwise gfm).</native>
@@ -978,9 +978,9 @@
         <native>Import file (importing all localized files is not supported)</native>
         <lang id="de" date="20261103155355" status="3">Importdatei (Importieren aller lokalisierten Dateien wird nicht unterstützt)</lang>
       </row>
-      <row id="Source type '{kind}' is not supported (json, resx, po, tsv, properties, android, arb, webext, ts, md)" state="0" created="20261209132654" note="Messages" notereadonly="1">
-        <native>Source type '{kind}' is not supported (json, resx, po, tsv, properties, android, arb, webext, ts, md)</native>
-        <lang id="de" date="20261209132654" status="3">Quelltyp '{kind}' wird nicht unterstützt (json, resx, po, tsv, properties, android, arb, webext, ts, md)</lang>
+      <row id="Source type '{kind}' is not supported (json, resx, po, tsv, properties, android, arb, webext, ts, md, adoc)" state="0" created="20261209172633" note="Messages" notereadonly="1">
+        <native>Source type '{kind}' is not supported (json, resx, po, tsv, properties, android, arb, webext, ts, md, adoc)</native>
+        <lang id="de" date="20261209172633" status="3">Quelltyp '{kind}' wird nicht unterstützt (json, resx, po, tsv, properties, android, arb, webext, ts, md, adoc)</lang>
       </row>
       <row id="Markdown dialect '{dialect}' is not supported (gfm, mdbook, commonmark)" state="0" created="20261209142438" note="Messages" notereadonly="1">
         <native>Markdown dialect '{dialect}' is not supported (gfm, mdbook, commonmark)</native>
@@ -1404,7 +1404,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261209132536">
+  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261209171342">
     <outputfile dir="." localized="&lt;iso&gt;-gui.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-gui.tsv" state="0" created="20261103155355">
       <row id="Information" created="20261103155355" note="Application, log" notereadonly="1">
@@ -2499,9 +2499,9 @@
         <native>Localization tool for Susi/Sisulizer projects (.slp).</native>
         <lang id="de" date="20261103155355" status="3">Lokalisierungswerkzeug für Susi/Sisulizer-Projekte (.slp).</lang>
       </row>
-      <row id="Supported sources: .NET RESX/RESW, JSON, PO/POT (gettext, with MO compilation), TSV (i18n catalogs), Java properties, Android string resources, Flutter ARB, WebExtension messages, Qt Linguist TS, Markdown documents. Exchange: Excel, CSV, Text, XLIFF, TMX." state="0" created="20261209132654" note="Dialogs" notereadonly="1">
-        <native>Supported sources: .NET RESX/RESW, JSON, PO/POT (gettext, with MO compilation), TSV (i18n catalogs), Java properties, Android string resources, Flutter ARB, WebExtension messages, Qt Linguist TS, Markdown documents. Exchange: Excel, CSV, Text, XLIFF, TMX.</native>
-        <lang id="de" date="20261209132654" status="3">Unterstützte Quellen: .NET RESX/RESW, JSON, PO/POT (gettext, mit MO-Kompilierung), TSV (i18n-Kataloge), Java properties, Android-String-Ressourcen, Flutter ARB, WebExtension-Messages, Qt Linguist TS, Markdown-Dokumente. Austausch: Excel, CSV, Text, XLIFF, TMX.</lang>
+      <row id="Supported sources: .NET RESX/RESW, JSON, PO/POT (gettext, with MO compilation), TSV (i18n catalogs), Java properties, Android string resources, Flutter ARB, WebExtension messages, Qt Linguist TS, Markdown and AsciiDoc documents. Exchange: Excel, CSV, Text, XLIFF, TMX." state="0" created="20261209172633" note="Dialogs" notereadonly="1">
+        <native>Supported sources: .NET RESX/RESW, JSON, PO/POT (gettext, with MO compilation), TSV (i18n catalogs), Java properties, Android string resources, Flutter ARB, WebExtension messages, Qt Linguist TS, Markdown and AsciiDoc documents. Exchange: Excel, CSV, Text, XLIFF, TMX.</native>
+        <lang id="de" date="20261209172633" status="3">Unterstützte Quellen: .NET RESX/RESW, JSON, PO/POT (gettext, mit MO-Kompilierung), TSV (i18n-Kataloge), Java properties, Android-String-Ressourcen, Flutter ARB, WebExtension-Messages, Qt Linguist TS, Markdown- und AsciiDoc-Dokumente. Austausch: Excel, CSV, Text, XLIFF, TMX.</lang>
       </row>
       <row id="Command line: susi-cli (SlMake compatible), AI integration: susi-cli mcp" created="20261103155355" note="Dialogs" notereadonly="1">
         <native>Command line: susi-cli (SlMake compatible), AI integration: susi-cli mcp</native>
@@ -2551,9 +2551,9 @@
         <native>{n} translation|{n} translations</native>
         <lang id="de" date="20261103155355" status="3">{n} Übersetzung|{n} Übersetzungen</lang>
       </row>
-      <row id="Supported sources (JSON, .NET RESX/RESW, PO, TSV, Java, Android, ARB, Qt TS, Markdown)" state="0" created="20261209132654" note="Commands, file dialogs" notereadonly="1">
-        <native>Supported sources (JSON, .NET RESX/RESW, PO, TSV, Java, Android, ARB, Qt TS, Markdown)</native>
-        <lang id="de" date="20261209132654" status="3">Unterstützte Quellen (JSON, .NET RESX/RESW, PO, TSV, Java, Android, ARB, Qt TS, Markdown)</lang>
+      <row id="Supported sources (JSON, .NET RESX/RESW, PO, TSV, Java, Android, ARB, Qt TS, Markdown, AsciiDoc)" state="0" created="20261209172633" note="Commands, file dialogs" notereadonly="1">
+        <native>Supported sources (JSON, .NET RESX/RESW, PO, TSV, Java, Android, ARB, Qt TS, Markdown, AsciiDoc)</native>
+        <lang id="de" date="20261209172633" status="3">Unterstützte Quellen (JSON, .NET RESX/RESW, PO, TSV, Java, Android, ARB, Qt TS, Markdown, AsciiDoc)</lang>
       </row>
       <row id="JSON (also WebExtension messages.json)" created="20261115125523" note="Commands, file dialogs" notereadonly="1">
         <native>JSON (also WebExtension messages.json)</native>

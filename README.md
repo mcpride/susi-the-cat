@@ -27,6 +27,8 @@ Supported sources are:
   Sisulizer).
 * **Markdown documents** (`.md`, translated paragraph by paragraph; CommonMark, GitHub Flavored
   Markdown, mdBook; not supported by Sisulizer).
+* **AsciiDoc documents** (`.adoc`, translated block by block, line style and hard line breaks as
+  in the original; not supported by Sisulizer).
 
 ![Susi's graphical user interface in light theme](assets/susi-gui-01.jpg)
 
@@ -349,7 +351,7 @@ susi-cli <tasks> project.slp [-q] [-a] [-w] [-e] [-h]
 
 | Task | SlMake | Description |
 |------|--------|-------------|
-| `add [file]` | – | Add a source (.json/.resx/.resw/.po/.pot/.tsv/.properties/Android .xml/.arb/Qt .ts/`_locales/<lang>/messages.json`/Markdown .md, wildcards allowed); creates the project if needed. `-type:json\|resx\|po\|tsv\|properties\|android\|arb\|webext\|ts\|md` checks the type; `-dialect:gfm\|mdbook\|commonmark` sets the dialect of Markdown sources |
+| `add [file]` | – | Add a source (.json/.resx/.resw/.po/.pot/.tsv/.properties/Android .xml/.arb/Qt .ts/`_locales/<lang>/messages.json`/Markdown .md/AsciiDoc .adoc, wildcards allowed); creates the project if needed. `-type:json\|resx\|po\|tsv\|properties\|android\|arb\|webext\|ts\|md\|adoc` checks the type; `-dialect:gfm\|mdbook\|commonmark` sets the dialect of Markdown sources |
 | `scan` | `scan` | Scan sources |
 | `create` (`build`, `make`) | `create` | Create localized files (default task) |
 | `export [file]` | `export` | Export to `.xlsx`, `.csv`, `.txt`, `.xlf`, `.tmx` |
@@ -855,7 +857,8 @@ rows. MCP: rows with `data` instead of text, `get_picture` (the picture as image
     `Strings\de\Resources.resw`), ARB: the language code in the file name is replaced
     (`app_en.arb` → `app_<iso>.<ext>`), WebExtension messages `<parent>\<iso>\<file>` (e.g.
     `_locales\pt_BR\messages.json`), Qt TS: the language code in the file name is replaced
-    (`app_de.ts` → `app_<iso>.<ext>`), Markdown `<body>.<iso>.<ext>` (e.g. `README.de.md`).
+    (`app_de.ts` → `app_<iso>.<ext>`), Markdown and AsciiDoc `<body>.<iso>.<ext>` (e.g.
+    `README.de.md`).
   - Patterns from the project's `<outputfile>` are evaluated: `<dir>`, `<parent>`, `<file>`,
     `<body>`, `<ext>`, `<sl>`, `<iso>`, `<ish>`, `<net>`, `<tag>`, `<win>`, `<lang>`,
     `<android>` (BCP 47 subtags joined by `+`: `de`, `pt+BR`, `zh+Hans`) and `<androidr>` (legacy
@@ -1106,11 +1109,51 @@ is translated this way.
 
 ---
 
+## AsciiDoc documents
+
+AsciiDoc files (`.adoc`, `.asciidoc`) are translated block by block like
+[Markdown documents](#markdown-documents): Susi reads the block structure line by line, as
+Asciidoctor does, and builds the translated documents itself. The source is stored with the class
+`TAsciiDocSource` (a Susi extension), e.g. `susi-cli add docs\*.adoc -lang:de;fr app.slp`.
+
+- **Scan**: The document and section titles (also two-line titles), block titles (`.Title`),
+  paragraphs, admonition paragraphs (`NOTE: …`, without the label), list items, terms and
+  descriptions of description lists, table cells, block images (`image::file.png[Alt text]`) and
+  the attributes holding texts of Asciidoctor (`:toc-title:`, `:description:`, `:keywords:`, the
+  captions `*-caption`, `*-signifier`, `*-refsig` and labels such as `:version-label:`) are rows.
+  The text is the AsciiDoc of the original with its lines joined (`*bold*`, `` `code` ``,
+  `link:url[text]`, `<<id,text>>`, `{attribute}`); hard line breaks (` +` at the end of a line,
+  `[%hardbreaks]`, `:hardbreaks-option:`, verses) are line breaks of the text. Row IDs, equal
+  texts and changed paragraphs work as in Markdown documents.
+  The cells of a table are read as blocks, so a list in an AsciiDoc cell (`a|`) is translated item
+  by item.
+- **Not translated**: listing, literal, passthrough and comment blocks, blocks and paragraphs in a
+  verbatim style (`[source]`, `[literal]`, `[stem]`, diagrams such as `[plantuml]`), indented
+  (literal) paragraphs, comments, block attribute lines, other attribute entries, the author and
+  revision lines of the header, literal cells (`l|`), CSV and DSV tables and texts without
+  letters. Preprocessor directives stay as they are; the texts in both branches of
+  `ifdef`/`ifndef` are translated, included files are separate files of the source. The
+  directives work as line comments: `// i18n:skip` skips the next text,
+  `// i18n:comment …` becomes the row comment of the next text.
+- **Build**: As in Markdown documents, only the texts are replaced. Running text keeps the line
+  style of the original: wrapped to the width of the paragraph, a single line, or one sentence per
+  line if the document is mostly written that way (ventilated prose, as in the Asciidoctor
+  documentation); continuation lines of list items are indented like in the original. Hard line
+  breaks are written as in the original, and a line is never broken where AsciiDoc would read a
+  hard line break (a line ending in ` +`) or a new block. Block syntax at the start of a
+  translation (`1.`, `*`, `.`, `[`, `Term::`) is escaped with `{empty}`, cell separators with `\`;
+  the underline of a two-line section title gets the length of the translated title.
+- Output by default `<body>.<iso>.<ext>` (`index.adoc` → `index.de.adoc`). For documents that
+  include other files, a directory per language (e.g. directory `..\l10n`, pattern
+  `<iso>\<file>`) keeps the `include::` paths working.
+
+---
+
 ## Limitations
 
 - Sources: RESX/RESW, JSON, PO, TSV, Java properties, Android string resources, Flutter ARB,
-  WebExtension messages, Qt Linguist TS and Markdown. Other Sisulizer source types are preserved
-  in the project but are neither scanned nor built.
+  WebExtension messages, Qt Linguist TS, Markdown and AsciiDoc. Other Sisulizer source types are
+  preserved in the project but are neither scanned nor built.
 - No Sisulizer exchange packages (`.sle`/`.slz`) and no merging of projects.
 - Machine translation only with DeepL, or with a chat assistant by copy and paste; ICU messages with
   plural or select cases are not sent to them.

@@ -41,9 +41,9 @@
 	Replace existing translations.	Vorhandene Übersetzungen ersetzen.
 	Example:	Beispiel:
 	Examples:	Beispiele:
-	Adds sources (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android .xml, .arb, Qt .ts,\n_locales/<lang>/messages.json, Markdown .md; wildcards * and ? allowed) and scans them. If the\nproject does not exist, it is created.	Fügt Quellen (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android-.xml, .arb, Qt-.ts,\n_locales/<lang>/messages.json, Markdown-.md; Platzhalter * und ? erlaubt) hinzu und scannt sie.\nExistiert das Projekt nicht, wird es angelegt.
+	Adds sources (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android .xml, .arb, Qt .ts,\n_locales/<lang>/messages.json, Markdown .md, AsciiDoc .adoc; wildcards * and ? allowed) and\nscans them. If the project does not exist, it is created.	Fügt Quellen (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android-.xml, .arb, Qt-.ts,\n_locales/<lang>/messages.json, Markdown-.md, AsciiDoc-.adoc; Platzhalter * und ? erlaubt) hinzu\nund scannt sie. Existiert das Projekt nicht, wird es angelegt.
 	Original language of the source (default: en).	Originalsprache der Quelle (Standard: en).
-	json, resx, po, tsv, properties, android, arb, webext, ts or md (default: by file name).	json, resx, po, tsv, properties, android, arb, webext, ts oder md (Standard: anhand des Dateinamens).
+	json, resx, po, tsv, properties, android, arb, webext, ts, md or adoc (default: by file name).	json, resx, po, tsv, properties, android, arb, webext, ts, md oder adoc (Standard: anhand des Dateinamens).
 	Markdown: gfm, mdbook or commonmark (default: mdbook if a book.toml is found above the file, otherwise gfm).	Markdown: gfm, mdbook oder commonmark (Standard: mdbook, wenn über der Datei eine book.toml liegt, sonst gfm).
 	Creates the localized files (Project | Build).	Erstellt die lokalisierten Dateien (Projekt | Erstellen).
 	Translates duplicate strings with existing translations of the same original.	Übersetzt doppelte Zeichenfolgen mit bereits vorhandenen Übersetzungen desselben Originals.
@@ -111,7 +111,7 @@
 	Source file	Quelldatei
 	Export file	Exportdatei
 	Import file (importing all localized files is not supported)	Importdatei (Importieren aller lokalisierten Dateien wird nicht unterstützt)
-	Source type '{kind}' is not supported (json, resx, po, tsv, properties, android, arb, webext, ts, md)	Quelltyp '{kind}' wird nicht unterstützt (json, resx, po, tsv, properties, android, arb, webext, ts, md)
+	Source type '{kind}' is not supported (json, resx, po, tsv, properties, android, arb, webext, ts, md, adoc)	Quelltyp '{kind}' wird nicht unterstützt (json, resx, po, tsv, properties, android, arb, webext, ts, md, adoc)
 	Markdown dialect '{dialect}' is not supported (gfm, mdbook, commonmark)	Markdown-Dialekt '{dialect}' wird nicht unterstützt (gfm, mdbook, commonmark)
 	New project {path}	Neues Projekt {path}
 	Language added: {lang}	Sprache hinzugefügt: {lang}

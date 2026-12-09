@@ -23,7 +23,7 @@ use std::path::Path;
 use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 
 use super::ScannedString;
-use super::doc::{self, Flow, Layout, Segment};
+use super::doc::{self, Directive, Flow, Layout, Segment};
 use crate::error::{Error, Result};
 use crate::xml::Attrs;
 
@@ -241,23 +241,10 @@ fn is_inline(e: &Event<'_>) -> bool {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
-enum Directive {
-    Skip,
-    Comment(String),
-}
-
 /// A directive of mdbook-i18n-helpers in an HTML comment: `<!-- i18n:skip -->`,
 /// `<!-- i18n:comment Text -->` (also `mdbook-xgettext:` instead of `i18n:`).
 fn directive(html: &str) -> Option<Directive> {
-    let body = html.trim().strip_prefix("<!--")?.trim_start_matches('-').strip_suffix("-->")?.trim_end_matches('-').trim();
-    let command = body.strip_prefix("i18n").or_else(|| body.strip_prefix("mdbook-xgettext"))?.trim_start().strip_prefix(':')?.trim();
-    let word_end = command.find(|c: char| c.is_whitespace() || c == ':' || c == '-').unwrap_or(command.len());
-    match command.get(..word_end)? {
-        "skip" => Some(Directive::Skip),
-        "comment" => Some(Directive::Comment(command.get(word_end..).unwrap_or_default().trim_start_matches([':', '-']).trim().to_string())),
-        _ => None,
-    }
+    doc::directive(html.trim().strip_prefix("<!--")?.trim_start_matches('-').strip_suffix("-->")?.trim_end_matches('-'))
 }
 
 /// A line break inside a segment.

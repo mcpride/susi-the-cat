@@ -1,5 +1,5 @@
-//! Documents translated segment by segment: the part shared by the document formats (Markdown;
-//! AsciiDoc and others can follow).
+//! Documents translated segment by segment: the part shared by the document formats (Markdown,
+//! AsciiDoc).
 //!
 //! A document format splits a text into [`Segment`]s, byte ranges of the original with the text a
 //! translator sees: headings, paragraphs, list items, table cells. Everything between them (block
@@ -13,6 +13,7 @@
 //!   *For review*, instead of becoming a new row.
 //! - [`wrap`] breaks a translated paragraph into lines like the original: same width, same prefix
 //!   of the continuation lines (indentation, quote markers).
+//! - [`directive`]s in comments of the document skip a text or add a comment for the translator.
 
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
@@ -55,6 +56,28 @@ pub struct Flow {
     pub width: Option<usize>,
     /// Marker of a hard line break, written before the line end (`\` or two spaces).
     pub hard_break: String,
+}
+
+/// A directive in a comment of a document.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Directive {
+    /// The next text is not translated.
+    Skip,
+    /// A comment for the translator of the next text.
+    Comment(String),
+}
+
+/// The directive in the text of a comment, as mdbook-i18n-helpers writes them: `i18n:skip`,
+/// `i18n:comment Text` (also `mdbook-xgettext:` instead of `i18n:`).
+pub fn directive(body: &str) -> Option<Directive> {
+    let body = body.trim();
+    let command = body.strip_prefix("i18n").or_else(|| body.strip_prefix("mdbook-xgettext"))?.trim_start().strip_prefix(':')?.trim();
+    let word_end = command.find(|c: char| c.is_whitespace() || c == ':' || c == '-').unwrap_or(command.len());
+    match command.get(..word_end)? {
+        "skip" => Some(Directive::Skip),
+        "comment" => Some(Directive::Comment(command.get(word_end..).unwrap_or_default().trim_start_matches([':', '-']).trim().to_string())),
+        _ => None,
+    }
 }
 
 /// The rows of a document: one per distinct segment text, in the order of the document. A row

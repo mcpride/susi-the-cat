@@ -158,11 +158,11 @@ pub fn task(name: &str) -> String {
         "add" => page(
             "susi-cli add file [options] project.slp",
             t(
-                "Adds sources (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android .xml, .arb, Qt .ts,\n_locales/<lang>/messages.json, Markdown .md; wildcards * and ? allowed) and scans them. If the\nproject does not exist, it is created.",
+                "Adds sources (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android .xml, .arb, Qt .ts,\n_locales/<lang>/messages.json, Markdown .md, AsciiDoc .adoc; wildcards * and ? allowed) and\nscans them. If the project does not exist, it is created.",
             ),
             &(lang_opt()
                 + &item("-origlang:X", t("Original language of the source (default: en)."))
-                + &item("-type:X", t("json, resx, po, tsv, properties, android, arb, webext, ts or md (default: by file name)."))
+                + &item("-type:X", t("json, resx, po, tsv, properties, android, arb, webext, ts, md or adoc (default: by file name)."))
                 + &item("-dialect:X", t("Markdown: gfm, mdbook or commonmark (default: mdbook if a book.toml is found above the file, otherwise gfm)."))),
             &[
                 "susi-cli add src\\i18n\\en.json -origlang:en -lang:de;fr app.slp",

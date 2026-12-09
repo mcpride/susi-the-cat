@@ -457,6 +457,55 @@ fn markdown_documents_scan_build_and_keep_changed_paragraphs() {
 }
 
 #[test]
+fn asciidoc_documents_scan_build_and_keep_changed_paragraphs() {
+    use susi_core::TranslationStatus::{ForReview, Translated};
+    let tmp = tempfile::tempdir().unwrap();
+    let docs = tmp.path().join("docs");
+    std::fs::create_dir_all(&docs).unwrap();
+    std::fs::write(docs.join("index.adoc"), "= Guide\n:toc-title: Contents\n\ninclude::intro.adoc[]\n").unwrap();
+    let intro = "== Intro\n\nFirst paragraph.\n\nSecond paragraph,\nwrapped by hand. +\nThen a hard break.\n\n[source,sh]\n----\necho code\n----\n";
+    std::fs::write(docs.join("intro.adoc"), intro).unwrap();
+    let mut p = susi_core::Project::new();
+    p.path = Some(docs.join("guide.slp"));
+    p.add_language("de");
+    let (si, rep) = ops::add_source(&mut p, &docs.join("*.adoc"), "en").unwrap();
+    assert_eq!(p.sources[si].class(), "TAsciiDocSource");
+    assert_eq!((rep.files, rep.new), (2, 5), "{:?}", rep.errors);
+    let de = [
+        ("Guide", "Leitfaden"),
+        ("Contents", "Inhalt"),
+        ("Intro", "Einführung"),
+        ("First paragraph.", "Erster Absatz."),
+        ("Second paragraph, wrapped by hand.\nThen a hard break.", "Zweiter Absatz, von Hand umbrochen.\nDann ein harter Umbruch."),
+    ];
+    for r in p.rows() {
+        let original = p.row(&r).unwrap().original().to_string();
+        let tr = de.iter().find(|(en, _)| *en == original).map(|(_, de)| *de).unwrap();
+        p.row_mut(&r).unwrap().set_translation("de", tr, Translated);
+    }
+    // One directory per language: the includes find the translated files.
+    p.sources[si].set_output_pattern(r"..\l10n", r"<iso>\<file>");
+    let b = ops::build_project(&p, &[], None);
+    assert!(b.errors.is_empty(), "{:?}", b.errors);
+    let l10n = tmp.path().join("l10n").join("de");
+    assert_eq!(std::fs::read_to_string(l10n.join("index.adoc")).unwrap(), "= Leitfaden\n:toc-title: Inhalt\n\ninclude::intro.adoc[]\n");
+    // Wrapped to the width of the original, with the hard line break ` +` kept.
+    let built = std::fs::read_to_string(l10n.join("intro.adoc")).unwrap();
+    assert_eq!(
+        built,
+        "== Einführung\n\nErster Absatz.\n\nZweiter Absatz,\nvon Hand\numbrochen. +\nDann ein harter\nUmbruch.\n\n[source,sh]\n----\necho code\n----\n"
+    );
+
+    // A revised paragraph keeps its row and translation (for review); an inserted one is new.
+    std::fs::write(docs.join("intro.adoc"), intro.replace("First paragraph.", "First paragraph, revised.\n\nA new paragraph.")).unwrap();
+    let rep = ops::scan_project(&mut p, None).unwrap();
+    assert_eq!((rep.new, rep.changed, rep.unused), (1, 1, 0), "{:?}", rep.errors);
+    let revised = p.rows().into_iter().find(|r| p.row(r).unwrap().original() == "First paragraph, revised.").unwrap();
+    let row = p.row(&revised).unwrap();
+    assert_eq!((row.id(), row.text("de"), row.tstatus("de")), ("First paragraph, revised.", Some("Erster Absatz."), ForReview));
+}
+
+#[test]
 fn qt_ts_import_build_and_numerus_forms() {
     use susi_core::TranslationStatus::{BestGuess, Translated};
     let tmp = tempfile::tempdir().unwrap();

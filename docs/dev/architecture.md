@@ -153,7 +153,7 @@ flowchart TB
         keys["keys<br/>rows by context or id"]
     end
     subgraph formats_layer["File formats - formats/"]
-        formats["json, resx, po + mo, tsv, properties,<br/>android, arb, webext, ts,<br/>markdown + doc"]
+        formats["json, resx, po + mo, tsv, properties,<br/>android, arb, webext, ts,<br/>markdown, asciidoc + doc"]
     end
     subgraph model_layer["Project model and persistence"]
         model["model<br/>Project, Source, Node, Row, Translation"]
@@ -184,7 +184,7 @@ flowchart TB
 | `xml`       | Small DOM on top of `quick-xml` that keeps attribute order, unknown elements and whitespace       |
 | `status`    | `TranslationStatus` (Not translated … Complete) and `RowStatus` (New, Changed, Unused, In use) with their `.slp` encodings |
 | `ops`       | `add_source`, `scan_source`/`scan_project`, `merge_rows`, `build_project`, output path resolution; cell commands for many rows: `copy_cells` (from the original or another language, with `copy_targets` as dry run) and `clear_translations` |
-| `formats::*`| One module per source type with `scan`, `build` and (where applicable) `translations` to import existing localized files; `formats::doc` is the format-neutral part of the document formats (Markdown, see [3.3](#33-file-formats-and-the-scanbuild-pipeline)) |
+| `formats::*`| One module per source type with `scan`, `build` and (where applicable) `translations` to import existing localized files; `formats::doc` is the format-neutral part of the document formats (Markdown, AsciiDoc, see [3.3](#33-file-formats-and-the-scanbuild-pipeline)) |
 | `tm`        | TMX 1.4 translation memory: exact and fuzzy lookup, `translate_project`, `save_to_tm`             |
 | `exchange`  | Export/import of a project table to Excel, delimited text, XLIFF 1.2 and TMX, including the screenshots of the exported rows; an export writes the columns of a table in the order asked for (`ExportOptions::column_order`, `export_columns`; screenshot columns always last), an import detects them from their headers (`detect_columns`) or takes them from the caller (`import_columns`) |
 | `screenshots` | `ScreenshotStore`: screenshots linked to rows (with areas) in `<project>.files/`, never in the `.slp`; manifest import, refresh, prune; `ScreenshotIndex` resolves links to rows |
@@ -297,6 +297,7 @@ dispatches on it in two places: `scan_file` and `build_content`.
 | `WebExtension` | `TWebExtensionSource` *(Susi)* | `formats::webext` | `_locales/en/messages.json`        |
 | `QtTs`         | `TQtTsSource` *(Susi)*  | `formats::ts`        | `i18n/app_de.ts`                     |
 | `Markdown`     | `TMarkdownSource` *(Susi)* | `formats::markdown`, `formats::doc` | `README.md`, `docs/user/src/*.md` |
+| `AsciiDoc`     | `TAsciiDocSource` *(Susi)* | `formats::asciidoc`, `formats::doc` | `docs/modules/ROOT/pages/*.adoc` |
 | `Other`        | any other class         | –                    | preserved, neither scanned nor built |
 
 ```mermaid
@@ -331,15 +332,20 @@ flowchart LR
   translated values (`select_output` applies the write method *All / Translated / Different*).
   Comments, order, indentation, BOM and line endings of the original are preserved, so diffs of
   localized files stay minimal.
-- **Documents** (Markdown) are split into segments instead of keyed entries: `markdown::segments`
-  walks the pulldown-cmark events with their byte ranges and returns a `doc::Segment` per heading,
-  paragraph, list item and table cell (text with joined lines, `Layout` of the original). The row
-  id is the text, so the scan first calls `doc::rekey`: a row whose text vanished takes the id of a
-  new text between the same unchanged neighbours, and the merge then sees a changed original
-  (*For review*) instead of a new row. The build splices the translations into the ranges of a copy
-  of the original (`doc::splice`), wrapping running text like the original (`doc::wrap`).
-  Everything format-specific (parser, dialect, block starts, escaping) stays in `markdown`, so a
-  further document format (AsciiDoc) only needs its own segmenter and renderer.
+- **Documents** (Markdown, AsciiDoc) are split into segments instead of keyed entries:
+  `markdown::segments` walks the pulldown-cmark events with their byte ranges, `asciidoc::segments`
+  reads the block structure line by line as Asciidoctor does (delimited blocks, lists, tables
+  with cell specifiers, preprocessor directives as plain lines). Both return a `doc::Segment` per
+  heading, paragraph, list item and table cell (text with joined lines, `Layout` of the original).
+  The row id is the text, so the scan first calls `doc::rekey`: a row whose text vanished takes the
+  id of a new text between the same unchanged neighbours, and the merge then sees a changed
+  original (*For review*) instead of a new row. The build splices the translations into the ranges
+  of a copy of the original (`doc::splice`), wrapping running text like the original
+  (`doc::wrap`); `doc::directive` reads the `i18n:skip`/`i18n:comment` directives of both formats.
+  Everything format-specific (parser, dialect, block starts, escaping, hard line breaks) stays in
+  the format module. `asciidoc` also keeps the line style of the document: it counts the
+  paragraphs written one sentence per line against the others and writes translations alike
+  (`doc::wrap` with width 0 and the sentence ends as the only break points).
 - Output paths are computed from the source's `<outputfile>` pattern (`lang::expand_pattern`).
 - Pseudo languages are built from on-the-fly pseudo translations of untranslated cells.
 

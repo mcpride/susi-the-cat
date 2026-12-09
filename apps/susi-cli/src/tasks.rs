@@ -328,7 +328,8 @@ fn add(t: &TaskArgs, st: &mut State, o: &mut Output<'_>) -> Result<(), String> {
         Some("webext" | "webextension") => Some(SourceKind::WebExtension),
         Some("ts" | "qt") => Some(SourceKind::QtTs),
         Some("md" | "markdown") => Some(SourceKind::Markdown),
-        Some(x) => return Err(tf!("Source type '{kind}' is not supported (json, resx, po, tsv, properties, android, arb, webext, ts, md)", kind = x)),
+        Some("adoc" | "asciidoc") => Some(SourceKind::AsciiDoc),
+        Some(x) => return Err(tf!("Source type '{kind}' is not supported (json, resx, po, tsv, properties, android, arb, webext, ts, md, adoc)", kind = x)),
     };
     let opts = ops::AddOptions {
         markdown_dialect: match t.value("dialect") {
