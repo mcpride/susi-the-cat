@@ -396,7 +396,7 @@ susi-cli export open.xlsx -lang:de;fr -status:untranslated app.slp
 |---|---|---|
 | `missing` | Untranslated rows | Warning |
 | `format` | Placeholders: .NET `{0}`/`{name}`, i18next `{{x}}`, printf `%s`, Qt `%1`/`%L1`/`%n`, WebExtension `$NAME$`; ICU messages by their arguments (`{count, plural}`) | Error |
-| `tags` | Markup tags (`<b>`, `<br/>`) | Error |
+| `tags` | Markup tags (`<b>`, `</b>`); line breaks (`<br>`, `<br/>`, `<wbr>`) are not compared, as a translation may break a long text in other places | Error |
 | `whitespace`, `newline` | Leading/trailing spaces, line breaks | Warning |
 | `period`, `colon`, `exclamation`, `question` | End punctuation (including full-width and Spanish forms) | Warning |
 | `length` | Maximum number of characters of the row | Error |

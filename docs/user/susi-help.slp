@@ -3545,9 +3545,9 @@
         <native>*Inconsistent tags*</native>
         <lang id="de" date="20261123194651">*Inkonsistente Tags*</lang>
       </row>
-      <row id="Markup such as `&lt;b&gt;` that differs from the original. A lone `&lt;name&gt;`, as in `&lt;project&gt;.files`, is a placeholder: it may be translated, but not left out." created="20261209133500">
-        <native>Markup such as `&lt;b&gt;` that differs from the original. A lone `&lt;name&gt;`, as in `&lt;project&gt;.files`, is a placeholder: it may be translated, but not left out.</native>
-        <lang id="de" date="20261126163558">Auszeichnungen wie `&lt;b&gt;`, die vom Original abweichen. Ein einzelnes `&lt;Name&gt;` wie in `&lt;Projekt&gt;.files` ist ein Platzhalter: Er darf übersetzt, aber nicht weggelassen werden.</lang>
+      <row id="Markup such as `&lt;b&gt;` that differs from the original. A lone `&lt;name&gt;`, as in `&lt;project&gt;.files`, is a placeholder: it may be translated, but not left out. Line breaks `&lt;br&gt;` are not compared: a translation may break a long text in other places." created="20261209133500" changed="20261209144128" state="3">
+        <native>Markup such as `&lt;b&gt;` that differs from the original. A lone `&lt;name&gt;`, as in `&lt;project&gt;.files`, is a placeholder: it may be translated, but not left out. Line breaks `&lt;br&gt;` are not compared: a translation may break a long text in other places.</native>
+        <lang id="de" date="20261209144203" status="3">Auszeichnungen wie `&lt;b&gt;`, die vom Original abweichen. Ein einzelnes `&lt;Name&gt;` wie in `&lt;Projekt&gt;.files` ist ein Platzhalter: Er darf übersetzt, aber nicht weggelassen werden. Zeilenumbrüche `&lt;br&gt;` werden nicht verglichen: Eine Übersetzung darf einen langen Text an anderen Stellen umbrechen.</lang>
       </row>
       <row id="*Invalid number&lt;br&gt;of spaces*" created="20261209133500">
         <native>*Invalid number&lt;br&gt;of spaces*</native>

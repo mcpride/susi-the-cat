@@ -329,14 +329,24 @@ pub fn tags(s: &str) -> Vec<String> {
     out
 }
 
-/// The tags compared by the tag check. A `<name>` without attributes and without `</name>` in the
-/// same text (except `<br>`, `<hr>`, `<wbr>`) is a placeholder in angle brackets, as in
-/// `<project>.files` or `name.<language>.xlf`: its name may be translated, so only the number of
-/// such placeholders counts.
+/// Line breaks (`<br>`, `<br/>`, `<wbr>`): a translation may break a long text in other places
+/// than the original, so the tag check does not count them.
+const BREAK_TAGS: [&str; 2] = ["<br>", "<wbr>"];
+
+/// The tags compared by the tag check, without line breaks. A `<name>` without attributes and
+/// without `</name>` in the same text (except `<br>`, `<hr>`, `<wbr>`) is a placeholder in angle
+/// brackets, as in `<project>.files` or `name.<language>.xlf`: its name may be translated, so only
+/// the number of such placeholders counts.
 fn tag_signature(s: &str) -> Vec<String> {
-    let mut out: Vec<String> = scan_tags(s).into_iter().map(|t| if t.placeholder { "<…>".into() } else { t.text }).collect();
+    let mut out: Vec<String> =
+        scan_tags(s).into_iter().filter(|t| !BREAK_TAGS.contains(&t.text.as_str())).map(|t| if t.placeholder { "<…>".into() } else { t.text }).collect();
     out.sort();
     out
+}
+
+/// The tags of `s` as the tag check reports them: [`tags`] without line breaks.
+fn compared_tags(s: &str) -> Vec<String> {
+    tags(s).into_iter().filter(|t| !BREAK_TAGS.contains(&t.as_str())).collect()
 }
 
 /// Whether the placeholders `tr` are those of `orig` with some left out (both sorted).
@@ -459,7 +469,7 @@ fn check_pair(orig: &str, tr: &str, lang: &str, max_chars: usize, single_number:
         _ => {}
     }
     if on(ValidationKind::Tags) && tag_signature(orig) != tag_signature(tr) {
-        let (a, b) = (tags(orig), tags(tr));
+        let (a, b) = (compared_tags(orig), compared_tags(tr));
         out.push((ValidationKind::Tags, crate::tf!("Tags in the original {a}, in the translation {b}.", a = format!("{a:?}"), b = format!("{b:?}"))));
     }
     if on(ValidationKind::WhiteSpace) {
@@ -741,6 +751,13 @@ mod tests {
         assert_eq!(tags("<b>x</b> <project> <br>"), ["</b>", "<b>", "<br>", "<project>"]);
         let e = check_pair("Stored in <project>.files", "Gespeichert in .files", "de", 0, false, &all);
         assert!(e[0].1.contains("[\"<project>\"]"), "{}", e[0].1);
+        // A translation may break a long text in other places: line breaks are not compared.
+        assert!(k("*Show characters used*", "*Verwendete Zeichen<br>anzeigen*").is_empty());
+        assert!(k("*Invalid control<br>characters*", "*Ungültige Steuerzeichen*").is_empty());
+        assert!(k("A<br/>long<BR />text", "Ein<wbr>langer<br>Text<br>").is_empty());
+        let e = check_pair("<b>Long</b><br>text", "<b>Langer<br>Text", "de", 0, false, &all);
+        assert_eq!(e.iter().map(|x| x.0).collect::<Vec<_>>(), [ValidationKind::Tags]);
+        assert!(e[0].1.ends_with("[\"<b>\"].") && !e[0].1.contains("<br>"), "{}", e[0].1);
     }
 
     #[test]
