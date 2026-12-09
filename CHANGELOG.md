@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.31.1](https://github.com/mcpride/susi-the-cat/compare/v0.31.0...v0.31.1) (2026-12-09)
+
+### Bug Fixes
+
+* text editor fields scroll instead of growing beyond the panel ([b99934d](https://github.com/mcpride/susi-the-cat/commit/b99934dde6335c85051cbd344408577f5541b302))
+
 ## [0.31.0](https://github.com/mcpride/susi-the-cat/compare/v0.30.1...v0.31.0) (2026-12-09)
 
 ### Features
