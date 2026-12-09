@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.32.0](https://github.com/mcpride/susi-the-cat/compare/v0.31.1...v0.32.0) (2026-12-09)
+
+### Features
+
+* AsciiDoc documents as source type ([6e63098](https://github.com/mcpride/susi-the-cat/commit/6e630983874309047707e591bfb541f8dfd592ee))
+
 ## [0.31.1](https://github.com/mcpride/susi-the-cat/compare/v0.31.0...v0.31.1) (2026-12-09)
 
 ### Bug Fixes
