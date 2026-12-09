@@ -87,6 +87,8 @@ pub enum SourceKind {
     WebExtension,
     /// Qt Linguist translation source (`.ts`, Susi extension).
     QtTs,
+    /// Markdown document (`.md`, Susi extension), translated paragraph by paragraph.
+    Markdown,
     Other,
 }
 
@@ -102,6 +104,7 @@ impl SourceKind {
             SourceKind::Arb => "TArbSource",
             SourceKind::WebExtension => "TWebExtensionSource",
             SourceKind::QtTs => "TQtTsSource",
+            SourceKind::Markdown => "TMarkdownSource",
             SourceKind::Other => "",
         }
     }
@@ -117,6 +120,7 @@ impl SourceKind {
             "TArbSource" => SourceKind::Arb,
             "TWebExtensionSource" => SourceKind::WebExtension,
             "TQtTsSource" => SourceKind::QtTs,
+            "TMarkdownSource" => SourceKind::Markdown,
             _ => SourceKind::Other,
         }
     }
@@ -135,6 +139,7 @@ impl SourceKind {
             "tsv" => Some(SourceKind::Tsv),
             "properties" => Some(SourceKind::Properties),
             "xml" => Some(SourceKind::Android),
+            "md" | "markdown" => Some(SourceKind::Markdown),
             _ => None,
         }
     }
@@ -150,6 +155,7 @@ impl SourceKind {
             SourceKind::Arb => "Flutter ARB",
             SourceKind::WebExtension => "WebExtension messages",
             SourceKind::QtTs => "Qt Linguist TS",
+            SourceKind::Markdown => "Markdown",
             SourceKind::Other => crate::i18n::t("Other"),
         }
     }
@@ -279,6 +285,15 @@ impl Source {
         e.store(&mut self.attrs);
     }
 
+    /// Dialect of a Markdown source.
+    pub fn markdown_dialect(&self) -> crate::formats::markdown::Dialect {
+        crate::formats::markdown::Dialect::from_attrs(&self.attrs)
+    }
+
+    pub fn set_markdown_dialect(&mut self, d: crate::formats::markdown::Dialect) {
+        d.store(&mut self.attrs);
+    }
+
     /// The `<outputfile>` element, if any.
     pub fn output_file(&self) -> Option<&Element> {
         self.items.iter().find_map(|i| match i {
@@ -299,6 +314,8 @@ impl Source {
             SourceKind::Android => crate::formats::android::default_pattern(self.name()),
             SourceKind::Arb | SourceKind::QtTs => crate::formats::locale_suffix_pattern(self.name()),
             SourceKind::WebExtension => "<parent>\\<iso>\\<file>".to_string(),
+            // `README.md` → `README.de.md` (Hugo's translation by file name, too).
+            SourceKind::Markdown => "<body>.<iso>.<ext>".to_string(),
             _ => "<sl>\\<file>".to_string(),
         };
         match self.output_file() {

@@ -119,10 +119,12 @@ pub struct LangInput {
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct AddSourceInput {
-    /// Path of a .json, .resx, .resw, .po, .pot, .tsv, .properties, .arb or Qt .ts file, an Android values file (res/values/strings.xml) or WebExtension messages (_locales/<lang>/messages.json).
+    /// Path of a .json, .resx, .resw, .po, .pot, .tsv, .properties, .arb, Qt .ts or Markdown .md file, an Android values file (res/values/strings.xml) or WebExtension messages (_locales/<lang>/messages.json).
     pub file: String,
     /// Language of the texts in the file (default "en").
     pub original_lang: Option<String>,
+    /// Markdown files only: "gfm" (GitHub Flavored Markdown), "mdbook" or "commonmark" (default: "mdbook" if a book.toml is found above the file, otherwise "gfm"). Ignored for other files.
+    pub dialect: Option<String>,
 }
 
 #[derive(Debug, Default, Deserialize, JsonSchema)]
@@ -336,10 +338,10 @@ impl SusiServer {
     }
 
     #[tool(
-        description = "Add a source file (.json, .resx, .resw, .po, .pot, .tsv, .properties, .arb, Qt .ts, Android res/values/*.xml or WebExtension _locales/<lang>/messages.json) to the project and scan it."
+        description = "Add a source file (.json, .resx, .resw, .po, .pot, .tsv, .properties, .arb, Qt .ts, Markdown .md, Android res/values/*.xml or WebExtension _locales/<lang>/messages.json) to the project and scan it."
     )]
     fn add_source(&self, Parameters(i): Parameters<AddSourceInput>) -> Result<String, String> {
-        self.run(|s| s.add_source(&PathBuf::from(&i.file), i.original_lang.as_deref().unwrap_or("en")))
+        self.run(|s| s.add_source(&PathBuf::from(&i.file), i.original_lang.as_deref().unwrap_or("en"), i.dialect.as_deref()))
     }
 
     #[tool(description = "Scan (re-read) the source files: new strings are added, changed originals invalidate translations, missing strings become unused.")]

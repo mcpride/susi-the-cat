@@ -2,7 +2,9 @@
 
 pub mod android;
 pub mod arb;
+pub mod doc;
 pub mod json;
+pub mod markdown;
 pub mod mo;
 pub mod po;
 pub mod properties;

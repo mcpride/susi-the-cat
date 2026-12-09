@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use elegance::{Accent, Button, Callout, CalloutTone, Checkbox, TabBar};
 use susi_core::custom_data::Excluded;
+use susi_core::formats::markdown::Dialect;
 use susi_core::formats::po::PoOptions;
 use susi_core::formats::properties::PropertiesEncoding;
 use susi_core::i18n::{Lang, t, trn};
@@ -40,6 +41,8 @@ pub struct SourcePropsDialog {
     pub android: bool,
     /// Data types not scanned (RESX sources).
     pub excluded: Option<Excluded>,
+    /// Dialect of a Markdown source.
+    pub dialect: Option<Dialect>,
 }
 
 pub struct RowPropsDialog {
@@ -439,6 +442,15 @@ fn source_props(app: &mut SusiApp, ui: &mut egui::Ui, s: &mut SourcePropsDialog)
             });
             ui.end_row();
         }
+        if let Some(dialect) = &mut s.dialect {
+            ui.label(t("Markdown dialect:"));
+            egui::ComboBox::from_id_salt("dialect").selected_text(dialect.label()).show_ui(ui, |ui| {
+                for d in Dialect::ALL {
+                    ui.selectable_value(dialect, d, d.label());
+                }
+            });
+            ui.end_row();
+        }
     });
     ui.small(t("Placeholders: <sl> language ID, <iso>, <net>, <file> file name, <body> name without extension, <ext> extension"));
     if s.android {
@@ -471,6 +483,9 @@ fn source_props(app: &mut SusiApp, ui: &mut egui::Ui, s: &mut SourcePropsDialog)
                 }
                 if let Some(e) = s.excluded {
                     src.set_excluded_data(e);
+                }
+                if let Some(d) = s.dialect {
+                    src.set_markdown_dialect(d);
                 }
                 app.touched();
             }
@@ -854,7 +869,7 @@ fn about(ui: &mut egui::Ui) -> bool {
         });
     });
     ui.label(t("Localization tool for Susi/Sisulizer projects (.slp)."));
-    ui.label(t("Supported sources: .NET RESX/RESW, JSON, PO/POT (gettext, with MO compilation), TSV (i18n catalogs), Java properties, Android string resources, Flutter ARB, WebExtension messages, Qt Linguist TS. Exchange: Excel, CSV, Text, XLIFF, TMX."));
+    ui.label(t("Supported sources: .NET RESX/RESW, JSON, PO/POT (gettext, with MO compilation), TSV (i18n catalogs), Java properties, Android string resources, Flutter ARB, WebExtension messages, Qt Linguist TS, Markdown documents. Exchange: Excel, CSV, Text, XLIFF, TMX."));
     ui.label(t("Command line: susi-cli (SlMake compatible), AI integration: susi-cli mcp"));
     ui.separator();
     ui.small(t("Sisulizer is a product of Sisulizer Ltd. & Co KG. Susi is an independent new development."));

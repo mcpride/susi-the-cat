@@ -158,11 +158,12 @@ pub fn task(name: &str) -> String {
         "add" => page(
             "susi-cli add file [options] project.slp",
             t(
-                "Adds sources (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android .xml, .arb, Qt .ts,\n_locales/<lang>/messages.json; wildcards * and ? allowed) and scans them. If the project does not\nexist, it is created.",
+                "Adds sources (.json, .resx/.resw, .po/.pot, .tsv, .properties, Android .xml, .arb, Qt .ts,\n_locales/<lang>/messages.json, Markdown .md; wildcards * and ? allowed) and scans them. If the\nproject does not exist, it is created.",
             ),
             &(lang_opt()
                 + &item("-origlang:X", t("Original language of the source (default: en)."))
-                + &item("-type:X", t("json, resx, po, tsv, properties, android, arb, webext or ts (default: by file name)."))),
+                + &item("-type:X", t("json, resx, po, tsv, properties, android, arb, webext, ts or md (default: by file name)."))
+                + &item("-dialect:X", t("Markdown: gfm, mdbook or commonmark (default: mdbook if a book.toml is found above the file, otherwise gfm)."))),
             &[
                 "susi-cli add src\\i18n\\en.json -origlang:en -lang:de;fr app.slp",
                 "susi-cli add *.resx app.slp",
@@ -173,6 +174,8 @@ pub fn task(name: &str) -> String {
                 "susi-cli add lib\\l10n\\app_en.arb -lang:de;pt-BR app.slp",
                 "susi-cli add extension\\_locales\\en\\messages.json -lang:de;fr app.slp",
                 "susi-cli add i18n\\app_de.ts -origlang:en -lang:de;pl app.slp",
+                "susi-cli add docs\\README.md -lang:de;fr app.slp",
+                "susi-cli add docs\\*.md -dialect:commonmark -lang:de app.slp",
             ],
         ),
         "create" => page(

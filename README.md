@@ -25,6 +25,8 @@ Supported sources are:
   supported by Sisulizer).
 * **Qt Linguist** (`.ts` files of `lupdate`, compiled to `.qm` by `lrelease`; not supported by
   Sisulizer).
+* **Markdown documents** (`.md`, translated paragraph by paragraph; CommonMark, GitHub Flavored
+  Markdown, mdBook; not supported by Sisulizer).
 
 ![Susi's graphical user interface in light theme](assets/susi-gui-01.jpg)
 
@@ -79,15 +81,14 @@ GUI, CLI, MCP server, git workflow, CI) is described with diagrams in the
 
 The help for translators and reviewers is a separate, non-technical
 [user guide](docs/user/src/index.md) in English and German, built with
-[mdBook](https://rust-lang.github.io/mdBook/) and
-[mdbook-i18n-helpers](https://github.com/google/mdbook-i18n-helpers). The German translation is
-maintained with Susi (`docs/user/susi-help.slp`). Every release archive contains the guide of its
+[mdBook](https://rust-lang.github.io/mdBook/). The German translation is maintained with Susi:
+`docs/user/susi-help.slp` has the pages as [Markdown source](#markdown-documents), and
+`cargo xtask help` builds the translated pages. Every release archive contains the guide of its
 version in `help/`, which `F1` in the GUI opens context-sensitively; without it, the
 [online help](https://mcpride.github.io/susi-the-cat/) of the latest release is opened.
 
 ```powershell
 cargo install mdbook --version 0.5.4 --locked
-cargo install mdbook-i18n-helpers --version 0.4.0 --locked
 cargo xtask help
 ```
 
@@ -140,8 +141,8 @@ The integration tests run against synthetic fixtures that are part of the worksp
 `.github/workflows/ci.yml` runs on every push and pull request:
 
 1. **test** – `cargo xtask ci` (rustfmt, clippy, all tests) on Windows, Linux and macOS;
-   **user guide** – `cargo xtask help --check` (builds the guide, fails if
-   `docs/user/po/messages.pot` is out of date).
+   **user guide** – `cargo xtask help --check` (builds the guide, fails if the translation
+   project `docs/user/susi-help.slp` is out of date with the pages).
 2. **semantic-release** (pushes to `main` only, after all tests passed) – [semantic-release](https://semantic-release.gitbook.io/)
    derives the next version from the commit messages since the last `v*` tag
    ([Conventional Commits](https://www.conventionalcommits.org/)):
@@ -348,7 +349,7 @@ susi-cli <tasks> project.slp [-q] [-a] [-w] [-e] [-h]
 
 | Task | SlMake | Description |
 |------|--------|-------------|
-| `add [file]` | – | Add a source (.json/.resx/.resw/.po/.pot/.tsv/.properties/Android .xml/.arb/Qt .ts/`_locales/<lang>/messages.json`, wildcards allowed); creates the project if needed. `-type:json\|resx\|po\|tsv\|properties\|android\|arb\|webext\|ts` checks the type |
+| `add [file]` | – | Add a source (.json/.resx/.resw/.po/.pot/.tsv/.properties/Android .xml/.arb/Qt .ts/`_locales/<lang>/messages.json`/Markdown .md, wildcards allowed); creates the project if needed. `-type:json\|resx\|po\|tsv\|properties\|android\|arb\|webext\|ts\|md` checks the type; `-dialect:gfm\|mdbook\|commonmark` sets the dialect of Markdown sources |
 | `scan` | `scan` | Scan sources |
 | `create` (`build`, `make`) | `create` | Create localized files (default task) |
 | `export [file]` | `export` | Export to `.xlsx`, `.csv`, `.txt`, `.xlf`, `.tmx` |
@@ -465,7 +466,7 @@ Tools (33):
   source or given keys, without passing the texts through the agent; like *Copy from* in the GUI)
 - `get_picture` (a picture row as image content), `load_translation_file` (translation of a
   picture or binary row from a file, linked by default; see [Images and binary data](#images-and-binary-data))
-- `add_language`, `add_source`, `scan`, `build`
+- `add_language`, `add_source` (with `dialect` for Markdown files), `scan`, `build`
 - `validate`, `statistics`
 - `tm_translate`, `tm_lookup`, `tm_save`
 - `deepl_translate` (rows, languages, `overwrite`, `formality`, `glossary`, `use_comments`),
@@ -854,7 +855,7 @@ rows. MCP: rows with `data` instead of text, `get_picture` (the picture as image
     `Strings\de\Resources.resw`), ARB: the language code in the file name is replaced
     (`app_en.arb` → `app_<iso>.<ext>`), WebExtension messages `<parent>\<iso>\<file>` (e.g.
     `_locales\pt_BR\messages.json`), Qt TS: the language code in the file name is replaced
-    (`app_de.ts` → `app_<iso>.<ext>`).
+    (`app_de.ts` → `app_<iso>.<ext>`), Markdown `<body>.<iso>.<ext>` (e.g. `README.de.md`).
   - Patterns from the project's `<outputfile>` are evaluated: `<dir>`, `<parent>`, `<file>`,
     `<body>`, `<ext>`, `<sl>`, `<iso>`, `<ish>`, `<net>`, `<tag>`, `<win>`, `<lang>`,
     `<android>` (BCP 47 subtags joined by `+`: `de`, `pt+BR`, `zh+Hans`) and `<androidr>` (legacy
@@ -1068,11 +1069,48 @@ may be the file of a target language; it is then its own localized file, like th
 
 ---
 
+## Markdown documents
+
+Markdown files (`.md`, `.markdown`) are translated paragraph by paragraph, the way
+[mdbook-xgettext](https://github.com/google/mdbook-i18n-helpers) extracts them for gettext, but
+without the detour over PO files: Susi scans the document and builds the translated documents
+itself. The source is stored with the class `TMarkdownSource` (a Susi extension), e.g.
+`susi-cli add docs\README.md -lang:de;fr app.slp`; Susi's own [user guide](#user-guide-docsuser)
+is translated this way.
+
+- **Scan**: Every heading, paragraph, list item, table cell, footnote and definition is a row. The
+  text is the Markdown of the original with its lines joined (`**bold**`, `` `code` ``,
+  `[link](page.md)`, inline HTML such as `<span class="icon lock"></span>`); hard line breaks are
+  line breaks of the text. The row ID is the text itself, as in gettext: equal texts of a file
+  share one row, and moving or inserting paragraphs keeps the translations of the others. A
+  paragraph that changed in place (between the same unchanged neighbours) keeps its row: it is
+  marked *Changed* and its translations *For review*.
+- **Not translated**: code blocks, HTML blocks, front matter, link reference definitions and texts
+  without letters (icons, numbers). The directives of mdbook-i18n-helpers work as well:
+  `<!-- i18n:skip -->` skips the next text, `<!-- i18n:comment … -->` becomes the row comment of
+  the next text.
+- **Build**: The localized document is a copy of the original in which only the texts are
+  replaced: code, HTML, blank lines, BOM and line endings stay as they are. A translated paragraph
+  is wrapped to the width of the original paragraph, with the indentation or quote markers of its
+  continuation lines (a single line stays a single line); a line never starts with something that
+  would begin a new block (`-`, `1.`, `#`). `|` is escaped in table cells. Untranslated texts stay
+  in the original language, whatever the write method.
+- **Dialect** (*Source properties*, attribute `dialect`, `susi-cli add -dialect:`, MCP
+  `add_source` `dialect`):
+  *GitHub Flavored Markdown* (`gfm`, default: tables, task lists, strikethrough, footnotes,
+  alerts; YAML/TOML front matter is skipped), *mdBook* (`mdbook`, chosen when a `book.toml` is
+  found above the file: additionally heading attributes `{#id}`, definition lists;
+  `{{#include …}}` and the like are skipped) or *CommonMark* (`commonmark`, no extensions), e.g.
+  `susi-cli add notes\*.md -dialect:commonmark app.slp`.
+- Output by default `<body>.<iso>.<ext>` (`README.md` → `README.de.md`).
+
+---
+
 ## Limitations
 
 - Sources: RESX/RESW, JSON, PO, TSV, Java properties, Android string resources, Flutter ARB,
-  WebExtension messages and Qt Linguist TS. Other Sisulizer source types are preserved in the
-  project but are neither scanned nor built.
+  WebExtension messages, Qt Linguist TS and Markdown. Other Sisulizer source types are preserved
+  in the project but are neither scanned nor built.
 - No Sisulizer exchange packages (`.sle`/`.slz`) and no merging of projects.
 - Machine translation only with DeepL, or with a chat assistant by copy and paste; ICU messages with
   plural or select cases are not sent to them.

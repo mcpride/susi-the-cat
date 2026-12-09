@@ -24,6 +24,8 @@ serde_json = { version = "1", features = ["preserve_order"] }
 quick-xml = "0.42"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 glob = "0.3"
+# Markdown sources: segments of a document with their byte ranges (parser only, no HTML renderer)
+pulldown-cmark = { version = "0.13", default-features = false }
 # content hashes of screenshot files
 sha2 = "0.10"
 # reading xlsx parts in tests (already used by calamine and rust_xlsxwriter)

@@ -55,7 +55,7 @@ pub const UI_LANG_OPTION: &str = "uilang";
 pub fn task_options(task: &str) -> &'static [&'static str] {
     const FILTER: &[&str] = &["lang", "include", "exclude"];
     match task {
-        "add" => &["lang", "origlang", "type", "outitem", "noimport", "subdirs"],
+        "add" => &["lang", "origlang", "type", "dialect", "outitem", "noimport", "subdirs"],
         "create" => &["lang", "include", "exclude", "output", "config", "input", "al"],
         "duplicate" => &["lang", "overwrite"],
         "export" => &[

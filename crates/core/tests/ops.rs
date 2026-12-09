@@ -403,6 +403,60 @@ fn webextension_messages_import_and_build() {
 }
 
 #[test]
+fn markdown_documents_scan_build_and_keep_changed_paragraphs() {
+    use susi_core::TranslationStatus::{ForReview, Translated};
+    use susi_core::formats::markdown::Dialect;
+    let tmp = tempfile::tempdir().unwrap();
+    let book = tmp.path().join("book");
+    let src = book.join("src");
+    std::fs::create_dir_all(&src).unwrap();
+    std::fs::write(book.join("book.toml"), "[book]\n").unwrap();
+    std::fs::write(src.join("SUMMARY.md"), "# Summary\n\n- [Intro](intro.md)\n").unwrap();
+    let intro = "# Intro\n\nFirst paragraph.\n\nSecond paragraph,\nwrapped by hand.\n\n```sh\necho code\n```\n";
+    std::fs::write(src.join("intro.md"), intro).unwrap();
+    let mut p = susi_core::Project::new();
+    p.path = Some(book.join("book.slp"));
+    p.add_language("de");
+    let (si, rep) = ops::add_source(&mut p, &src.join("*.md"), "en").unwrap();
+    assert_eq!((p.sources[si].class(), p.sources[si].markdown_dialect()), ("TMarkdownSource", Dialect::MdBook));
+    assert_eq!((rep.files, rep.new), (2, 5), "{:?}", rep.errors);
+    let de = [
+        ("Summary", "Inhalt"),
+        ("[Intro](intro.md)", "[Einführung](intro.md)"),
+        ("Intro", "Einführung"),
+        ("First paragraph.", "Erster Absatz."),
+        ("Second paragraph, wrapped by hand.", "Zweiter Absatz, von Hand umbrochen."),
+    ];
+    for r in p.rows() {
+        let original = p.row(&r).unwrap().original().to_string();
+        let tr = de.iter().find(|(en, _)| *en == original).map(|(_, de)| *de).unwrap();
+        p.row_mut(&r).unwrap().set_translation("de", tr, Translated);
+    }
+    // Like the user guide: one directory per language, outside the sources.
+    p.sources[si].set_output_pattern(r"..\l10n", r"<iso>\<file>");
+    let b = ops::build_project(&p, &[], None);
+    assert!(b.errors.is_empty(), "{:?}", b.errors);
+    let l10n = book.join("l10n").join("de");
+    assert_eq!(std::fs::read_to_string(l10n.join("SUMMARY.md")).unwrap(), "# Inhalt\n\n- [Einführung](intro.md)\n");
+    let built = std::fs::read_to_string(l10n.join("intro.md")).unwrap();
+    assert_eq!(built, "# Einführung\n\nErster Absatz.\n\nZweiter Absatz,\nvon Hand\numbrochen.\n\n```sh\necho code\n```\n");
+
+    // A revised paragraph keeps its row and translation (for review); an inserted one is new.
+    std::fs::write(src.join("intro.md"), intro.replace("First paragraph.", "First paragraph, revised.\n\nA new paragraph.")).unwrap();
+    let rep = ops::scan_project(&mut p, None).unwrap();
+    assert_eq!((rep.new, rep.changed, rep.unused), (1, 1, 0), "{:?}", rep.errors);
+    let revised = p.rows().into_iter().find(|r| p.row(r).unwrap().original() == "First paragraph, revised.").unwrap();
+    let row = p.row(&revised).unwrap();
+    assert_eq!((row.id(), row.text("de"), row.tstatus("de")), ("First paragraph, revised.", Some("Erster Absatz."), ForReview));
+    let b = ops::build_project(&p, &[], None);
+    assert!(b.errors.is_empty(), "{:?}", b.errors);
+    let built = std::fs::read_to_string(l10n.join("intro.md")).unwrap();
+    assert!(built.starts_with("# Einführung\n\nErster Absatz.\n\nA new paragraph.\n\nZweiter Absatz,\n"), "{built}");
+    let rep = ops::scan_project(&mut p, None).unwrap();
+    assert_eq!((rep.new, rep.changed, rep.unused), (0, 0, 0), "{:?}", rep.errors);
+}
+
+#[test]
 fn qt_ts_import_build_and_numerus_forms() {
     use susi_core::TranslationStatus::{BestGuess, Translated};
     let tmp = tempfile::tempdir().unwrap();

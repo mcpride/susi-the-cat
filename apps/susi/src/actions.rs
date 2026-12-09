@@ -561,14 +561,15 @@ impl SusiApp {
             encoding: (s.kind() == susi_core::SourceKind::Properties).then(|| s.properties_encoding()),
             android: s.kind() == susi_core::SourceKind::Android,
             excluded: (s.kind() == susi_core::SourceKind::Resx).then(|| s.excluded_data()),
+            dialect: (s.kind() == susi_core::SourceKind::Markdown).then(|| s.markdown_dialect()),
         }));
     }
 
     fn add_source_dialog(&mut self) {
         let Some(files) = rfd::FileDialog::new()
             .add_filter(
-                t("Supported sources (JSON, .NET RESX/RESW, PO, TSV, Java, Android, ARB, Qt TS)"),
-                &["json", "resx", "resw", "po", "pot", "tsv", "properties", "xml", "arb", "ts"],
+                t("Supported sources (JSON, .NET RESX/RESW, PO, TSV, Java, Android, ARB, Qt TS, Markdown)"),
+                &["json", "resx", "resw", "po", "pot", "tsv", "properties", "xml", "arb", "ts", "md", "markdown"],
             )
             .add_filter(t("JSON (also WebExtension messages.json)"), &["json"])
             .add_filter(t(".NET resources"), &["resx", "resw"])
@@ -578,6 +579,7 @@ impl SusiApp {
             .add_filter(t("Android string resources"), &["xml"])
             .add_filter("Flutter ARB", &["arb"])
             .add_filter("Qt Linguist (TS)", &["ts"])
+            .add_filter("Markdown", &["md", "markdown"])
             .set_title(t("Add source"))
             .pick_files()
         else {

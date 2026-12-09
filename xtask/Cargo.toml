@@ -10,4 +10,6 @@ workspace = true
 
 [dependencies]
 ico = { workspace = true }
+# user guide: scanning the translation project and building the translated pages
+susi-core = { workspace = true }
 resvg = { workspace = true }

@@ -210,34 +210,26 @@ mod tests {
         assert_eq!(file_url(Path::new(r"\\server\share\Übersetzung\help\de\faq.html")), "file://server/share/%C3%9Cbersetzung/help/de/faq.html");
     }
 
-    /// The German guide is maintained with Susi: `docs/user/susi-help.slp` must be up to date with
-    /// `po/messages.pot` (extracted by `cargo xtask help`) and building it must reproduce `po/de.po`.
+    /// The German guide is maintained with Susi: `docs/user/susi-help.slp` (the pages `src/*.md` as
+    /// Markdown source) must be up to date with the pages, and building it must give every page.
     #[test]
     fn translations_match_the_susi_project() {
-        let hint = "update the project with `susi-cli scan docs/user/susi-help.slp`, translate and build it with Susi (docs/dev/user-guide.md)";
-        let tmp = std::env::temp_dir().join(format!("susi-help-test-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&tmp);
-        std::fs::create_dir_all(tmp.join("po")).unwrap();
-        std::fs::copy(guide().join("susi-help.slp"), tmp.join("susi-help.slp")).unwrap();
-        for e in std::fs::read_dir(guide().join("po")).unwrap().flatten() {
-            std::fs::copy(e.path(), tmp.join("po").join(e.file_name())).unwrap();
-        }
-        let mut p = susi_core::slp::load(&tmp.join("susi-help.slp")).unwrap();
+        let hint =
+            "run `cargo xtask help` (it scans docs/user/susi-help.slp), translate the new texts with Susi and commit the project (docs/dev/user-guide.md)";
+        let mut p = susi_core::slp::load(&guide().join("susi-help.slp")).unwrap();
         let rep = susi_core::ops::scan_project(&mut p, None).unwrap();
         assert!(rep.errors.is_empty(), "{:?}", rep.errors);
-        assert_eq!((rep.new, rep.changed, rep.unused), (0, 0, 0), "po/messages.pot differs from susi-help.slp; {hint}");
-        let b = susi_core::ops::build_project(&p, &[], None);
+        assert_eq!((rep.new, rep.changed, rep.unused), (0, 0, 0), "docs/user/src differs from susi-help.slp; {hint}");
+        // Into a directory of the test instead of target/help-src.
+        let tmp = std::env::temp_dir().join(format!("susi-help-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        p.sources[0].set_output_pattern(&tmp.to_string_lossy(), r"<iso>\<file>");
+        let b = susi_core::ops::build_project(&p, &["de".to_string()], None);
         assert!(b.errors.is_empty(), "{:?}", b.errors);
-        // `PO-Revision-Date` is the local time of the latest translation with the UTC offset of the
-        // building machine, so it differs between time zones (CI runs in UTC): compare without it.
-        let without_date = |path: &Path| {
-            let text = std::fs::read_to_string(path).unwrap_or_default();
-            text.lines().filter(|l| !l.starts_with("\"PO-Revision-Date:")).map(str::to_string).collect::<Vec<_>>()
-        };
-        for built in &b.written {
-            let committed = guide().join("po").join(built.file_name().unwrap());
-            assert!(without_date(built) == without_date(&committed), "building susi-help.slp would change {}; {hint}", committed.display());
-        }
+        let pages = std::fs::read_dir(guide().join("src")).unwrap().flatten().filter(|e| e.path().extension().is_some_and(|x| x == "md")).count();
+        assert_eq!(b.written.len(), pages);
+        let summary = std::fs::read_to_string(tmp.join("de").join("SUMMARY.md")).unwrap();
+        assert!(summary.contains("[Willkommen](index.md)"), "{summary}");
         let _ = std::fs::remove_dir_all(&tmp);
     }
 }
