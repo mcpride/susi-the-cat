@@ -2,6 +2,7 @@
 
 pub mod android;
 pub mod arb;
+pub mod asciidoc;
 pub mod doc;
 pub mod json;
 pub mod markdown;

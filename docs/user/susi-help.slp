@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261209155942" scan="36" scanned="20261209155545">
+<document created="20261123194613" version="4.0.374" date="20261209173628" scan="37" scanned="20261209173412">
   <lang id="en"/>
   <lang id="de"/>
   <source class="TMarkdownSource" name="src\*.md" original="en" dialect="mdbook">
@@ -2809,13 +2809,17 @@
         <native>Documents</native>
         <lang id="de" date="20261209134428" status="3">Dokumente</lang>
       </row>
-      <row id="Markdown `.md`" state="0" created="20261209134400">
-        <native>Markdown `.md`</native>
-        <lang id="de" date="20261209134428" status="3">Markdown `.md`</lang>
+      <row id="Markdown `.md`, AsciiDoc `.adoc`" state="0" created="20261209134400" changed="20261209173412">
+        <native>Markdown `.md`, AsciiDoc `.adoc`</native>
+        <lang id="de" date="20261209173628" status="3">Markdown `.md`, AsciiDoc `.adoc`</lang>
       </row>
       <row id="In a Markdown document, every heading, paragraph, list item and table cell is a row. Keep the Markdown of the original in the translation: `*italic*`, `**bold**`, `` `code` `` and links `[text](page.md)` with the target unchanged. You do not need line breaks: Susi breaks the translated paragraph into lines like the original." state="0" created="20261209134400">
         <native>In a Markdown document, every heading, paragraph, list item and table cell is a row. Keep the Markdown of the original in the translation: `*italic*`, `**bold**`, `` `code` `` and links `[text](page.md)` with the target unchanged. You do not need line breaks: Susi breaks the translated paragraph into lines like the original.</native>
         <lang id="de" date="20261209134428" status="3">In einem Markdown-Dokument ist jede Überschrift, jeder Absatz, jeder Listenpunkt und jede Tabellenzelle eine Zeile. Übernehmen Sie das Markdown des Originals in die Übersetzung: `*kursiv*`, `**fett**`, `` `Code` `` und Links `[Text](page.md)` mit unverändertem Ziel. Zeilenumbrüche sind nicht nötig: Susi bricht den übersetzten Absatz wie das Original um.</lang>
+      </row>
+      <row id="AsciiDoc documents work the same way. Keep the AsciiDoc of the original: `_italic_`, `*bold*`, `` `code` ``, links `link:page.html[text]` and attributes such as `{product}`. A line break in a translation is a hard line break in the document, as ` +` at the end of a line in the original. Susi writes the paragraph in the line style of the original, for example one sentence per line." state="0" created="20261209173412">
+        <native>AsciiDoc documents work the same way. Keep the AsciiDoc of the original: `_italic_`, `*bold*`, `` `code` ``, links `link:page.html[text]` and attributes such as `{product}`. A line break in a translation is a hard line break in the document, as ` +` at the end of a line in the original. Susi writes the paragraph in the line style of the original, for example one sentence per line.</native>
+        <lang id="de" date="20261209173628" status="3">AsciiDoc-Dokumente funktionieren genauso. Übernehmen Sie das AsciiDoc des Originals: `_kursiv_`, `*fett*`, `` `Code` ``, Links `link:page.html[Text]` und Attribute wie `{product}`. Ein Zeilenumbruch in einer Übersetzung ist ein harter Zeilenumbruch im Dokument, wie ` +` am Ende einer Zeile im Original. Susi schreibt den Absatz im Zeilenstil des Originals, zum Beispiel einen Satz pro Zeile.</lang>
       </row>
       <row id="Adding a source" created="20261209133500">
         <native>Adding a source</native>

@@ -16,12 +16,17 @@ developers. Susi reads the texts from the sources (*scan*) and writes translated
 | Android | `res/values/strings.xml` |
 | Flutter | `.arb` |
 | Qt Linguist | `.ts` |
-| Documents | Markdown `.md` |
+| Documents | Markdown `.md`, AsciiDoc `.adoc` |
 
 In a Markdown document, every heading, paragraph, list item and table cell is a row. Keep the
 Markdown of the original in the translation: `*italic*`, `**bold**`, `` `code` `` and links
 `[text](page.md)` with the target unchanged. You do not need line breaks: Susi breaks the
 translated paragraph into lines like the original.
+
+AsciiDoc documents work the same way. Keep the AsciiDoc of the original: `_italic_`, `*bold*`,
+`` `code` ``, links `link:page.html[text]` and attributes such as `{product}`. A line break in a
+translation is a hard line break in the document, as ` +` at the end of a line in the original.
+Susi writes the paragraph in the line style of the original, for example one sentence per line.
 
 ## Adding a source
 

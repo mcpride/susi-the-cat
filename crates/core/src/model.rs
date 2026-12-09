@@ -89,6 +89,8 @@ pub enum SourceKind {
     QtTs,
     /// Markdown document (`.md`, Susi extension), translated paragraph by paragraph.
     Markdown,
+    /// AsciiDoc document (`.adoc`, Susi extension), translated block by block.
+    AsciiDoc,
     Other,
 }
 
@@ -105,6 +107,7 @@ impl SourceKind {
             SourceKind::WebExtension => "TWebExtensionSource",
             SourceKind::QtTs => "TQtTsSource",
             SourceKind::Markdown => "TMarkdownSource",
+            SourceKind::AsciiDoc => "TAsciiDocSource",
             SourceKind::Other => "",
         }
     }
@@ -121,6 +124,7 @@ impl SourceKind {
             "TWebExtensionSource" => SourceKind::WebExtension,
             "TQtTsSource" => SourceKind::QtTs,
             "TMarkdownSource" => SourceKind::Markdown,
+            "TAsciiDocSource" => SourceKind::AsciiDoc,
             _ => SourceKind::Other,
         }
     }
@@ -140,6 +144,7 @@ impl SourceKind {
             "properties" => Some(SourceKind::Properties),
             "xml" => Some(SourceKind::Android),
             "md" | "markdown" => Some(SourceKind::Markdown),
+            "adoc" | "asciidoc" => Some(SourceKind::AsciiDoc),
             _ => None,
         }
     }
@@ -156,6 +161,7 @@ impl SourceKind {
             SourceKind::WebExtension => "WebExtension messages",
             SourceKind::QtTs => "Qt Linguist TS",
             SourceKind::Markdown => "Markdown",
+            SourceKind::AsciiDoc => "AsciiDoc",
             SourceKind::Other => crate::i18n::t("Other"),
         }
     }
@@ -315,7 +321,7 @@ impl Source {
             SourceKind::Arb | SourceKind::QtTs => crate::formats::locale_suffix_pattern(self.name()),
             SourceKind::WebExtension => "<parent>\\<iso>\\<file>".to_string(),
             // `README.md` → `README.de.md` (Hugo's translation by file name, too).
-            SourceKind::Markdown => "<body>.<iso>.<ext>".to_string(),
+            SourceKind::Markdown | SourceKind::AsciiDoc => "<body>.<iso>.<ext>".to_string(),
             _ => "<sl>\\<file>".to_string(),
         };
         match self.output_file() {

@@ -157,6 +157,7 @@ fn node_class(kind: SourceKind) -> &'static str {
         SourceKind::WebExtension => "TWebExtensionNode",
         SourceKind::QtTs => "TQtTsNode",
         SourceKind::Markdown => "TMarkdownNode",
+        SourceKind::AsciiDoc => "TAsciiDocNode",
         _ => "TJsonNode",
     }
 }
@@ -219,6 +220,7 @@ pub fn scan_file(src: &Source, bytes: &[u8], langs: &[String]) -> Result<Vec<Sca
         SourceKind::WebExtension => formats::webext::scan(bytes),
         SourceKind::QtTs => formats::ts::scan(bytes, langs),
         SourceKind::Markdown => formats::markdown::scan(bytes, src.markdown_dialect()),
+        SourceKind::AsciiDoc => formats::asciidoc::scan(bytes),
         SourceKind::Other => Err(Error::Unsupported(crate::i18n::t("source type not supported by susi").into())),
     }
 }
@@ -369,7 +371,7 @@ fn scan_source_impl(p: &mut Project, si: usize, import_existing: bool) -> Result
         let node = NodeRef { source: si, path };
         let Some(items) = p.items_at_mut(&node) else { continue };
         // Documents: a changed paragraph keeps its row (and translations, for review).
-        if kind == Some(SourceKind::Markdown) {
+        if matches!(kind, Some(SourceKind::Markdown | SourceKind::AsciiDoc)) {
             formats::doc::rekey(items, &scan.strings);
         }
         let mut r = merge_rows(items, &scan.strings);
@@ -447,7 +449,7 @@ pub fn add_source(p: &mut Project, file: &Path, original_lang: &str) -> Result<(
 pub fn add_source_with(p: &mut Project, file: &Path, original_lang: &str, opts: AddOptions) -> Result<(usize, ScanReport)> {
     let kind = SourceKind::from_path(file).ok_or_else(|| {
         Error::Unsupported(crate::tf!(
-            "{file}: only .json, .resx, .resw, .po, .pot, .tsv, .properties, .xml, .arb, .ts and .md are supported",
+            "{file}: only .json, .resx, .resw, .po, .pot, .tsv, .properties, .xml, .arb, .ts, .md and .adoc are supported",
             file = file.display()
         ))
     })?;
@@ -598,6 +600,10 @@ pub fn build_content(src: &Source, original: &[u8], rows: &HashMap<&str, &Row>, 
         SourceKind::Markdown => {
             let translate = |text: &str| rows.get(text).and_then(|r| r.build_text(lang)).map(str::to_string);
             formats::markdown::build(original, src.markdown_dialect(), &translate)
+        }
+        SourceKind::AsciiDoc => {
+            let translate = |text: &str| rows.get(text).and_then(|r| r.build_text(lang)).map(str::to_string);
+            formats::asciidoc::build(original, &translate)
         }
         SourceKind::Other => Err(Error::Unsupported(crate::i18n::t("source type not supported by susi").into())),
     }
