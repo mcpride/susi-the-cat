@@ -30,7 +30,7 @@ Supported sources are:
 * **AsciiDoc documents** (`.adoc`, translated block by block, line style and hard line breaks as
   in the original; not supported by Sisulizer).
 
-![Susi's graphical user interface in light theme](assets/susi-gui-01.jpg)
+![Susi's graphical user interface in light theme](docs/user/src/images/main-window.jpg)
 
 ---
 
