@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.30.1](https://github.com/mcpride/susi-the-cat/compare/v0.30.0...v0.30.1) (2026-12-09)
+
+### Bug Fixes
+
+* replace icons with variants from lucide.dev to get a better and consistent user experience ([1c85143](https://github.com/mcpride/susi-the-cat/commit/1c85143706a0a53ce18f3e32894a730d4f7823bf))
+
 ## [0.30.0](https://github.com/mcpride/susi-the-cat/compare/v0.29.0...v0.30.0) (2026-12-08)
 
 ### Features
