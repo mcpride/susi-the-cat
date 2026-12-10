@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.33.0](https://github.com/mcpride/susi-the-cat/compare/v0.32.0...v0.33.0) (2026-12-10)
+
+### Features
+
+* untranslated document blocks as "Do not translate" rows ([591cd95](https://github.com/mcpride/susi-the-cat/commit/591cd95bba54d524eb3e383d44344d3dc2f64635))
+
 ## [0.32.0](https://github.com/mcpride/susi-the-cat/compare/v0.31.1...v0.32.0) (2026-12-09)
 
 ### Features
