@@ -9,12 +9,15 @@
 //!   the original (`*bold*`, `` `code` ``, `link:url[text]`, `<<id,text>>`, `{attribute}`) with its
 //!   lines joined; hard line breaks (` +` at the end of a line, `[%hardbreaks]`, verses) are line
 //!   breaks of the text. Row ids are the texts (see [`super::doc`]).
-//! - Not translated: listing, literal, passthrough and comment blocks, blocks and paragraphs in a
+//! - Not translated as a rule, but rows marked "Do not translate" whose text is written as it is
+//!   (see [`super::doc`]): listing, literal and passthrough blocks, blocks and paragraphs in a
 //!   verbatim style (`[source]`, `[literal]`, `[stem]`, diagrams), indented (literal) paragraphs,
-//!   comments, block attribute lines, other attribute entries, the author and revision lines of the
-//!   header, preprocessor directives (`include::`, `ifdef::`, …; the texts in both branches of a
-//!   conditional are translated), CSV and DSV tables, literal cells (`l|`) and texts without
-//!   letters.
+//!   literal cells (`l|`), CSV and DSV tables, `include::` directives, block macros without alt text
+//!   (`image::file.png[]`, `video::…[]`) and the other attribute entries (`:imagesdir: images`).
+//!   The comment of the row says what the text is.
+//! - Left out: comment blocks and line comments, block attribute lines, the author and revision
+//!   lines of the header, conditional preprocessor directives (`ifdef::`, …; the texts in both
+//!   branches are read), `toc::[]` and texts without letters.
 //! - Directives as in Markdown, in line comments: `// i18n:skip` skips the next text,
 //!   `// i18n:comment …` is a comment for the translator of the next text.
 //! - Building copies the original and puts the translations in place of the segments; everything
@@ -54,7 +57,8 @@ pub fn build(original: &[u8], translate: &dyn Fn(&str) -> Option<String>) -> Res
     for part in parts(text) {
         let Some(tr) = translate(&part.seg.text) else { continue };
         let tr = tr.replace("\r\n", "\n");
-        let tr = tr.trim();
+        // The indentation of code is part of it.
+        let tr = if part.seg.locked() { tr.trim_end() } else { tr.trim() };
         if tr.is_empty() || tr == part.seg.text {
             continue;
         }
@@ -122,6 +126,8 @@ enum Kind {
     Value,
     /// Block macro (`image::file.png[Alt text]`).
     Macro,
+    /// Text that is not translated as a rule (code, literal text, a line of markup).
+    Verbatim,
     /// Running text. At the start of a block, block syntax at the start of a translation is
     /// escaped; the continuation lines of list items follow the style of the document.
     Text { block_start: bool, list_item: bool },
@@ -186,6 +192,8 @@ struct State {
 struct BlockAttrs {
     /// The first positional attribute, in lower case.
     style: String,
+    /// The language of source code (`[source,rust]`, `[,rust]`).
+    language: Option<String>,
     hardbreaks: bool,
     separator: Option<char>,
     format: Option<String>,
@@ -242,12 +250,18 @@ impl BlockAttrs {
         if inner.starts_with('[') {
             return; // block anchor [[id]]
         }
-        let first = inner.split(',').next().unwrap_or_default().trim();
+        let mut positional = inner.split(',').map(str::trim);
+        let first = positional.next().unwrap_or_default();
         if !first.contains('=') {
             let style = first.get(..first.find(['.', '#', '%']).unwrap_or(first.len())).unwrap_or_default();
             if !style.is_empty() {
                 self.style = style.to_ascii_lowercase();
             }
+        }
+        if let Some(language) = positional.next().filter(|l| !l.is_empty() && !l.contains('='))
+            && (self.style == "source" || first.is_empty())
+        {
+            self.language = Some(language.to_string());
         }
         self.hardbreaks |= inner.contains("hardbreaks");
         if let Some(sep) = named(inner, "separator").and_then(|v| v.chars().next()) {
@@ -260,6 +274,32 @@ impl BlockAttrs {
 
     fn verbatim(&self) -> bool {
         VERBATIM_STYLES.contains(&self.style.as_str())
+    }
+
+    /// What the content of a verbatim block (`d`) or paragraph (`None`) is, for the comment of
+    /// its row; `None` for comments and blocks whose content is read as blocks. `language`: of
+    /// source code, also from a fence (```` ```rust ````).
+    fn verbatim_what(&self, d: Option<Delim>, language: Option<&str>) -> Option<String> {
+        let code = || language.map_or_else(|| "Code block".to_string(), |l| format!("Code block ({l})"));
+        let style = self.style.as_str();
+        Some(match style {
+            "comment" => return None,
+            "source" => code(),
+            "listing" => "Listing block".to_string(),
+            "literal" if d.is_none() => "Literal paragraph".to_string(),
+            "literal" => "Literal block".to_string(),
+            "pass" => "Passthrough block".to_string(),
+            "stem" => "Formula".to_string(),
+            "latexmath" | "asciimath" => format!("Formula ({style})"),
+            _ if self.verbatim() => format!("Diagram ({style})"),
+            _ => match d? {
+                Delim::Listing if language.is_none() => "Listing block".to_string(),
+                Delim::Listing | Delim::Fenced => code(),
+                Delim::Literal => "Literal block".to_string(),
+                Delim::Pass => "Passthrough block".to_string(),
+                _ => return None,
+            },
+        })
     }
 }
 
@@ -315,6 +355,9 @@ impl<'a> Reader<'a> {
         let l = *lines.get(i)?;
         let t = self.text(l);
         if preprocessor(t) {
+            if t.starts_with("include::") {
+                self.verbatim(&[l], "Include directive".to_string(), ctx);
+            }
             return Some(i + 1);
         }
         if delimiter(t) == Some(Delim::Comment) {
@@ -369,6 +412,14 @@ impl<'a> Reader<'a> {
         if let Some((name, attrlist)) = block_macro(t) {
             if name == "image" && has_words(t.get(attrlist).unwrap_or_default()) {
                 self.line_part(l.start..l.start + t.len(), Kind::Macro, ctx);
+            } else if name != "toc" {
+                let what = match name {
+                    "image" => "Image".to_string(),
+                    "video" => "Video".to_string(),
+                    "audio" => "Audio".to_string(),
+                    _ => format!("Block macro ({name})"),
+                };
+                self.verbatim(&[l], what, ctx);
             }
             return i + 1;
         }
@@ -379,9 +430,22 @@ impl<'a> Reader<'a> {
             return self.dlist_item(lines, i, ctx);
         }
         if t.starts_with([' ', '\t']) {
-            return self.text_end(lines, i, false); // literal paragraph
+            let end = self.text_end(lines, i, false);
+            self.literal_paragraph(lines.get(i..end).unwrap_or_default(), ctx);
+            return end;
         }
         self.paragraph(lines, i, ctx, &attrs, attached)
+    }
+
+    /// An indented paragraph: literal text without the indentation its lines have in common.
+    fn literal_paragraph(&mut self, body: &[Line], ctx: &Ctx) {
+        let indent = |l: &Line| {
+            let t = self.text(*l);
+            t.len() - t.trim_start_matches([' ', '\t']).len()
+        };
+        let common = body.iter().map(indent).min().unwrap_or(0);
+        let body: Vec<Line> = body.iter().map(|l| Line { start: l.start + common, end: l.end.max(l.start + common) }).collect();
+        self.verbatim(&body, "Literal paragraph".to_string(), ctx);
     }
 
     /// A section title at `lines[i]`: its level and the index of the line after it.
@@ -410,7 +474,10 @@ impl<'a> Reader<'a> {
         let open = lines.get(i).map_or("", |l| self.text(*l));
         let c = self.closing(lines, i, if d == Delim::Fenced { "```" } else { open });
         let body = lines.get(i + 1..c).unwrap_or_default();
-        if !attrs.verbatim() {
+        let fence = open.trim_start_matches('`').split([',', ' ']).next().filter(|l| d == Delim::Fenced && !l.is_empty());
+        if let Some(what) = attrs.verbatim_what(Some(d), fence.or(attrs.language.as_deref())) {
+            self.verbatim(body, what, ctx);
+        } else if !attrs.verbatim() {
             match d {
                 Delim::Table(sep) => self.table(body, sep, attrs, ctx),
                 Delim::Example | Delim::Sidebar | Delim::Quote | Delim::Open => {
@@ -426,6 +493,8 @@ impl<'a> Reader<'a> {
     /// cell; in other cells it is a paragraph anyway).
     fn table(&mut self, body: &[Line], sep: char, attrs: &BlockAttrs, ctx: &Ctx) {
         if matches!(sep, ',' | ':') || matches!(attrs.format.as_deref(), Some("csv" | "dsv" | "tsv")) {
+            let format = attrs.format.as_deref().unwrap_or(if sep == ':' { "dsv" } else { "csv" });
+            self.verbatim(body, format!("{} table", format.to_ascii_uppercase()), ctx);
             return;
         }
         let sep = attrs.separator.unwrap_or(sep);
@@ -433,15 +502,16 @@ impl<'a> Reader<'a> {
         seps.push(sep);
         let inner = Ctx { top: false, verse: false, seps };
         for (mut cell, style) in self.cells(body, sep) {
-            if style == Some('l') {
-                continue;
-            }
             // Asciidoctor strips the text of a cell.
             if let Some(first) = cell.iter_mut().find(|l| !self.text(**l).trim_start().is_empty()) {
                 let t = self.src.get(first.start..first.end).unwrap_or_default();
                 first.start += t.len() - t.trim_start().len();
             }
-            self.blocks(&cell, &inner);
+            if style == Some('l') {
+                self.verbatim(&cell, "Literal cell".to_string(), &inner);
+            } else {
+                self.blocks(&cell, &inner);
+            }
         }
     }
 
@@ -514,6 +584,9 @@ impl<'a> Reader<'a> {
         let end = self.text_end(lines, i, list);
         let (Some(&l), Some(body)) = (lines.get(i), lines.get(i..end)) else { return end };
         if attrs.verbatim() {
+            if let Some(what) = attrs.verbatim_what(None, attrs.language.as_deref()) {
+                self.verbatim(body, what, ctx);
+            }
             return end;
         }
         let t = self.text(l);
@@ -557,11 +630,13 @@ impl<'a> Reader<'a> {
         if matches!(bare, "hardbreaks-option" | "hardbreaks") {
             self.hardbreaks = !name.starts_with('!') && !name.ends_with('!');
         }
-        if let Some(value) = value
-            && continued == 0
-            && translatable_attribute(bare)
-        {
-            self.line_part(l.start + value.start..l.start + value.end, Kind::Value, ctx);
+        if let Some(value) = value {
+            if continued == 0 && translatable_attribute(bare) {
+                self.line_part(l.start + value.start..l.start + value.end, Kind::Value, ctx);
+            } else if t.get(value).is_some_and(|v| v.chars().any(char::is_alphabetic)) {
+                // The whole entry: its name tells what the value is.
+                self.verbatim(lines.get(i..=i + continued).unwrap_or_default(), "Attribute entry".to_string(), ctx);
+            }
         }
         Some(i + continued + 1)
     }
@@ -646,13 +721,33 @@ impl<'a> Reader<'a> {
         self.push(Part::new(seg, kind, ctx));
     }
 
+    /// Adds text that is not translated as a rule (code, literal text, a line of markup), `what`
+    /// it is for the comment of the row: `lines` as they are, without the white space at their
+    /// ends and the blank lines around them.
+    fn verbatim(&mut self, lines: &[Line], what: String, ctx: &Ctx) {
+        let filled: Vec<Line> = lines.iter().copied().filter(|l| !self.text(*l).trim().is_empty()).collect();
+        let (Some(first), Some(last)) = (filled.first(), filled.last()) else { return };
+        let lines = lines.iter().copied().skip_while(|l| l.start < first.start).take_while(|l| l.start <= last.start);
+        let text = lines.map(|l| self.text(l)).collect::<Vec<_>>().join("\n");
+        if !text.chars().any(char::is_alphabetic) {
+            return;
+        }
+        // The lines after the first start with the prefix of the next line with text (a blank
+        // line in a quote has only `>`).
+        let lead = |l: &Line| self.src.get(line_start(self.src, l.start)..l.start).unwrap_or_default();
+        let prefix = match filled.get(1) {
+            Some(next) => lead(next).to_string(),
+            None => lead(first).chars().take_while(|&c| c.is_whitespace() || c == '>').collect(),
+        };
+        let seg = Segment { range: first.start..last.start + self.text(*last).len(), text, comment: Some(what), layout: Layout::Verbatim(prefix) };
+        self.push(Part::new(seg, Kind::Verbatim, ctx));
+    }
+
     fn push(&mut self, mut part: Part) {
         if std::mem::take(&mut self.skip_next) {
             return;
         }
-        if !self.comments.is_empty() {
-            part.seg.comment = Some(std::mem::take(&mut self.comments).join(" "));
-        }
+        part.seg.add_comments(&std::mem::take(&mut self.comments));
         self.out.push(part);
     }
 }
@@ -959,7 +1054,11 @@ fn end_spec(chunk: &str) -> Option<(usize, Option<char>)> {
 }
 
 fn render(part: &Part, tr: &str, newline: &str) -> String {
-    let Layout::Flow(flow) = &part.seg.layout else { return escape_separators(&single_line(part, tr), &part.seps) };
+    let flow = match &part.seg.layout {
+        Layout::Flow(flow) => flow,
+        Layout::Verbatim(prefix) => return doc::verbatim(&escape_separators(tr, &part.seps), prefix, newline),
+        Layout::Line | Layout::Cell => return escape_separators(&single_line(part, tr), &part.seps),
+    };
     let mut tr = escape_separators(tr, &part.seps);
     if !part.seps.is_empty() && ends_with_cell_spec(&tr) {
         tr.push_str(EMPTY);
@@ -1275,6 +1374,7 @@ ____
             [
                 "The Susi Manual",
                 "Contents",
+                ":url-repo: https://example.com/susi",
                 "The window shows the texts of the project, one row per text. It has a menu bar, a link:toolbar.html[toolbar] and a kbd:[Ctrl+S] shortcut.",
                 "Getting started",
                 "A block title",
@@ -1290,6 +1390,9 @@ ____
                 "Permanent storage for data.",
                 "Roses are red,\nviolets are blue.",
                 "First line\nsecond line",
+                "let s = \"code is not translated\";",
+                "println!(\"a source paragraph\");",
+                "An indented literal paragraph.",
                 "Susi the CAT",
                 "Column",
                 "Content",
@@ -1299,27 +1402,39 @@ ____
                 "`Ctrl+S`",
                 "Text for HTML.",
                 "Text for others.",
+                "include::chapter.adoc[]",
                 "image::screenshot.png[The main window]",
+                "image::diagram.svg[]",
                 "Second section",
                 "A quoted paragraph.",
                 "A verse line\nand another one",
             ]
         );
-        assert_eq!(segs[17].comment.as_deref(), Some("Name of the product"));
+        assert_eq!(segs[21].comment.as_deref(), Some("Name of the product"));
+        // Code, literal text and markup are not translated as a rule; the comment says what they
+        // are.
+        let verbatim: Vec<Option<&str>> = segs.iter().filter(|s| s.locked()).map(|s| s.comment.as_deref()).collect();
+        let what = ["Attribute entry", "Code block (rust)", "Code block", "Literal paragraph", "Include directive", "Image"];
+        assert_eq!(verbatim, what.map(Some));
         // The texts are the source between the ranges, apart from the joined lines.
         assert_eq!(&DOC[segs[0].range.clone()], "The Susi Manual");
-        assert_eq!(&DOC[segs[21].range.clone()], "Where the text comes from, a \\| b.");
-        assert!(matches!(&segs[2].layout, Layout::Flow(f) if f.prefix.is_empty() && f.column == 0 && f.width == Some(74)));
-        assert!(matches!(&segs[10].layout, Layout::Flow(f) if f.column == 2 && f.width == Some(27)));
-        assert!(matches!(&segs[15].layout, Layout::Flow(f) if f.hard_break == " +" && f.width.is_none()));
-        assert!(matches!(&segs[16].layout, Layout::Flow(f) if f.hard_break.is_empty() && f.width.is_none()));
-        assert_eq!((segs[0].layout.clone(), segs[4].layout.clone()), (Layout::Line, Layout::Line));
+        assert_eq!(&DOC[segs[25].range.clone()], "Where the text comes from, a \\| b.");
+        assert_eq!(&DOC[segs[20].range.clone()], "An indented literal paragraph.");
+        assert!(matches!(&segs[3].layout, Layout::Flow(f) if f.prefix.is_empty() && f.column == 0 && f.width == Some(74)));
+        assert!(matches!(&segs[11].layout, Layout::Flow(f) if f.column == 2 && f.width == Some(27)));
+        assert!(matches!(&segs[16].layout, Layout::Flow(f) if f.hard_break == " +" && f.width.is_none()));
+        assert!(matches!(&segs[17].layout, Layout::Flow(f) if f.hard_break.is_empty() && f.width.is_none()));
+        assert_eq!((segs[0].layout.clone(), segs[5].layout.clone()), (Layout::Line, Layout::Line));
+        assert_eq!(segs[20].layout, Layout::Verbatim("  ".into()));
     }
 
     #[test]
     fn tables_cells_and_specifiers() {
         let doc = "|===\n|A |B 2+|C\na|* item\n|D\nl|literal\n.2+^.^h|E|F\n|===\n\n[format=csv]\n|===\nG,H\n|===\n\n,===\nI,J\n,===\n";
-        assert_eq!(texts(doc), ["A", "B", "C", "item", "D", "E", "F"]);
+        assert_eq!(texts(doc), ["A", "B", "C", "item", "D", "literal", "E", "F", "G,H", "I,J"]);
+        // Literal cells and tables in CSV or DSV are not translated as a rule.
+        let verbatim: Vec<Option<String>> = segments(doc).into_iter().filter(Segment::locked).map(|s| s.comment).collect();
+        assert_eq!(verbatim, ["Literal cell", "CSV table", "CSV table"].map(|w| Some(w.to_string())));
         assert_eq!(cell_spec(""), Some(None));
         assert_eq!(cell_spec("2+a"), Some(Some('a')));
         assert_eq!(cell_spec(".3+^.^h"), Some(Some('h')));
@@ -1424,6 +1539,113 @@ Note: see foo:: bar
         assert_eq!(build(crlf.as_bytes(), &|_| None).unwrap(), crlf.as_bytes());
         let out = String::from_utf8(build(crlf.as_bytes(), &german).unwrap()).unwrap();
         assert_eq!(out, format!("\u{feff}{}", expected.replace('\n', "\r\n")));
+    }
+
+    #[test]
+    fn code_and_markup_are_written_as_they_are() {
+        let doc = "\
+:imagesdir: images/en
+:url-docs: https://example.com/a \\
+  /b
+
+[,ruby]
+----
+puts 'a'
+
+  indented
+----
+
+```js
+let a;
+```
+
+> ....
+> quoted literal
+>
+> text
+> ....
+
+  indented
+    literal paragraph
+
+[plantuml]
+....
+Alice -> Bob
+....
+
+[stem]
+++++
+sqrt(4) = 2
+++++
+
+////
+A comment block
+////
+
+// i18n:comment Localized screenshot
+image::screen.png[]
+
+video::intro.mp4[]
+toc::[]
+
+|===
+l|literal | text
+|===
+
+[format=tsv]
+|===
+a\tb
+|===
+
+:===
+x:y
+:===
+";
+        let segs = segments(doc);
+        let verbatim: Vec<(&str, Option<&str>)> = segs.iter().filter(|s| s.locked()).map(|s| (s.text.as_str(), s.comment.as_deref())).collect();
+        assert_eq!(
+            verbatim,
+            [
+                (":imagesdir: images/en", Some("Attribute entry")),
+                (":url-docs: https://example.com/a \\\n  /b", Some("Attribute entry")),
+                ("puts 'a'\n\n  indented", Some("Code block (ruby)")),
+                ("let a;", Some("Code block (js)")),
+                ("quoted literal\n\ntext", Some("Literal block")),
+                ("indented\n  literal paragraph", Some("Literal paragraph")),
+                ("Alice -> Bob", Some("Diagram (plantuml)")),
+                ("sqrt(4) = 2", Some("Formula")),
+                ("image::screen.png[]", Some("Image\nLocalized screenshot")),
+                ("video::intro.mp4[]", Some("Video")),
+                ("literal", Some("Literal cell")),
+                ("a\tb", Some("TSV table")),
+                ("x:y", Some("DSV table")),
+            ]
+        );
+        assert_eq!(segs.iter().filter(|s| !s.locked()).map(|s| s.text.as_str()).collect::<Vec<_>>(), ["text"]);
+        // A translation is written as it is, its lines after the first behind the prefix of the
+        // original; cell separators are escaped.
+        let de = |t: &str| {
+            Some(
+                match t {
+                    ":imagesdir: images/en" => ":imagesdir: images/de",
+                    "puts 'a'\n\n  indented" => "puts 'b'\n\n  eingerückt\n",
+                    "quoted literal\n\ntext" => "zitiert\n\nText",
+                    "indented\n  literal paragraph" => "eingerückt\n  Literal-Absatz",
+                    "literal" => "a | b",
+                    _ => return None,
+                }
+                .to_string(),
+            )
+        };
+        let expected = doc
+            .replace("images/en", "images/de")
+            .replace("puts 'a'\n\n  indented", "puts 'b'\n\n  eingerückt")
+            .replace("> quoted literal\n>\n> text", "> zitiert\n>\n> Text")
+            .replace("  indented\n    literal paragraph", "  eingerückt\n    Literal-Absatz")
+            .replace("l|literal |", "l|a \\| b |");
+        assert_eq!(String::from_utf8(build(doc.as_bytes(), &de).unwrap()).unwrap(), expected);
+        let crlf = doc.replace('\n', "\r\n");
+        assert_eq!(String::from_utf8(build(crlf.as_bytes(), &de).unwrap()).unwrap(), expected.replace('\n', "\r\n"));
     }
 
     #[test]

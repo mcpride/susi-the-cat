@@ -3,14 +3,19 @@
 //!
 //! A document format splits a text into [`Segment`]s, byte ranges of the original with the text a
 //! translator sees: headings, paragraphs, list items, table cells. Everything between them (block
-//! markup, code, front matter, blank lines) stays as it is: a localized document is a copy of the
-//! original with the translated segments put in their places ([`splice`]).
+//! markup, blank lines) stays as it is: a localized document is a copy of the original with the
+//! translated segments put in their places ([`splice`]).
 //!
+//! - Code, literal text, front matter and the like are segments too, written as they are
+//!   ([`Layout::Verbatim`]): their rows are marked "Do not translate" when the scan adds them, with
+//!   a comment that says what they are. A translator can still localize one of them (a link
+//!   target, a screenshot, a comment in code) by clearing the mark.
 //! - Row ids are the segment texts, as in gettext: moving or inserting a paragraph keeps the
-//!   translations of the others, and equal texts in a file share one row.
-//! - [`rekey`] hands the row of a text that disappeared on to a new text in the same place
-//!   (between the same unchanged neighbours): a changed paragraph keeps its translation, marked
-//!   *For review*, instead of becoming a new row.
+//!   translations of the others, and equal texts in a file share one row (a translated one, if
+//!   the text is also running text).
+//! - [`rekey`] hands the row of a text that disappeared on to a new text of the same kind in the
+//!   same place (between the same unchanged neighbours): a changed paragraph keeps its
+//!   translation, marked *For review*, instead of becoming a new row.
 //! - [`wrap`] breaks a translated paragraph into lines like the original: same width, same prefix
 //!   of the continuation lines (indentation, quote markers).
 //! - [`directive`]s in comments of the document skip a text or add a comment for the translator.
@@ -22,16 +27,36 @@ use super::ScannedString;
 use crate::model::Item;
 use crate::status::RowStatus;
 
-/// A translatable part of a document.
+/// A part of a document with a text for the translator.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Segment {
     /// Bytes of the document the segment replaces.
     pub range: Range<usize>,
     /// The text for the translator: the inline markup of the original with its lines joined.
     pub text: String,
-    /// Comment for the translator written in the document.
+    /// Comment for the translator: what a verbatim text is, and the comment written in the
+    /// document.
     pub comment: Option<String>,
     pub layout: Layout,
+}
+
+impl Segment {
+    /// Not translated as a rule: the row is marked "Do not translate" when it is added.
+    pub fn locked(&self) -> bool {
+        matches!(self.layout, Layout::Verbatim(_))
+    }
+
+    /// Adds the comments written in the document for the segment.
+    pub fn add_comments(&mut self, comments: &[String]) {
+        if comments.is_empty() {
+            return;
+        }
+        let written = comments.join(" ");
+        self.comment = Some(match self.comment.take() {
+            Some(what) => format!("{what}\n{written}"),
+            None => written,
+        });
+    }
 }
 
 /// How a translation is written into the place of a segment.
@@ -43,6 +68,10 @@ pub enum Layout {
     Cell,
     /// Running text (paragraph, list item) that may span lines.
     Flow(Flow),
+    /// Text that is not translated as a rule (code, literal text, markup): its lines are written as
+    /// they are, those after the first behind the prefix of the original (indentation, quote
+    /// markers).
+    Verbatim(String),
 }
 
 /// Line layout of running text in the original.
@@ -81,22 +110,28 @@ pub fn directive(body: &str) -> Option<Directive> {
 }
 
 /// The rows of a document: one per distinct segment text, in the order of the document. A row
-/// gets the first comment written for its text.
+/// gets the first comment written for its text; it is translated as a rule if the text is running
+/// text anywhere in the document.
 pub fn scanned(segments: &[Segment]) -> Vec<ScannedString> {
     let mut out: Vec<ScannedString> = Vec::new();
     let mut index: HashMap<&str, usize> = HashMap::new();
     for s in segments {
+        let locked = s.locked();
         match index.get(s.text.as_str()) {
             Some(&i) => {
-                if let Some(row) = out.get_mut(i)
-                    && row.comment.is_none()
-                {
+                let Some(row) = out.get_mut(i) else { continue };
+                // What the code block is does not fit the running text.
+                if row.locked && !locked {
+                    row.locked = false;
+                    row.comment = None;
+                }
+                if row.comment.is_none() && row.locked == locked {
                     row.comment.clone_from(&s.comment);
                 }
             }
             None => {
                 index.insert(&s.text, out.len());
-                out.push(ScannedString { id: s.text.clone(), text: s.text.clone(), comment: s.comment.clone() });
+                out.push(ScannedString { id: s.text.clone(), text: s.text.clone(), comment: s.comment.clone(), locked });
             }
         }
     }
@@ -163,6 +198,20 @@ pub fn wrap(text: &str, flow: &Flow, newline: &str, breaks: &[usize], starts_blo
     out
 }
 
+/// Writes verbatim text: its lines as they are, those after the first behind `prefix` (without
+/// the white space at its end before an empty line).
+pub fn verbatim(text: &str, prefix: &str, newline: &str) -> String {
+    let mut out = String::with_capacity(text.len() + text.len() / 8);
+    for (k, line) in text.split('\n').enumerate() {
+        if k > 0 {
+            out.push_str(newline);
+            out.push_str(if line.is_empty() { prefix.trim_end() } else { prefix });
+        }
+        out.push_str(line);
+    }
+    out
+}
+
 /// Ids of the rows that are unchanged (scanned again) and stand around a gap.
 type Gap<'a> = (Option<&'a str>, Option<&'a str>);
 
@@ -170,8 +219,12 @@ type Gap<'a> = (Option<&'a str>, Option<&'a str>);
 /// merged: a row that was in use and is no longer scanned takes the id of a new text with the
 /// same unchanged neighbours, so the merge sees a changed original (row *Changed*, translations
 /// *For review*). Several changes between the same neighbours are paired in order when their
-/// numbers match, otherwise by similar wording. Returns the number of rows taken over.
+/// numbers match, otherwise by similar wording. Only texts of one kind are paired, so the
+/// translation of a paragraph never ends up in a code block: verbatim texts with the rows of such
+/// texts (marked "Do not translate", with the comment of the scan), other texts with the other
+/// rows. Returns the number of rows taken over.
 pub fn rekey(items: &mut [Item], scanned: &[ScannedString]) -> usize {
+    let verbatim_texts: HashSet<&str> = scanned.iter().filter(|s| s.locked).map(|s| s.id.as_str()).collect();
     let mut seen = HashSet::new();
     let scanned: Vec<&str> = scanned.iter().map(|s| s.id.as_str()).filter(|id| seen.insert(*id)).collect();
     let rows: Vec<(usize, String, RowStatus)> = items
@@ -179,6 +232,14 @@ pub fn rekey(items: &mut [Item], scanned: &[ScannedString]) -> usize {
         .enumerate()
         .filter_map(|(i, item)| match item {
             Item::Row(r) => Some((i, r.id().to_string(), r.status())),
+            _ => None,
+        })
+        .collect();
+    let verbatim_rows: HashSet<usize> = items
+        .iter()
+        .enumerate()
+        .filter_map(|(i, item)| match item {
+            Item::Row(r) if r.locked() && r.attrs.get("notereadonly").is_some() => Some(i),
             _ => None,
         })
         .collect();
@@ -192,11 +253,15 @@ pub fn rekey(items: &mut [Item], scanned: &[ScannedString]) -> usize {
     let mut renames: Vec<(usize, String)> = Vec::new();
     for (gap, new) in &added {
         let Some(old) = vanished.get(gap) else { continue };
-        let old_texts: Vec<&str> = old.iter().map(|&(id, _)| id).collect();
-        let new_texts: Vec<&str> = new.iter().map(|&(id, _)| id).collect();
-        for (o, n) in pair(&old_texts, &new_texts) {
-            if let (Some(&(_, item)), Some(&(id, _))) = (old.get(o), new.get(n)) {
-                renames.push((item, id.to_string()));
+        for verbatim in [false, true] {
+            let old: Vec<(&str, usize)> = old.iter().copied().filter(|(_, item)| verbatim_rows.contains(item) == verbatim).collect();
+            let new: Vec<(&str, usize)> = new.iter().copied().filter(|(id, _)| verbatim_texts.contains(id) == verbatim).collect();
+            let old_texts: Vec<&str> = old.iter().map(|&(id, _)| id).collect();
+            let new_texts: Vec<&str> = new.iter().map(|&(id, _)| id).collect();
+            for (o, n) in pair(&old_texts, &new_texts) {
+                if let (Some(&(_, item)), Some(&(id, _))) = (old.get(o), new.get(n)) {
+                    renames.push((item, id.to_string()));
+                }
             }
         }
     }
@@ -302,6 +367,22 @@ mod tests {
         let s = scanned(&segs);
         assert_eq!(s.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), ["A", "B"]);
         assert_eq!(s[0].comment.as_deref(), Some("second"));
+        // Code that is also running text is translated, without the comment of the code.
+        let code = Segment { comment: Some("Code block".into()), layout: Layout::Verbatim(String::new()), ..seg("A") };
+        let s = scanned(&[code.clone(), seg("A"), code.clone(), Segment { text: "x()".into(), ..code }]);
+        assert_eq!(
+            s.iter().map(|s| (s.id.as_str(), s.comment.as_deref(), s.locked)).collect::<Vec<_>>(),
+            [("A", None, false), ("x()", Some("Code block"), true)]
+        );
+    }
+
+    #[test]
+    fn verbatim_lines_get_the_prefix() {
+        assert_eq!(verbatim("a\n\n  b", "> ", "\r\n"), "a\r\n>\r\n>   b");
+        assert_eq!(verbatim("a", "    ", "\n"), "a");
+        let mut s = Segment { comment: Some("Code block".into()), ..seg("x") };
+        s.add_comments(&["Keep".into(), "it.".into()]);
+        assert_eq!(s.comment.as_deref(), Some("Code block\nKeep it."));
     }
 
     #[test]
@@ -348,5 +429,25 @@ mod tests {
         assert_eq!(rekey(&mut items, &scan(&["A", "New", "B"])), 0);
         let mut items = rows(&["A", "B"]);
         assert_eq!(rekey(&mut items, &scan(&["B", "A"])), 0);
+    }
+
+    #[test]
+    fn rekey_pairs_texts_of_one_kind() {
+        // A paragraph replaced by code, and code by a paragraph: no row is taken over.
+        let mut items = rows(&["A", "Para", "B", "let x = 1;", "C"]);
+        if let Some(Item::Row(r)) = items.get_mut(3) {
+            r.set_locked(true);
+            r.attrs.set("notereadonly", "1");
+        }
+        let code = |t: &str| Segment { comment: Some("Code block".into()), layout: Layout::Verbatim(String::new()), ..seg(t) };
+        let new = scanned(&[seg("A"), code("let y = 2;"), seg("B"), seg("New paragraph"), seg("C")]);
+        assert_eq!(rekey(&mut items, &new), 0);
+        // Changed code keeps its row, and so does a paragraph a translator marked "Do not translate".
+        if let Some(Item::Row(r)) = items.get_mut(1) {
+            r.set_locked(true);
+        }
+        let new = scanned(&[seg("A"), seg("Para 2"), seg("B"), code("let x = 2;"), seg("C")]);
+        assert_eq!(rekey(&mut items, &new), 2);
+        assert_eq!(ids(&items), ["A", "Para 2", "B", "let x = 2;", "C"]);
     }
 }

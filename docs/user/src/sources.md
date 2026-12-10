@@ -28,6 +28,12 @@ AsciiDoc documents work the same way. Keep the AsciiDoc of the original: `_itali
 translation is a hard line break in the document, as ` +` at the end of a line in the original.
 Susi writes the paragraph in the line style of the original, for example one sentence per line.
 
+Code blocks, front matter, `include::` lines and similar parts of a document are rows too, marked
+*Do not translate*. The row comment says what they are, for example *Code block (sh)*. To localize
+one of them anyway, for example a link to a page in the target language or a localized screenshot,
+switch *Do not translate* off and translate the row: Susi writes the translation exactly as it is,
+with its line breaks and indentation.
+
 ## Adding a source
 
 1. Choose *Project › Add source…* (toolbar: <span class="icon plus"></span> Source) and select one or more files.

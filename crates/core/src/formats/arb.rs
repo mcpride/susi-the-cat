@@ -36,7 +36,7 @@ pub fn scan(bytes: &[u8]) -> Result<Vec<ScannedString>> {
                 .map(str::trim)
                 .filter(|d| !d.is_empty())
                 .map(str::to_string);
-            Some(ScannedString { id: k.clone(), text: text.to_string(), comment })
+            Some(ScannedString { id: k.clone(), text: text.to_string(), comment, locked: false })
         })
         .collect())
 }

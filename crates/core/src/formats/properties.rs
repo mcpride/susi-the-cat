@@ -248,7 +248,7 @@ pub fn scan(bytes: &[u8]) -> Result<Vec<ScannedString>> {
         if e.key.is_empty() || e.value.is_empty() {
             continue;
         }
-        let s = ScannedString { id: e.key, text: e.value, comment: (!note.is_empty()).then_some(note) };
+        let s = ScannedString { id: e.key, text: e.value, comment: (!note.is_empty()).then_some(note), locked: false };
         match index.get(&s.id).and_then(|&i| out.get_mut(i)) {
             Some(slot) => {
                 let comment = s.comment.or_else(|| slot.comment.take());

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261209173628" scan="37" scanned="20261209173412">
+<document created="20261123194613" version="4.0.374" date="20261210160119" scan="38" scanned="20261210160031">
   <lang id="en"/>
   <lang id="de"/>
   <source class="TMarkdownSource" name="src\*.md" original="en" dialect="mdbook">
@@ -2820,6 +2820,10 @@
       <row id="AsciiDoc documents work the same way. Keep the AsciiDoc of the original: `_italic_`, `*bold*`, `` `code` ``, links `link:page.html[text]` and attributes such as `{product}`. A line break in a translation is a hard line break in the document, as ` +` at the end of a line in the original. Susi writes the paragraph in the line style of the original, for example one sentence per line." state="0" created="20261209173412">
         <native>AsciiDoc documents work the same way. Keep the AsciiDoc of the original: `_italic_`, `*bold*`, `` `code` ``, links `link:page.html[text]` and attributes such as `{product}`. A line break in a translation is a hard line break in the document, as ` +` at the end of a line in the original. Susi writes the paragraph in the line style of the original, for example one sentence per line.</native>
         <lang id="de" date="20261209173628" status="3">AsciiDoc-Dokumente funktionieren genauso. Übernehmen Sie das AsciiDoc des Originals: `_kursiv_`, `*fett*`, `` `Code` ``, Links `link:page.html[Text]` und Attribute wie `{product}`. Ein Zeilenumbruch in einer Übersetzung ist ein harter Zeilenumbruch im Dokument, wie ` +` am Ende einer Zeile im Original. Susi schreibt den Absatz im Zeilenstil des Originals, zum Beispiel einen Satz pro Zeile.</lang>
+      </row>
+      <row id="Code blocks, front matter, `include::` lines and similar parts of a document are rows too, marked *Do not translate*. The row comment says what they are, for example *Code block (sh)*. To localize one of them anyway, for example a link to a page in the target language or a localized screenshot, switch *Do not translate* off and translate the row: Susi writes the translation exactly as it is, with its line breaks and indentation." state="0" created="20261210160031">
+        <native>Code blocks, front matter, `include::` lines and similar parts of a document are rows too, marked *Do not translate*. The row comment says what they are, for example *Code block (sh)*. To localize one of them anyway, for example a link to a page in the target language or a localized screenshot, switch *Do not translate* off and translate the row: Susi writes the translation exactly as it is, with its line breaks and indentation.</native>
+        <lang id="de" date="20261210160119" status="3">Codeblöcke, Front Matter, `include::`-Anweisungen und ähnliche Teile eines Dokuments sind ebenfalls Zeilen, markiert mit *Nicht übersetzen*. Der Zeilenkommentar sagt, was sie sind, zum Beispiel *Code block (sh)*. Um eine davon trotzdem zu lokalisieren, etwa einen Link auf eine Seite in der Zielsprache oder einen lokalisierten Screenshot, schalten Sie *Nicht übersetzen* aus und übersetzen die Zeile: Susi schreibt die Übersetzung genau so, wie sie ist, mit ihren Zeilenumbrüchen und Einrückungen.</lang>
       </row>
       <row id="Adding a source" created="20261209133500">
         <native>Adding a source</native>

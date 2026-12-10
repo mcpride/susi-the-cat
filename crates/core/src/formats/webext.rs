@@ -37,7 +37,7 @@ pub fn scan(bytes: &[u8]) -> Result<Vec<ScannedString>> {
     Ok(m.iter()
         .filter_map(|(k, v)| {
             let comment = v.get("description").and_then(Value::as_str).map(str::trim).filter(|d| !d.is_empty()).map(str::to_string);
-            Some(ScannedString { id: k.clone(), text: message(v)?.to_string(), comment })
+            Some(ScannedString { id: k.clone(), text: message(v)?.to_string(), comment, locked: false })
         })
         .collect())
 }

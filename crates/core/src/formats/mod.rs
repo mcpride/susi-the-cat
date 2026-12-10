@@ -57,6 +57,8 @@ pub struct ScannedString {
     pub text: String,
     /// Developer comment from the file (RESX `<comment>`), if any.
     pub comment: Option<String>,
+    /// Not translated as a rule (code in a document): a new row is marked "Do not translate".
+    pub locked: bool,
 }
 
 /// Decides what is written for one item into a localized file.

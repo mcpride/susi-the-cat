@@ -251,6 +251,8 @@ pub fn merge_rows(items: &mut Vec<Item>, scanned: &[ScannedString]) -> ScanRepor
                 row.set_status(RowStatus::New);
                 row.attrs.set("created", stamp.clone());
                 set_dev_comment(&mut row, s.comment.as_deref());
+                // Only new rows: whether a row is translated after all is the translator's choice.
+                row.set_locked(s.locked);
                 let at = match cursor {
                     Some(c) => c + 1,
                     None => items.iter().position(|i| matches!(i, Item::Row(_) | Item::Node(_))).unwrap_or(items.len()),
@@ -811,7 +813,7 @@ mod tests {
     use super::*;
 
     fn scanned(pairs: &[(&str, &str)]) -> Vec<ScannedString> {
-        pairs.iter().map(|(i, t)| ScannedString { id: (*i).into(), text: (*t).into(), comment: None }).collect()
+        pairs.iter().map(|(i, t)| ScannedString { id: (*i).into(), text: (*t).into(), comment: None, locked: false }).collect()
     }
 
     #[test]

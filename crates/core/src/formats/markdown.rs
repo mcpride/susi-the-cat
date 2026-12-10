@@ -5,9 +5,12 @@
 //!   lists. A segment is the inline Markdown of the original (`**bold**`, `` `code` ``,
 //!   `[link](page.md)`, `<span …>`) with its lines joined; hard line breaks are line breaks of the
 //!   text. Row ids are the texts (see [`super::doc`]).
-//! - Not translated: code blocks, HTML blocks, front matter, link reference definitions, texts
-//!   without letters (only icons, numbers or punctuation) and, in mdBook, lines such as
-//!   `{{#include …}}`. Inline code is part of the text (key names such as `Ctrl+S` are localized).
+//! - Not translated as a rule, but rows marked "Do not translate" whose text is written as it is
+//!   (see [`super::doc`]): code blocks, HTML blocks, front matter, link reference definitions and,
+//!   in mdBook, lines such as `{{#include …}}`. The comment of the row says what the text is.
+//! - Left out: texts without letters (only icons, numbers or punctuation) and HTML blocks without
+//!   text, link or picture (`</div>`, comments). Inline code is part of the text (key names such
+//!   as `Ctrl+S` are localized).
 //! - Directives of mdbook-i18n-helpers: `<!-- i18n:skip -->` skips the next text,
 //!   `<!-- i18n:comment … -->` is a comment for the translator of the next text.
 //! - Building copies the original and puts the translations in place of the segments; everything
@@ -20,7 +23,7 @@
 use std::ops::Range;
 use std::path::Path;
 
-use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
+use pulldown_cmark::{CodeBlockKind, Event, MetadataBlockKind, Options, Parser, Tag, TagEnd};
 
 use super::ScannedString;
 use super::doc::{self, Directive, Flow, Layout, Segment};
@@ -115,7 +118,8 @@ pub fn build(original: &[u8], dialect: Dialect, translate: &dyn Fn(&str) -> Opti
         .into_iter()
         .filter_map(|seg| {
             let tr = translate(&seg.text)?.replace("\r\n", "\n");
-            let tr = tr.trim();
+            // The indentation of code is part of it.
+            let tr = if seg.locked() { tr.trim_end() } else { tr.trim() };
             (!tr.is_empty() && tr != seg.text).then(|| (seg.range.clone(), render(&seg, tr, newline)))
         })
         .collect();
@@ -129,12 +133,20 @@ pub fn build(original: &[u8], dialect: Dialect, translate: &dyn Fn(&str) -> Opti
 
 /// The translatable segments of a document, in document order.
 pub fn segments(text: &str, dialect: Dialect) -> Vec<Segment> {
-    let mut w = Walker { src: text, dialect, out: Vec::new(), run: Vec::new(), blocks: Vec::new(), hidden: 0, skip_next: false, comments: Vec::new() };
-    for (event, range) in Parser::new_ext(text, dialect.options()).into_offset_iter() {
+    let mut w = Walker { src: text, dialect, out: Vec::new(), run: Vec::new(), blocks: Vec::new(), verbatim: None, skip_next: false, comments: Vec::new() };
+    let mut events = Parser::new_ext(text, dialect.options()).into_offset_iter();
+    for (event, range) in events.by_ref() {
         w.event(event, range);
     }
     w.flush();
-    w.out
+    // Link reference definitions are no events: they join the segments in their places.
+    let definitions: Vec<Segment> = events.reference_definitions().iter().filter_map(|(_, d)| definition(text, d.span.clone())).collect();
+    let mut out = w.out;
+    if !definitions.is_empty() {
+        out.extend(definitions);
+        out.sort_by_key(|s| s.range.start);
+    }
+    out
 }
 
 /// Kind of the block a segment is in.
@@ -153,17 +165,26 @@ struct Walker<'a> {
     run: Vec<(Event<'a>, Range<usize>)>,
     /// The enclosing blocks.
     blocks: Vec<Block>,
-    /// Depth in blocks whose content is not translated (code, HTML, front matter).
-    hidden: usize,
+    /// The block being read whose content is a verbatim segment (code, HTML, front matter).
+    verbatim: Option<Verbatim>,
     /// `<!-- i18n:skip -->`: the next run is not translated.
     skip_next: bool,
     /// `<!-- i18n:comment … -->` for the next segment.
     comments: Vec<String>,
 }
 
+/// A block whose content is a verbatim segment.
+struct Verbatim {
+    /// What the content is, for the comment of the row.
+    what: String,
+    /// The content in the source: the lines without their prefixes.
+    pieces: Vec<Range<usize>>,
+    html: bool,
+}
+
 impl<'a> Walker<'a> {
     fn event(&mut self, event: Event<'a>, range: Range<usize>) {
-        if self.hidden == 0 && is_inline(&event) {
+        if self.verbatim.is_none() && is_inline(&event) {
             if let Event::InlineHtml(html) = &event
                 && let Some(d) = directive(html)
             {
@@ -177,8 +198,8 @@ impl<'a> Walker<'a> {
         self.flush();
         match event {
             Event::Start(tag) => {
-                if matches!(tag, Tag::CodeBlock(_) | Tag::HtmlBlock | Tag::MetadataBlock(_)) {
-                    self.hidden += 1;
+                if let Some(what) = verbatim_block(&tag) {
+                    self.verbatim = Some(Verbatim { what, pieces: Vec::new(), html: matches!(tag, Tag::HtmlBlock) });
                 }
                 self.blocks.push(match tag {
                     Tag::Heading { .. } => Block::Heading,
@@ -188,17 +209,35 @@ impl<'a> Walker<'a> {
             }
             Event::End(end) => {
                 if matches!(end, TagEnd::CodeBlock | TagEnd::HtmlBlock | TagEnd::MetadataBlock(_)) {
-                    self.hidden = self.hidden.saturating_sub(1);
+                    self.end_verbatim();
                 }
                 self.blocks.pop();
             }
             Event::Html(html) => {
                 if let Some(d) = directive(&html) {
                     self.apply(d);
+                } else if let Some(v) = &mut self.verbatim {
+                    v.pieces.push(range);
+                }
+            }
+            Event::Text(_) => {
+                if let Some(v) = &mut self.verbatim {
+                    v.pieces.push(range);
                 }
             }
             _ => {}
         }
+    }
+
+    /// Adds the content of the verbatim block that ends; an HTML block only if it has something
+    /// to localize (and is not a comment with a directive).
+    fn end_verbatim(&mut self) {
+        let Some(v) = self.verbatim.take() else { return };
+        let Some(seg) = verbatim_segment(self.src, &v.pieces, v.what) else { return };
+        if (v.html && !html_content(&seg.text)) || std::mem::take(&mut self.skip_next) {
+            return;
+        }
+        self.push(seg);
     }
 
     fn apply(&mut self, d: Directive) {
@@ -217,13 +256,102 @@ impl<'a> Walker<'a> {
             return;
         }
         let block = self.blocks.last().copied().unwrap_or(Block::Other);
-        if let Some(mut seg) = segment(self.src, &run, block, self.dialect) {
-            if !self.comments.is_empty() {
-                seg.comment = Some(std::mem::take(&mut self.comments).join(" "));
-            }
-            self.out.push(seg);
+        if let Some(seg) = segment(self.src, &run, block, self.dialect) {
+            self.push(seg);
         }
     }
+
+    fn push(&mut self, mut seg: Segment) {
+        seg.add_comments(&std::mem::take(&mut self.comments));
+        self.out.push(seg);
+    }
+}
+
+/// What the content of a block is, if it is a verbatim segment.
+fn verbatim_block(tag: &Tag<'_>) -> Option<String> {
+    Some(match tag {
+        Tag::CodeBlock(CodeBlockKind::Fenced(info)) => {
+            // `rust,ignore`, `sh title="…"`, `{.python}`
+            match info.split([',', ' ', '\t', '{']).next().unwrap_or_default() {
+                "" => "Code block".to_string(),
+                lang => format!("Code block ({lang})"),
+            }
+        }
+        Tag::CodeBlock(CodeBlockKind::Indented) => "Code block".to_string(),
+        Tag::HtmlBlock => "HTML block".to_string(),
+        Tag::MetadataBlock(MetadataBlockKind::YamlStyle) => "Front matter (YAML)".to_string(),
+        Tag::MetadataBlock(MetadataBlockKind::PlusesStyle) => "Front matter (TOML)".to_string(),
+        _ => return None,
+    })
+}
+
+/// A verbatim segment of `pieces`, the content of a block in the source without the prefixes of
+/// its lines; `None` if it has no letters.
+fn verbatim_segment(src: &str, pieces: &[Range<usize>], what: String) -> Option<Segment> {
+    let piece = |r: &Range<usize>| src.get(r.clone()).unwrap_or_default();
+    let last = pieces.iter().rposition(|r| !piece(r).trim().is_empty())?;
+    let first = pieces.first()?;
+    let end = pieces.get(last).map(|r| r.start + piece(r).trim_end().len())?;
+    let text = pieces.get(..=last)?.iter().map(piece).collect::<String>().replace("\r\n", "\n");
+    let text = text.trim_end();
+    if !text.chars().any(char::is_alphabetic) {
+        return None;
+    }
+    // The prefix of the lines after the first: what stands between two pieces (a `\r` there
+    // belongs to the line end), or the indentation and quote markers before the first.
+    let between = pieces.windows(2).find_map(|w| match w {
+        [a, b] => src.get(a.end..b.start).and_then(|g| g.rsplit('\n').next()).map(|p| p.trim_start_matches('\r')).filter(|p| !p.is_empty()),
+        _ => None,
+    });
+    let prefix = match between {
+        Some(p) => p.to_string(),
+        None => lead_prefix(src.get(line_start(src, first.start)..first.start).unwrap_or_default()),
+    };
+    Some(Segment { range: first.start..end, text: text.to_string(), comment: Some(what), layout: Layout::Verbatim(prefix) })
+}
+
+/// A link reference definition (`[label]: https://… "Title"`) as a verbatim segment.
+fn definition(src: &str, span: Range<usize>) -> Option<Segment> {
+    let prefix = lead_prefix(src.get(line_start(src, span.start)..span.start)?);
+    let mut pieces = Vec::new();
+    let mut at = span.start;
+    for line in src.get(span)?.split_inclusive('\n') {
+        let content = if pieces.is_empty() {
+            line
+        } else {
+            line.strip_prefix(prefix.as_str()).or_else(|| line.strip_prefix(prefix.trim_end())).unwrap_or_else(|| line.trim_start_matches([' ', '\t']))
+        };
+        pieces.push(at + line.len() - content.len()..at + line.len());
+        at += line.len();
+    }
+    verbatim_segment(src, &pieces, "Link reference definition".to_string())
+}
+
+/// The prefix of the next lines from the start of the first one: list markers become spaces,
+/// indentation and quote markers stay.
+fn lead_prefix(lead: &str) -> String {
+    lead.chars().map(|c| if c == '>' || c.is_whitespace() { c } else { ' ' }).collect()
+}
+
+/// Whether HTML has something to localize: text outside tags and comments, or a text or link
+/// attribute (`alt`, `title`, `src`, `href`).
+fn html_content(html: &str) -> bool {
+    let letters = |s: &str| s.chars().any(char::is_alphabetic);
+    let mut rest = html;
+    while let Some(lt) = rest.find('<') {
+        if rest.get(..lt).is_some_and(letters) {
+            return true;
+        }
+        let tag = rest.get(lt..).unwrap_or_default();
+        let close = if tag.starts_with("<!--") { "-->" } else { ">" };
+        let Some(end) = tag.find(close) else { return letters(tag) };
+        let attribute = |a: &str| ["alt=", "title=", "src=", "href="].iter().any(|n| a.get(..n.len()).is_some_and(|p| p.eq_ignore_ascii_case(n)));
+        if close == ">" && tag.get(..end).unwrap_or_default().split_whitespace().any(attribute) {
+            return true;
+        }
+        rest = tag.get(end + close.len()..).unwrap_or_default();
+    }
+    letters(rest)
 }
 
 fn is_inline(e: &Event<'_>) -> bool {
@@ -281,7 +409,8 @@ fn segment(src: &str, run: &[(Event<'_>, Range<usize>)], block: Block, dialect: 
     let end = end - (text.len() - text.trim_end().len());
     let text = text.trim().to_string();
     if dialect == Dialect::MdBook && text.starts_with("{{#") && text.ends_with("}}") {
-        return None;
+        let layout = Layout::Verbatim(flow(src, start, end, &breaks).prefix);
+        return Some(Segment { range: start..end, text, comment: Some("mdBook directive".to_string()), layout });
     }
     let layout = match block {
         Block::Heading => Layout::Line,
@@ -317,8 +446,7 @@ fn flow(src: &str, start: usize, end: usize, breaks: &[LineBreak<'_>]) -> Flow {
     let lead = src.get(first..start).unwrap_or_default();
     let prefix = match breaks.first() {
         Some(b) => src.get(line_start(src, b.next)..b.next).unwrap_or_default().to_string(),
-        // List markers become spaces, quote markers stay.
-        None => lead.chars().map(|c| if c == '>' || c.is_whitespace() { c } else { ' ' }).collect(),
+        None => lead_prefix(lead),
     };
     let last = src.get(end..).and_then(|s| s.find('\n')).map_or(src.len(), |p| end + p);
     let width = breaks.iter().any(|b| !b.hard).then(|| src.get(first..last).unwrap_or_default().lines().map(|l| l.trim_end().chars().count()).max()).flatten();
@@ -334,6 +462,7 @@ fn render(seg: &Segment, tr: &str, newline: &str) -> String {
             let tr = if starts_block(tr) && !starts_block(&seg.text) { escape_start(tr) } else { tr.to_string() };
             doc::wrap(&tr, flow, newline, &break_points(&tr), &starts_block)
         }
+        Layout::Verbatim(prefix) => doc::verbatim(tr, prefix, newline),
     }
 }
 
@@ -562,10 +691,16 @@ HTML blocks stay as they are.
                 "Context",
                 "Where the text comes from, a \\| b.",
                 "`Ctrl+S`",
+                "let s = \"code is not translated\";",
                 "Susi the CAT",
+                "<div class=\"note\">\nHTML blocks stay as they are.\n</div>",
+                "[toolbar]: toolbar.md \"Reference definitions stay\"",
             ]
         );
-        assert_eq!(segs[10].comment.as_deref(), Some("Name of the product"));
+        assert_eq!(segs[11].comment.as_deref(), Some("Name of the product"));
+        // Code and markup are not translated as a rule; the comment says what they are.
+        let verbatim: Vec<Option<&str>> = segs.iter().filter(|s| s.locked()).map(|s| s.comment.as_deref()).collect();
+        assert_eq!(verbatim, [Some("Code block (rust)"), Some("HTML block"), Some("Link reference definition")]);
         // The texts are the source between the ranges, apart from the joined lines.
         assert_eq!(&DOC[segs[0].range.clone()], "The *main* window");
         assert_eq!(&DOC[segs[8].range.clone()], "Where the text comes from, a \\| b.");
@@ -577,15 +712,18 @@ HTML blocks stay as they are.
 
     #[test]
     fn dialects() {
-        // GFM skips front matter; mdBook knows heading attributes and skips its directives.
+        // GFM knows front matter, mdBook heading attributes and its directives: both are not
+        // translated as a rule.
         let gfm = texts(DOC, Dialect::Gfm);
         assert_eq!(gfm.first().map(String::as_str), Some("The *main* window {#main}"));
+        let locked = |doc: &str, d: Dialect| segments(doc, d).into_iter().map(|s| (s.locked(), s.text)).collect::<Vec<_>>();
         let front = "---\ntitle: Front matter\n---\n# Head\n";
-        assert_eq!(texts(front, Dialect::Gfm), ["Head"]);
-        assert_eq!(texts(front, Dialect::MdBook), ["title: Front matter", "Head"]);
+        assert_eq!(locked(front, Dialect::Gfm), [(true, "title: Front matter".into()), (false, "Head".into())]);
+        assert_eq!(locked(front, Dialect::MdBook), [(false, "title: Front matter".into()), (false, "Head".into())]);
+        assert_eq!(segments(front, Dialect::Gfm)[0].comment.as_deref(), Some("Front matter (YAML)"));
         let book = "{{#include intro.md}}\n\nText.\n";
-        assert_eq!(texts(book, Dialect::MdBook), ["Text."]);
-        assert_eq!(texts(book, Dialect::Gfm), ["{{#include intro.md}}", "Text."]);
+        assert_eq!(locked(book, Dialect::MdBook), [(true, "{{#include intro.md}}".into()), (false, "Text.".into())]);
+        assert_eq!(locked(book, Dialect::Gfm), [(false, "{{#include intro.md}}".into()), (false, "Text.".into())]);
         // CommonMark knows no tables.
         assert_eq!(texts("| a | b |\n|---|---|\n| c | d |\n", Dialect::CommonMark), ["| a | b | |---|---| | c | d |"]);
         let mut a = Attrs::new();
@@ -663,6 +801,76 @@ Text, damit umbrochen wird.
         assert_eq!(build(crlf.as_bytes(), Dialect::MdBook, &|_| None).unwrap(), crlf.as_bytes());
         let out = String::from_utf8(build(crlf.as_bytes(), Dialect::MdBook, &german).unwrap()).unwrap();
         assert_eq!(out, format!("\u{feff}{}", expected.replace('\n', "\r\n")));
+    }
+
+    #[test]
+    fn code_and_markup_are_written_as_they_are() {
+        let doc = "\
+- Item
+
+  ```sh title=\"x\"
+  echo \"a\"
+
+    indented
+  ```
+
+> ```
+> quoted code
+> ```
+
+    indented code
+\tsecond line
+
+<!-- i18n:comment Keep the URL -->
+<div align=\"center\">
+  <img src=\"logo.png\">
+</div>
+
+</details>
+
+<!-- i18n:skip -->
+```
+skipped code
+```
+
+> [link]:
+> https://example.com/en
+";
+        let segs = segments(doc, Dialect::Gfm);
+        let verbatim: Vec<(&str, Option<&str>)> = segs.iter().filter(|s| s.locked()).map(|s| (s.text.as_str(), s.comment.as_deref())).collect();
+        assert_eq!(
+            verbatim,
+            [
+                ("echo \"a\"\n\n  indented", Some("Code block (sh)")),
+                ("quoted code", Some("Code block")),
+                ("indented code\nsecond line", Some("Code block")),
+                ("<div align=\"center\">\n  <img src=\"logo.png\">\n</div>", Some("HTML block\nKeep the URL")),
+                ("[link]:\nhttps://example.com/en", Some("Link reference definition")),
+            ]
+        );
+        // A translation is written as it is, its lines after the first behind the prefix of the
+        // original.
+        let de = |t: &str| {
+            Some(
+                match t {
+                    "echo \"a\"\n\n  indented" => "echo \"b\"\n\n  eingerückt\n",
+                    "quoted code" => "zitierter\nCode",
+                    "indented code\nsecond line" => "Code\n\nmit Leerzeile",
+                    "[link]:\nhttps://example.com/en" => "[link]:\nhttps://example.com/de",
+                    _ => return None,
+                }
+                .to_string(),
+            )
+        };
+        let expected = doc
+            .replace("  echo \"a\"\n\n    indented", "  echo \"b\"\n\n    eingerückt")
+            .replace("> quoted code", "> zitierter\n> Code")
+            .replace("    indented code\n\tsecond line", "    Code\n\n\tmit Leerzeile")
+            .replace("example.com/en", "example.com/de");
+        assert_eq!(String::from_utf8(build(doc.as_bytes(), Dialect::Gfm, &de).unwrap()).unwrap(), expected);
+        let crlf = doc.replace('\n', "\r\n");
+        assert_eq!(String::from_utf8(build(crlf.as_bytes(), Dialect::Gfm, &de).unwrap()).unwrap(), expected.replace('\n', "\r\n"));
+        assert!(html_content("<p>Text</p>") && html_content("<a\nhref=\"x\">") && !html_content("<div class=\"a\">\n<!-- Note -->\n</div>"));
     }
 
     #[test]
