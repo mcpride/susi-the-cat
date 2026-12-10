@@ -33,7 +33,7 @@ fn walk(v: &Value, path: &str, out: &mut Vec<ScannedString>, depth: usize) -> Re
         return Err(Error::Json("nesting too deep".into()));
     }
     match v {
-        Value::String(s) => out.push(ScannedString { id: path.to_string(), text: s.clone(), comment: None }),
+        Value::String(s) => out.push(ScannedString { id: path.to_string(), text: s.clone(), comment: None, locked: false }),
         Value::Object(m) => {
             for (k, child) in m {
                 walk(child, &join(path, k), out, depth + 1)?;

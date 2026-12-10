@@ -93,7 +93,7 @@ pub fn parse(bytes: &[u8]) -> Result<Document> {
 
 fn scanned_string(e: &Element, text: String) -> ScannedString {
     let comment = e.child("comment").map(Element::text).filter(|c| !c.trim().is_empty());
-    ScannedString { id: e.attr("name").unwrap_or("").to_string(), text, comment }
+    ScannedString { id: e.attr("name").unwrap_or("").to_string(), text, comment, locked: false }
 }
 
 fn value(e: &Element) -> String {

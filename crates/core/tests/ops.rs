@@ -419,13 +419,17 @@ fn markdown_documents_scan_build_and_keep_changed_paragraphs() {
     p.add_language("de");
     let (si, rep) = ops::add_source(&mut p, &src.join("*.md"), "en").unwrap();
     assert_eq!((p.sources[si].class(), p.sources[si].markdown_dialect()), ("TMarkdownSource", Dialect::MdBook));
-    assert_eq!((rep.files, rep.new), (2, 5), "{:?}", rep.errors);
+    assert_eq!((rep.files, rep.new), (2, 6), "{:?}", rep.errors);
+    // The code block is a row marked "Do not translate", with a comment that says what it is.
+    let code = p.rows().into_iter().find(|r| p.row(r).unwrap().original() == "echo code").unwrap();
+    assert_eq!((p.row(&code).unwrap().locked(), p.row(&code).unwrap().note()), (true, "Code block (sh)"));
     let de = [
         ("Summary", "Inhalt"),
         ("[Intro](intro.md)", "[Einführung](intro.md)"),
         ("Intro", "Einführung"),
         ("First paragraph.", "Erster Absatz."),
         ("Second paragraph, wrapped by hand.", "Zweiter Absatz, von Hand umbrochen."),
+        ("echo code", "echo Code"),
     ];
     for r in p.rows() {
         let original = p.row(&r).unwrap().original().to_string();
@@ -440,6 +444,11 @@ fn markdown_documents_scan_build_and_keep_changed_paragraphs() {
     assert_eq!(std::fs::read_to_string(l10n.join("SUMMARY.md")).unwrap(), "# Inhalt\n\n- [Einführung](intro.md)\n");
     let built = std::fs::read_to_string(l10n.join("intro.md")).unwrap();
     assert_eq!(built, "# Einführung\n\nErster Absatz.\n\nZweiter Absatz,\nvon Hand\numbrochen.\n\n```sh\necho code\n```\n");
+    // Translated after all: the translation of the code is written as it is.
+    p.row_mut(&code).unwrap().set_locked(false);
+    let b = ops::build_project(&p, &[], None);
+    assert!(b.errors.is_empty(), "{:?}", b.errors);
+    assert!(std::fs::read_to_string(l10n.join("intro.md")).unwrap().ends_with("umbrochen.\n\n```sh\necho Code\n```\n"));
 
     // A revised paragraph keeps its row and translation (for review); an inserted one is new.
     std::fs::write(src.join("intro.md"), intro.replace("First paragraph.", "First paragraph, revised.\n\nA new paragraph.")).unwrap();
@@ -470,13 +479,16 @@ fn asciidoc_documents_scan_build_and_keep_changed_paragraphs() {
     p.add_language("de");
     let (si, rep) = ops::add_source(&mut p, &docs.join("*.adoc"), "en").unwrap();
     assert_eq!(p.sources[si].class(), "TAsciiDocSource");
-    assert_eq!((rep.files, rep.new), (2, 5), "{:?}", rep.errors);
+    assert_eq!((rep.files, rep.new), (2, 7), "{:?}", rep.errors);
+    // Rows marked "Do not translate" are not built, even with a translation.
     let de = [
         ("Guide", "Leitfaden"),
         ("Contents", "Inhalt"),
+        ("include::intro.adoc[]", "include::intro.de.adoc[]"),
         ("Intro", "Einführung"),
         ("First paragraph.", "Erster Absatz."),
         ("Second paragraph, wrapped by hand.\nThen a hard break.", "Zweiter Absatz, von Hand umbrochen.\nDann ein harter Umbruch."),
+        ("echo code", "echo Code"),
     ];
     for r in p.rows() {
         let original = p.row(&r).unwrap().original().to_string();
@@ -497,12 +509,17 @@ fn asciidoc_documents_scan_build_and_keep_changed_paragraphs() {
     );
 
     // A revised paragraph keeps its row and translation (for review); an inserted one is new.
-    std::fs::write(docs.join("intro.adoc"), intro.replace("First paragraph.", "First paragraph, revised.\n\nA new paragraph.")).unwrap();
+    // Changed code keeps its row, still marked "Do not translate".
+    let revised = intro.replace("First paragraph.", "First paragraph, revised.\n\nA new paragraph.").replace("echo code", "echo code --verbose");
+    std::fs::write(docs.join("intro.adoc"), revised).unwrap();
     let rep = ops::scan_project(&mut p, None).unwrap();
-    assert_eq!((rep.new, rep.changed, rep.unused), (1, 1, 0), "{:?}", rep.errors);
+    assert_eq!((rep.new, rep.changed, rep.unused), (1, 2, 0), "{:?}", rep.errors);
     let revised = p.rows().into_iter().find(|r| p.row(r).unwrap().original() == "First paragraph, revised.").unwrap();
     let row = p.row(&revised).unwrap();
     assert_eq!((row.id(), row.text("de"), row.tstatus("de")), ("First paragraph, revised.", Some("Erster Absatz."), ForReview));
+    let code = p.rows().into_iter().find(|r| p.row(r).unwrap().original() == "echo code --verbose").unwrap();
+    let row = p.row(&code).unwrap();
+    assert_eq!((row.locked(), row.note(), row.tstatus("de")), (true, "Code block (sh)", ForReview));
 }
 
 #[test]

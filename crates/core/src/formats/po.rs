@@ -400,7 +400,7 @@ pub fn scan(bytes: &[u8], opts: &PoOptions) -> Result<Vec<ScannedString>> {
             let fields = header_fields(&e.msgstr(0));
             for (name, placeholder) in HEADER_FIELDS {
                 let value = fields.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map_or(placeholder, |(_, v)| v.as_str());
-                out.push(ScannedString { id: header_row_id(name), text: value.to_string(), comment: None });
+                out.push(ScannedString { id: header_row_id(name), text: value.to_string(), comment: None, locked: false });
             }
             continue;
         }
@@ -409,11 +409,11 @@ pub fn scan(bytes: &[u8], opts: &PoOptions) -> Result<Vec<ScannedString>> {
         match e.plural() {
             None => {
                 let text = original_text(e, 0, opts);
-                out.push(ScannedString { id: base, text, comment });
+                out.push(ScannedString { id: base, text, comment, locked: false });
             }
             Some(_) => {
                 for i in 0..opts.plural_rows.max(1) {
-                    out.push(ScannedString { id: plural_row_id(&base, i), text: original_text(e, i, opts), comment: comment.clone() });
+                    out.push(ScannedString { id: plural_row_id(&base, i), text: original_text(e, i, opts), comment: comment.clone(), locked: false });
                 }
             }
         }

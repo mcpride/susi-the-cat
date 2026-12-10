@@ -1088,10 +1088,16 @@ is translated this way.
   share one row, and moving or inserting paragraphs keeps the translations of the others. A
   paragraph that changed in place (between the same unchanged neighbours) keeps its row: it is
   marked *Changed* and its translations *For review*.
-- **Not translated**: code blocks, HTML blocks, front matter, link reference definitions and texts
-  without letters (icons, numbers). The directives of mdbook-i18n-helpers work as well:
-  `<!-- i18n:skip -->` skips the next text, `<!-- i18n:comment … -->` becomes the row comment of
-  the next text.
+- **Not translated as a rule**: code blocks, HTML blocks, front matter, link reference definitions
+  and, in mdBook, lines such as `{{#include …}}` are rows marked *Do not translate*, with a row
+  comment that says what they are (`Code block (sh)`, `HTML block`, `Front matter (YAML)`,
+  `Link reference definition`, `mdBook directive`). Switching the mark off localizes one of them
+  in a single case (a link target, a picture, a comment in code): the translation is written as it
+  is, its lines behind the indentation or quote markers of the original. Changed code keeps its row
+  like a changed paragraph, but a row never passes from code to running text or back. Left out:
+  texts without letters (icons, numbers) and HTML blocks without text, link or picture (`</div>`,
+  comments). The directives of mdbook-i18n-helpers work as well: `<!-- i18n:skip -->` skips the
+  next text, `<!-- i18n:comment … -->` becomes the row comment of the next text.
 - **Build**: The localized document is a copy of the original in which only the texts are
   replaced: code, HTML, blank lines, BOM and line endings stay as they are. A translated paragraph
   is wrapped to the width of the original paragraph, with the indentation or quote markers of its
@@ -1101,9 +1107,9 @@ is translated this way.
 - **Dialect** (*Source properties*, attribute `dialect`, `susi-cli add -dialect:`, MCP
   `add_source` `dialect`):
   *GitHub Flavored Markdown* (`gfm`, default: tables, task lists, strikethrough, footnotes,
-  alerts; YAML/TOML front matter is skipped), *mdBook* (`mdbook`, chosen when a `book.toml` is
-  found above the file: additionally heading attributes `{#id}`, definition lists;
-  `{{#include …}}` and the like are skipped) or *CommonMark* (`commonmark`, no extensions), e.g.
+  alerts, YAML/TOML front matter), *mdBook* (`mdbook`, chosen when a `book.toml` is found above
+  the file: additionally heading attributes `{#id}`, definition lists and directives such as
+  `{{#include …}}`) or *CommonMark* (`commonmark`, no extensions), e.g.
   `susi-cli add notes\*.md -dialect:commonmark app.slp`.
 - Output by default `<body>.<iso>.<ext>` (`README.md` → `README.de.md`).
 
@@ -1127,11 +1133,16 @@ Asciidoctor does, and builds the translated documents itself. The source is stor
   texts and changed paragraphs work as in Markdown documents.
   The cells of a table are read as blocks, so a list in an AsciiDoc cell (`a|`) is translated item
   by item.
-- **Not translated**: listing, literal, passthrough and comment blocks, blocks and paragraphs in a
+- **Not translated as a rule**: listing, literal and passthrough blocks, blocks and paragraphs in a
   verbatim style (`[source]`, `[literal]`, `[stem]`, diagrams such as `[plantuml]`), indented
-  (literal) paragraphs, comments, block attribute lines, other attribute entries, the author and
-  revision lines of the header, literal cells (`l|`), CSV and DSV tables and texts without
-  letters. Preprocessor directives stay as they are; the texts in both branches of
+  (literal) paragraphs, literal cells (`l|`), CSV and DSV tables, `include::` lines, block macros
+  without alt text (`image::file.png[]`, `video::…[]`) and the other attribute entries
+  (`:imagesdir: images`) are rows marked *Do not translate*, with a row comment such as
+  `Code block (ruby)`, `Literal paragraph`, `CSV table`, `Include directive` or `Attribute entry`.
+  As in Markdown documents, they can be localized in a single case, e.g. `:imagesdir: images/de`.
+  Left out: comment blocks and comments, block attribute lines, the author and revision lines of
+  the header, `toc::[]` and texts without letters. Conditional directives stay as they are; the
+  texts in both branches of
   `ifdef`/`ifndef` are translated, included files are separate files of the source. The
   directives work as line comments: `// i18n:skip` skips the next text,
   `// i18n:comment …` becomes the row comment of the next text.
@@ -1145,7 +1156,8 @@ Asciidoctor does, and builds the translated documents itself. The source is stor
   the underline of a two-line section title gets the length of the translated title.
 - Output by default `<body>.<iso>.<ext>` (`index.adoc` → `index.de.adoc`). For documents that
   include other files, a directory per language (e.g. directory `..\l10n`, pattern
-  `<iso>\<file>`) keeps the `include::` paths working.
+  `<iso>\<file>`) keeps the `include::` paths working; otherwise the `include::` rows can be
+  localized (`include::intro.de.adoc[]`).
 
 ---
 

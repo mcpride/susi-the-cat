@@ -337,8 +337,12 @@ flowchart LR
   reads the block structure line by line as Asciidoctor does (delimited blocks, lists, tables
   with cell specifiers, preprocessor directives as plain lines). Both return a `doc::Segment` per
   heading, paragraph, list item and table cell (text with joined lines, `Layout` of the original).
-  The row id is the text, so the scan first calls `doc::rekey`: a row whose text vanished takes the
-  id of a new text between the same unchanged neighbours, and the merge then sees a changed
+  Code, literal text, front matter, CSV tables, `include::` lines and attribute entries are
+  segments with `Layout::Verbatim` (the prefix of their continuation lines): `ScannedString::locked`
+  makes `merge_rows` mark their new rows *Do not translate*, with a row comment that says what they
+  are, and the build writes a translation of them as it is. The row id is the text, so the scan
+  first calls `doc::rekey`: a row whose text vanished takes the id of a new text of the same kind
+  (verbatim or not) between the same unchanged neighbours, and the merge then sees a changed
   original (*For review*) instead of a new row. The build splices the translations into the ranges
   of a copy of the original (`doc::splice`), wrapping running text like the original
   (`doc::wrap`); `doc::directive` reads the `i18n:skip`/`i18n:comment` directives of both formats.

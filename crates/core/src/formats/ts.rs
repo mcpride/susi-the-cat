@@ -128,7 +128,7 @@ pub fn scan(bytes: &[u8], langs: &[String]) -> Result<Vec<ScannedString>> {
         let ids = if is_numerus(m) { (0..forms).map(|k| plural_row_id(&id, k)).collect() } else { vec![id] };
         for id in ids {
             if seen.insert(id.clone()) {
-                out.push(ScannedString { id, text: source.clone(), comment: comment.clone() });
+                out.push(ScannedString { id, text: source.clone(), comment: comment.clone(), locked: false });
             }
         }
     }

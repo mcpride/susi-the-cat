@@ -956,9 +956,14 @@ mod tests {
         let mut s = Session::new();
         s.create(&d.join("docs.slp"), &["en".into(), "de".into()]).unwrap();
         let a = s.add_source(&d.join("a.md"), "en", None).unwrap();
-        assert_eq!((a["markdown_dialect"].as_str(), a["new_rows"].as_u64()), (Some("mdbook"), Some(1)), "{a}");
+        assert_eq!((a["markdown_dialect"].as_str(), a["new_rows"].as_u64()), (Some("mdbook"), Some(2)), "{a}");
         let b = s.add_source(&d.join("b.md"), "en", Some("GFM")).unwrap();
         assert_eq!((b["markdown_dialect"].as_str(), b["new_rows"].as_u64()), (Some("gfm"), Some(2)), "{b}");
+        // mdBook reads `{{#include …}}` as a directive, not translated as a rule.
+        let rows = s.list_rows(&ListRowsInput::default()).unwrap();
+        let locked: Vec<(u64, bool)> =
+            rows["rows"].as_array().unwrap().iter().map(|r| (r["source"].as_u64().unwrap(), r["do_not_translate"] == true)).collect();
+        assert_eq!(locked, [(0, true), (0, false), (1, false), (1, false)]);
         let e = s.add_source(&d.join("b.md"), "en", Some("asciidoc")).unwrap_err();
         assert!(e.contains("'asciidoc' is not supported"), "{e}");
         let info = s.info().unwrap();

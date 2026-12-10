@@ -201,12 +201,15 @@ fn markdown_dialect() {
     }
     let slp = d.join("docs.slp");
     let r = run(&["add", &s(&d.join("a.md")), "-lang:de", &s(&slp)]);
-    assert!(r.code == 0 && r.out.contains("1 rows"), "{}{}", r.out, r.err);
+    assert!(r.code == 0 && r.out.contains("2 rows"), "{}{}", r.out, r.err);
     let r = run(&["add", &s(&d.join("b.md")), "-dialect:GFM", &s(&slp)]);
     assert!(r.code == 0 && r.out.contains("2 rows"), "{}{}", r.out, r.err);
     let p = susi_core::slp::load(&slp).unwrap();
     let dialects: Vec<_> = p.sources.iter().map(|s| s.markdown_dialect()).collect();
     assert_eq!(dialects, [Dialect::MdBook, Dialect::Gfm]);
+    // mdBook reads `{{#include …}}` as a directive, not translated as a rule.
+    let locked: Vec<(usize, bool)> = p.rows().iter().filter_map(|r| p.row(r).map(|row| (r.source, row.locked()))).collect();
+    assert_eq!(locked, [(0, true), (0, false), (1, false), (1, false)]);
 
     let before = std::fs::read(&slp).unwrap();
     std::fs::write(d.join("c.md"), "Text.\n").unwrap();

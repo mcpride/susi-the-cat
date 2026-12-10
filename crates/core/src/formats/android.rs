@@ -408,7 +408,7 @@ fn scan_element(e: &Element, note: &str, extra: &BTreeSet<&str>, out: &mut Vec<S
         }
         let text = decode(item);
         if !text.is_empty() {
-            out.push(ScannedString { id, text, comment: join_notes(note, extra_note) });
+            out.push(ScannedString { id, text, comment: join_notes(note, extra_note), locked: false });
         }
     };
     match kind {

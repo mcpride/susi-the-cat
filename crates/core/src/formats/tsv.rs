@@ -71,7 +71,12 @@ pub fn scan(bytes: &[u8]) -> Result<Vec<ScannedString>> {
         if !e.context.trim().is_empty() {
             notes.push(format!("Context: {}", e.context.trim()));
         }
-        out.push(ScannedString { id: row_id(e.context, e.source), text: original_text(no, &e)?, comment: (!notes.is_empty()).then(|| notes.join("\n")) });
+        out.push(ScannedString {
+            id: row_id(e.context, e.source),
+            text: original_text(no, &e)?,
+            comment: (!notes.is_empty()).then(|| notes.join("\n")),
+            locked: false,
+        });
     }
     Ok(out)
 }
