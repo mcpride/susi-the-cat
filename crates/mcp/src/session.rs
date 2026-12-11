@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use susi_core::custom_data::{self, DataKind, PictureInfo};
 use susi_core::exchange::{self, ExportOptions, ImportOptions, ScreenshotExport};
 use susi_core::filter::{DateField, RowFilter, SearchIn, parse_date};
+use susi_core::fingerprint::Fingerprint;
 use susi_core::formats::markdown::Dialect;
 use susi_core::keys::{KeyError, RowKeys};
 use susi_core::model::{Project, RowRef, Source, SourceKind, display_stamp};
@@ -25,6 +26,8 @@ pub type ToolResult = Result<Value, String>;
 pub struct Session {
     pub project: Option<Project>,
     pub dirty: bool,
+    /// Version on disk the open project corresponds to: loaded or saved.
+    known: Option<Fingerprint>,
     pub tm: Option<TranslationMemory>,
     /// TM file; default from the user settings.
     pub tm_path: Option<PathBuf>,
@@ -60,6 +63,11 @@ pub struct DeeplTranslateInput {
 
 fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
+}
+
+/// Whether two paths name the same existing file, however they are written.
+fn same_file(a: &Path, b: &Path) -> bool {
+    a == b || matches!((a.canonicalize(), b.canonicalize()), (Ok(a), Ok(b)) if a == b)
 }
 
 /// The dialect key (`gfm`, `mdbook`, `commonmark`) of a Markdown source.
@@ -303,10 +311,32 @@ impl Session {
         self.tm.as_mut().ok_or_else(|| "translation memory unavailable".to_string())
     }
 
-    pub fn open(&mut self, path: &Path) -> ToolResult {
-        let p = slp::load(path).map_err(err)?;
-        self.project = Some(p);
+    /// Loads the project file and remembers its version on disk.
+    fn load(&mut self, path: &Path) -> Result<(), String> {
+        // Taken first: a change while loading makes saving fail instead of being overwritten.
+        let known = Fingerprint::of(path);
+        self.project = Some(slp::load(path).map_err(err)?);
+        self.known = known;
         self.dirty = false;
+        Ok(())
+    }
+
+    /// Fails if another program (the GUI, Sisulizer, git) has changed the project file since it was
+    /// loaded or saved here: saving would discard those changes.
+    fn check_unchanged(&self) -> Result<(), String> {
+        // A file that no longer exists holds nothing that could be lost.
+        let Some(known) = self.known.as_ref().filter(|k| Fingerprint::of(k.path()).is_some_and(|now| !now.same_content(k))) else {
+            return Ok(());
+        };
+        let hint = if self.dirty { "; your unsaved changes will be lost, repeat them afterwards" } else { "" };
+        Err(format!(
+            "not saved: another program has changed {} since it was opened – call open_project to load the current version{hint}",
+            known.path().display()
+        ))
+    }
+
+    pub fn open(&mut self, path: &Path) -> ToolResult {
+        self.load(path)?;
         (self.shots, self.shots_error) = match ScreenshotStore::open(path) {
             Ok(s) => (Some(s), None),
             Err(e) => (None, Some(e.to_string())),
@@ -321,6 +351,7 @@ impl Session {
         }
         p.path = Some(path.to_path_buf());
         slp::save(&mut p, path).map_err(err)?;
+        self.known = Fingerprint::of(path);
         self.project = Some(p);
         self.dirty = false;
         (self.shots, self.shots_error) = (Some(ScreenshotStore::new(path)), None);
@@ -328,11 +359,16 @@ impl Session {
     }
 
     pub fn save(&mut self, path: Option<&Path>) -> ToolResult {
+        let target = path.map(Path::to_path_buf).or(self.project()?.path.clone()).ok_or("project has no file name – pass 'path'")?;
+        if self.known.as_ref().is_some_and(|k| same_file(k.path(), &target)) {
+            self.check_unchanged()?;
+        }
         let p = self.project_mut()?;
-        let target = path.map(Path::to_path_buf).or_else(|| p.path.clone()).ok_or("project has no file name – pass 'path'")?;
         p.touch();
         slp::save(p, &target).map_err(err)?;
         p.path = Some(target.clone());
+        // At once, as saving the screenshots can fail: the file on disk is ours now.
+        self.known = Fingerprint::of(&target);
         if let Some(shots) = self.shots.as_mut() {
             shots.relocate(&target).map_err(err)?;
             shots.save().map_err(err)?;
@@ -842,13 +878,14 @@ impl Session {
         let wf = self.workflow()?;
         let r = wf.fetch(&FetchOptions { branch: i.branch.clone(), commit: i.commit.clone() }).map_err(err)?;
         let path = self.project()?.path.clone().unwrap_or_default();
-        self.project = Some(slp::load(&path).map_err(err)?);
-        self.dirty = false;
+        self.load(&path)?;
         Ok(json!({ "fetched": r, "git": wf.take_log() }))
     }
 
     pub fn workflow_save(&mut self, i: &WorkflowSaveInput) -> ToolResult {
         let wf = self.workflow()?;
+        // Before the build: it would write localized files from an outdated project.
+        self.check_unchanged()?;
         let mut build_errors = Vec::new();
         if i.build.unwrap_or(wf.config().save.build) {
             let p = self.project()?;
@@ -942,6 +979,118 @@ mod tests {
         assert_eq!(saved["added"], 1);
         let e = s.workflow_status(false).unwrap_err();
         assert!(e.contains("not in a git working copy"), "{e}");
+    }
+
+    /// A saved project with two rows, and a change of it by another program (like the GUI).
+    fn shared_project() -> (tempfile::TempDir, PathBuf, Session) {
+        let (dir, _) = fixture();
+        let slp_path = dir.path().join("app.slp");
+        let mut s = Session::new();
+        s.tm_path = Some(dir.path().join("tm.tmx"));
+        s.create(&slp_path, &["en".into(), "de".into()]).unwrap();
+        s.add_source(&dir.path().join("app.json"), "en", None).unwrap();
+        s.save(None).unwrap();
+        (dir, slp_path, s)
+    }
+
+    fn set(s: &mut Session, key: &str, text: &str) {
+        let r = s.set_translations(&[TranslationInput { key: key.into(), lang: "de".into(), text: text.into(), ..Default::default() }]).unwrap();
+        assert_eq!(r["updated"], 1, "{r}");
+    }
+
+    /// Another program translates `key` and saves the project.
+    fn change_elsewhere(slp_path: &Path, key: &str, text: &str) {
+        let mut other = Session::new();
+        other.open(slp_path).unwrap();
+        set(&mut other, key, text);
+        other.save(None).unwrap();
+    }
+
+    fn german(slp_path: &Path, key: &str) -> Value {
+        let mut s = Session::new();
+        s.open(slp_path).unwrap();
+        s.get_row(key, None).unwrap()["translations"]["de"]["text"].clone()
+    }
+
+    /// Changes made by another program since the project was opened are not overwritten.
+    #[test]
+    fn save_keeps_changes_of_others() {
+        let (_dir, slp_path, mut s) = shared_project();
+        // Own saves, one after the other.
+        set(&mut s, "menu.open", "{0} aufmachen");
+        s.save(None).unwrap();
+        set(&mut s, "menu.open", "{0} öffnen");
+        s.save(None).unwrap();
+
+        change_elsewhere(&slp_path, "menu.close", "Schließen");
+        let before = std::fs::read(&slp_path).unwrap();
+        set(&mut s, "menu.open", "{0} laden");
+        let e = s.save(None).unwrap_err();
+        assert!(e.contains("another program") && e.contains("open_project") && e.contains("unsaved changes will be lost"), "{e}");
+        assert!(s.dirty, "the changes are still unsaved");
+        assert_eq!(std::fs::read(&slp_path).unwrap(), before, "file written all the same");
+        assert!(s.save(None).is_err(), "refused only once");
+
+        // Opened again, both changes can be saved.
+        s.open(&slp_path).unwrap();
+        set(&mut s, "menu.open", "{0} laden");
+        s.save(None).unwrap();
+        assert_eq!((german(&slp_path, "menu.open"), german(&slp_path, "menu.close")), (json!("{0} laden"), json!("Schließen")));
+    }
+
+    /// Saving a project without changes of its own would bring back the old version as well.
+    #[test]
+    fn save_without_changes_keeps_changes_of_others() {
+        let (_dir, slp_path, mut s) = shared_project();
+        change_elsewhere(&slp_path, "menu.close", "Schließen");
+        let e = s.save(None).unwrap_err();
+        assert!(e.contains("open_project") && !e.contains("unsaved"), "{e}");
+        assert_eq!(german(&slp_path, "menu.close"), "Schließen");
+    }
+
+    /// The path given to `save_project` may name the opened file in another way.
+    #[test]
+    fn save_recognizes_the_opened_file() {
+        let (dir, slp_path, mut s) = shared_project();
+        std::fs::create_dir(dir.path().join("sub")).unwrap();
+        change_elsewhere(&slp_path, "menu.close", "Schließen");
+        s.save(Some(&dir.path().join("sub").join("..").join("app.slp"))).unwrap_err();
+        assert_eq!(german(&slp_path, "menu.close"), "Schließen");
+
+        // Another file holds nothing of this project that could be lost, and is the project from then on.
+        let copy = dir.path().join("copy.slp");
+        s.save(Some(&copy)).unwrap();
+        set(&mut s, "menu.open", "{0} öffnen");
+        s.save(None).unwrap();
+        change_elsewhere(&copy, "menu.close", "Zu");
+        s.save(None).unwrap_err();
+        assert_eq!(german(&slp_path, "menu.close"), "Schließen");
+    }
+
+    /// No reason to refuse: the same content written again, or a file that no longer exists.
+    #[test]
+    fn save_ignores_files_without_changes() {
+        let (_dir, slp_path, mut s) = shared_project();
+        let bytes = std::fs::read(&slp_path).unwrap();
+        std::fs::write(&slp_path, bytes).unwrap();
+        s.save(None).unwrap();
+        std::fs::remove_file(&slp_path).unwrap();
+        s.save(None).unwrap();
+        assert!(slp_path.is_file());
+    }
+
+    /// The git workflow refuses before it builds localized files from the old version.
+    #[test]
+    fn workflow_save_keeps_changes_of_others() {
+        let (dir, slp_path, mut s) = shared_project();
+        let git = std::process::Command::new("git").arg("-C").arg(dir.path()).args(["init", "-q", "-b", "main"]).status().unwrap();
+        assert!(git.success());
+        std::fs::create_dir(dir.path().join(".susi")).unwrap();
+        std::fs::write(dir.path().join(".susi").join("workflow.toml"), "[forge]\nprovider = \"none\"\n").unwrap();
+        change_elsewhere(&slp_path, "menu.close", "Schließen");
+        let e = s.workflow_save(&WorkflowSaveInput { build: Some(true), ..Default::default() }).unwrap_err();
+        assert!(e.contains("another program"), "{e}");
+        assert!(!dir.path().join("de").exists(), "built from the old version");
     }
 
     /// `dialect` overrides the detected Markdown dialect (mdBook in a book) before the first scan.

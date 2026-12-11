@@ -486,6 +486,10 @@ A typical agent workflow:
 
 A human then reviews the translations in the GUI and sets them to *Translated* or *Complete*.
 
+If another program (such as the GUI) has saved the project since the agent opened it, `save_project`
+and `workflow_save` refuse to overwrite it. The agent then opens the project again and repeats its
+changes.
+
 ---
 
 ## Machine translation (DeepL)
