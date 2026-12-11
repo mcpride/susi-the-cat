@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.33.1](https://github.com/mcpride/susi-the-cat/compare/v0.33.0...v0.33.1) (2026-12-11)
+
+### Bug Fixes
+
+* MCP server no longer overwrites changes saved by other programs ([921613d](https://github.com/mcpride/susi-the-cat/commit/921613d73838d807d5dad3fa8e81ffd74d708ac9))
+
 ## [0.33.0](https://github.com/mcpride/susi-the-cat/compare/v0.32.0...v0.33.0) (2026-12-10)
 
 ### Features
