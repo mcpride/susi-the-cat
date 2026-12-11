@@ -238,10 +238,8 @@ change, but it is still experimental.
   remove it, otherwise the first line always differs.
 - **The validation check `data`** looks for linked files. Without file access it would report all of
   them as missing, so it must be skipped at first.
-
-**Independent of the extension:** `Session::save` of the MCP server overwrites the project without
-checking whether the file has changed since it was opened. This can already lose changes today when
-the GUI and an agent work on the same project, and should be fixed in any case.
+- **Agents** work on their own copy of the project in the MCP server. It refuses to save if the file
+  has changed since it was opened, so it cannot overwrite what was saved in VS Code.
 
 ## 6. Work packages
 

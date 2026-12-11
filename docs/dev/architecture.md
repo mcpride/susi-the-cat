@@ -166,6 +166,7 @@ flowchart TB
         icu["icu<br/>ICU MessageFormat parser"]
         i18n["i18n<br/>UI texts, TSV catalogs"]
         settings["settings<br/>settings.json"]
+        fingerprint["fingerprint<br/>versions of a file"]
         error["error"]
     end
 
@@ -199,6 +200,7 @@ flowchart TB
 | `lang`      | Language ids, display names and the output file name pattern language (`<iso>`, `<net>`, `<android>`, ...) |
 | `i18n`      | Localization of Susi's own UI (`t`, `tf!`, `trn`), catalogs `i18n/*.tsv`                          |
 | `settings`  | User settings (`settings.json`), config directory resolution                                      |
+| `fingerprint` | Version of a file on disk (time, size, content hash): the GUI and the MCP server use it to notice a project changed by another program |
 
 ### 3.2 Project model
 
@@ -519,6 +521,8 @@ flowchart LR
   `susi_core::keys::RowKeys`.
 - Tool output is always English, regardless of the user's UI language. Nothing but protocol
   messages may be written to stdout.
+- The session remembers the version of the `.slp` it loaded or saved (`susi_core::fingerprint`).
+  `save_project` and `workflow_save` fail if another program has changed the file since then.
 
 | Group         | Tools                                                                       |
 |---------------|-----------------------------------------------------------------------------|

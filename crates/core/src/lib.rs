@@ -6,6 +6,7 @@ pub mod custom_data;
 pub mod error;
 pub mod exchange;
 pub mod filter;
+pub mod fingerprint;
 pub mod formats;
 pub mod i18n;
 pub mod icu;

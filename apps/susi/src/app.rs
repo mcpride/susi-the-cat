@@ -512,7 +512,7 @@ impl SusiApp {
     fn replace_project(&mut self, p: Project) {
         let langs = p.language_ids();
         self.lang = self.lang.take().filter(|l| langs.contains(l)).or_else(|| langs.first().cloned());
-        self.watch.set_known(p.path.as_deref().and_then(crate::watch::Fingerprint::of));
+        self.watch.set_known(p.path.as_deref().and_then(susi_core::fingerprint::Fingerprint::of));
         self.project = Some(p);
         self.dirty = false;
         self.tree = None;
@@ -590,7 +590,7 @@ impl SusiApp {
         match slp::save(p, &path) {
             Ok(()) => {
                 self.dirty = false;
-                self.watch.set_known(crate::watch::Fingerprint::of(&path));
+                self.watch.set_known(susi_core::fingerprint::Fingerprint::of(&path));
                 self.file_success(&path, |p| susi_core::tf!("Project saved: {path}", path = p));
                 match self.shots.as_mut().map(susi_core::screenshots::ScreenshotStore::save) {
                     Some(Err(e)) => self.error(susi_core::tf!("Screenshots: {error}", error = e)),

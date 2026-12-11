@@ -6,13 +6,13 @@
 //! reported half-way. The UI thread compares the file with the version the open project was loaded
 //! from or saved to; a file rewritten with the same content is not reported.
 
-use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
 
+use susi_core::fingerprint::{Fingerprint, Stamp};
 use susi_core::tf;
 
 use crate::app::SusiApp;
@@ -23,40 +23,6 @@ use crate::dialogs::Dialog;
 const INTERVAL: Duration = Duration::from_secs(1);
 #[cfg(test)]
 const INTERVAL: Duration = Duration::from_millis(20);
-
-/// Modification time and size of a file.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Stamp {
-    modified: Option<SystemTime>,
-    len: u64,
-}
-
-impl Stamp {
-    /// `None` if the file does not exist or cannot be accessed.
-    fn of(path: &Path) -> Option<Self> {
-        let m = std::fs::metadata(path).ok()?;
-        Some(Self { modified: m.modified().ok(), len: m.len() })
-    }
-}
-
-/// One version of the project file on disk.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Fingerprint {
-    path: PathBuf,
-    stamp: Stamp,
-    hash: u64,
-}
-
-impl Fingerprint {
-    /// Reads the file; `None` if it cannot be read.
-    pub fn of(path: &Path) -> Option<Self> {
-        let stamp = Stamp::of(path)?;
-        let bytes = std::fs::read(path).ok()?;
-        let mut h = DefaultHasher::new();
-        bytes.hash(&mut h);
-        Some(Self { path: path.to_path_buf(), stamp, hash: h.finish() })
-    }
-}
 
 /// Background thread watching one file; it ends when the poller is dropped.
 struct Poller {
@@ -149,14 +115,14 @@ pub fn check(app: &mut SusiApp) {
     };
     app.watch.missing = false;
     // Without a known version of this file (another project, not loaded from disk) the current one is taken.
-    let known = app.watch.known.as_ref().filter(|k| k.path == path);
-    if known.is_some_and(|k| k.stamp == stamp) {
+    let known = app.watch.known.as_ref().filter(|k| k.path() == path);
+    if known.is_some_and(|k| k.stamp() == stamp) {
         return;
     }
     let Some(now) = Fingerprint::of(&path) else {
         return;
     };
-    let changed = known.is_some_and(|k| k.hash != now.hash);
+    let changed = known.is_some_and(|k| !k.same_content(&now));
     app.watch.known = Some(now);
     if changed {
         app.info(tf!("The project file was changed by another program: {path}", path = path.display()));

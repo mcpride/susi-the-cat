@@ -288,7 +288,9 @@ impl SusiServer {
         self.run(|s| s.create(&PathBuf::from(&i.path), &i.languages))
     }
 
-    #[tool(description = "Save the open project (optionally to a new path). Also saves pending TM changes.")]
+    #[tool(
+        description = "Save the open project (optionally to a new path). Also saves pending TM changes. Refused if another program (e.g. the user in the GUI) has changed the file since it was opened: call open_project again, then repeat your changes."
+    )]
     fn save_project(&self, Parameters(i): Parameters<OptPathInput>) -> Result<String, String> {
         self.run(|s| s.save(i.path.as_deref().map(std::path::Path::new)))
     }
