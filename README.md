@@ -612,6 +612,10 @@ Only the `.slp` file, the sources and outputs referenced by the project, its scr
 `content.paths` are committed – never other changes in the working copy. (Rudi, which knows no
 projects, saves the files of `content.paths`, without it all changed files.)
 
+*Get translation project* sets submodules that are checked out to the version the project uses, so
+they do not show up as changes. A submodule with commits that are not on its server is left alone,
+with a warning.
+
 ### Setup (developer)
 
 1. Clone the repository, then `susi-cli workflow init app.slp` creates `.config/rudi.toml`;
@@ -625,7 +629,7 @@ projects, saves the files of `content.paths`, without it all changed files.)
    helper (`git config --global credential.helper manager` on Windows). For working copies owned by
    another user: `git config --global --add safe.directory <path>`.
 3. Create an access token and store it with *Workflow → Sign in to the server…* or
-   `susi-cli workflow login app.slp` (reads stdin):
+   `susi-cli workflow login app.slp` (reads stdin); a token the server rejects is not kept:
    - **GitLab**: personal access token with the scope `api` (role Developer or higher).
    - **GitHub**: fine-grained personal access token for the repository with the repository
      permissions *Contents* and *Pull requests* (read and write), or a classic token with the

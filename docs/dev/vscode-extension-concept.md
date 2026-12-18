@@ -51,7 +51,7 @@ the same; only the connection to `susi-core` differs. Switching later would lose
 | **Included** | edit translations and comments, status (also for several rows), copy and clear cells, filter and sort, source tree, suggestions from the translation memory, validation, undo |
 | **Later** | scan and build, screenshots, export and import, pseudo translation, adding languages and sources, excluding validations |
 | **Display only** | pictures and binary data |
-| **Left out for now** | DeepL, git workflow |
+| **Left out for now** | DeepL, git workflow (its base, `rudi-git`, does no I/O of its own and compiles to WebAssembly; `susi-workflow` itself needs native git and HTTP) |
 
 ## 3. What is known so far
 
