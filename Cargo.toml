@@ -48,8 +48,10 @@ schemars = "1"
 # screenshots as MCP image content (already used by rmcp)
 base64 = "0.23"
 tempfile = "3"
-# git workflow: configuration files and the GitLab REST API (OS certificate store for self-hosted servers)
-toml = "1"
+# git workflow: shared with Rudi (https://github.com/mcpride/rudi-git)
+rudi-git = "0.7"
+rudi-git-native = "0.7"
+# DeepL API (OS certificate store for proxies)
 ureq = { version = "3.5", default-features = false, features = ["rustls", "platform-verifier"] }
 sys-locale = "0.3"
 # app icon: rendering (xtask icons) and embedding into the Windows executables

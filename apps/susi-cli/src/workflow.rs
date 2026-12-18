@@ -4,8 +4,7 @@ use std::io::BufRead;
 
 use susi_core::i18n::{t, trn};
 use susi_core::{ops, slp, tf};
-use susi_workflow::forge::{Provider, published_message};
-use susi_workflow::{FetchOptions, Status, StatusOptions, Workflow};
+use susi_workflow::{FetchOptions, Provider, Status, StatusOptions, Workflow, published_message};
 
 use crate::args::TaskArgs;
 use crate::tasks::{Output, State};
@@ -18,10 +17,6 @@ fn bool_option(a: &TaskArgs, name: &str) -> Option<bool> {
         return None;
     }
     Some(a.value(name).is_none_or(|v| !matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "false" | "no" | "off")))
-}
-
-fn detect(st: &State) -> Result<Workflow, String> {
-    Workflow::detect(&st.path).map_err(|e| e.to_string())?.ok_or_else(|| susi_workflow::Error::NotConfigured(st.path.display().to_string()).to_string())
 }
 
 fn log(wf: &Workflow, o: &mut Output<'_>) {
@@ -42,7 +37,7 @@ pub fn run(a: &TaskArgs, st: &mut State, o: &mut Output<'_>) -> Result<(), Strin
             return Ok(());
         }
     }
-    let wf = detect(st)?;
+    let wf = Workflow::open(&st.path).map_err(|e| e.to_string())?;
     for action in actions.iter().filter(|x| *x != "init") {
         let r = match action.as_str() {
             "status" => status(a, st, &wf, o),
@@ -51,7 +46,7 @@ pub fn run(a: &TaskArgs, st: &mut State, o: &mut Output<'_>) -> Result<(), Strin
             "publish" => publish(a, &wf, o),
             "config" => config(&wf, o),
             "login" => login(&wf, o),
-            _ => wf.forget_token().map_err(|e| e.to_string()).map(|()| o.info(t("The stored access token was removed."))),
+            _ => wf.sign_out().map_err(|e| e.to_string()).map(|()| o.info(t("The stored access token was removed."))),
         };
         log(&wf, o);
         r?;
@@ -61,13 +56,13 @@ pub fn run(a: &TaskArgs, st: &mut State, o: &mut Output<'_>) -> Result<(), Strin
 
 fn print_status(s: &Status, o: &mut Output<'_>) {
     o.info(tf!("State: {state}", state = s.state.label()));
-    o.info(s.hint());
+    o.info(&s.hint);
     let github = s.provider == Some(Provider::GitHub);
     o.info(tf!("Branch: {branch} (default branch: {default})", branch = s.branch.as_deref().unwrap_or("-"), default = s.default_branch));
     if !s.changed.is_empty() {
         o.info(trn(s.changed.len(), "{n} changed file:", "{n} changed files:"));
         for f in &s.changed {
-            o.info(format!("  {f}"));
+            o.info(format!("  {}", f.path));
         }
     }
     if s.unpushed > 0 {
@@ -106,7 +101,7 @@ fn fetch(a: &TaskArgs, st: &mut State, wf: &Workflow, o: &mut Output<'_>) -> Res
     if st.changed {
         o.warn(t("Unsaved changes of previous tasks are discarded."));
     }
-    let opts = FetchOptions { branch: a.value("branch").map(str::to_string), commit: a.value("commit").map(str::to_string) };
+    let opts = FetchOptions { branch: a.value("branch").map(str::to_string), commit: a.value("commit").map(str::to_string), ..Default::default() };
     let r = wf.fetch(&opts).map_err(|e| e.to_string())?;
     st.project = None;
     st.changed = false;
@@ -117,11 +112,14 @@ fn fetch(a: &TaskArgs, st: &mut State, wf: &Workflow, o: &mut Output<'_>) -> Res
         o.note(tf!("Local commits were kept in {backup}", backup = b));
     }
     o.info(tf!("Translation project fetched: {target} ({commit})", target = r.target, commit = r.commit));
+    for w in &r.warnings {
+        o.warn(w);
+    }
     Ok(())
 }
 
 fn save(a: &TaskArgs, st: &mut State, wf: &Workflow, o: &mut Output<'_>) -> Result<(), String> {
-    let build = wf.config().save.build && !a.flag("nobuild");
+    let build = wf.build_before_saving() && !a.flag("nobuild");
     let p = st.load(o)?;
     if build {
         let rep = ops::build_project(p, &p.language_ids(), None);
@@ -181,17 +179,14 @@ fn publish(a: &TaskArgs, wf: &Workflow, o: &mut Output<'_>) -> Result<(), String
     if a.flag("reviewer") {
         opts.reviewers = a.list("reviewer");
     }
-    let forge = wf.forge().map_err(|e| e.to_string())?;
-    let r = wf.publish(forge.as_ref(), &opts).map_err(|e| e.to_string())?;
+    let r = wf.publish(&opts).map_err(|e| e.to_string())?;
     let mr = &r.merge_request;
-    let provider = wf.provider();
-    let reference = provider.unwrap_or(Provider::GitLab).reference(mr.iid);
-    o.info(format!("{} {reference} {} ({})", published_message(provider, r.created), mr.title, mr.url));
+    o.info(format!("{} {} {} ({})", published_message(wf.provider(), r.created), r.reference, mr.title, mr.url));
     Ok(())
 }
 
 fn config(wf: &Workflow, o: &mut Output<'_>) -> Result<(), String> {
-    for f in wf.config_files().all() {
+    for f in wf.config_files() {
         o.info(tf!("Configuration file: {path}", path = f.display()));
     }
     o.info(tf!("Working copy: {path}", path = wf.root().display()));
@@ -214,9 +209,7 @@ fn login(wf: &Workflow, o: &mut Output<'_>) -> Result<(), String> {
     eprint!("{} ", t("Access token (input is visible; end with Enter):"));
     let mut line = String::new();
     std::io::stdin().lock().read_line(&mut line).map_err(|e| e.to_string())?;
-    wf.store_token(line.trim()).map_err(|e| e.to_string())?;
-    let forge = wf.forge().map_err(|e| e.to_string())?;
-    let user = forge.current_user().map_err(|e| e.to_string())?;
+    let user = wf.sign_in(line.trim()).map_err(|e| e.to_string())?;
     o.info(tf!("Access token stored, signed in as {user}.", user = user.label()));
     Ok(())
 }

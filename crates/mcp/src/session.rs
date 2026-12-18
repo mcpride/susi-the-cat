@@ -859,14 +859,18 @@ impl Session {
 
     fn workflow(&self) -> Result<Workflow, String> {
         let path = self.project()?.path.clone().ok_or("project has no file name")?;
-        Workflow::detect(&path).map_err(err)?.ok_or_else(|| susi_workflow::Error::NotConfigured(path.display().to_string()).to_string())
+        Workflow::open_unattended(&path).map_err(err)
     }
 
     pub fn workflow_status(&self, online: bool) -> ToolResult {
         let wf = self.workflow()?;
         let s = wf.status(self.project()?, StatusOptions { fetch: online, online }).map_err(err)?;
         let mut v = serde_json::to_value(&s).map_err(err)?;
-        v["hint"] = json!(s.hint());
+        v["changed"] = json!(s.changed.iter().map(|c| &c.path).collect::<Vec<_>>());
+        // Files outside of the project do not matter here and can be many.
+        if let Some(o) = v.as_object_mut() {
+            o.remove("other_changes");
+        }
         v["unsaved_project_changes"] = json!(self.dirty);
         Ok(v)
     }
@@ -876,7 +880,7 @@ impl Session {
             return Err("the open project has unsaved changes – call save_project and workflow_save first, or pass discard_changes=true".into());
         }
         let wf = self.workflow()?;
-        let r = wf.fetch(&FetchOptions { branch: i.branch.clone(), commit: i.commit.clone() }).map_err(err)?;
+        let r = wf.fetch(&FetchOptions { branch: i.branch.clone(), commit: i.commit.clone(), ..Default::default() }).map_err(err)?;
         let path = self.project()?.path.clone().unwrap_or_default();
         self.load(&path)?;
         Ok(json!({ "fetched": r, "git": wf.take_log() }))
@@ -887,7 +891,7 @@ impl Session {
         // Before the build: it would write localized files from an outdated project.
         self.check_unchanged()?;
         let mut build_errors = Vec::new();
-        if i.build.unwrap_or(wf.config().save.build) {
+        if i.build.unwrap_or_else(|| wf.build_before_saving()) {
             let p = self.project()?;
             build_errors = ops::build_project(p, &p.language_ids(), None).errors;
         }
@@ -922,8 +926,7 @@ impl Session {
         if let Some(v) = &i.target {
             opts.target.clone_from(v);
         }
-        let forge = wf.forge().map_err(err)?;
-        let r = wf.publish(forge.as_ref(), &opts).map_err(err)?;
+        let r = wf.publish(&opts).map_err(err)?;
         Ok(json!({ "published": r }))
     }
 

@@ -9,7 +9,6 @@
 //! a key (a proxy that adds it, or a compatible server that needs none).
 
 use susi_core::i18n::t;
-use susi_workflow::git::Git;
 use susi_workflow::secret;
 
 use crate::{Client, Error, Result};
@@ -37,11 +36,6 @@ impl KeySource {
     }
 }
 
-/// `git` for the credential helper; outside of any working copy.
-fn git() -> Git {
-    Git::new(std::env::temp_dir())
-}
-
 /// The key of the environment variable.
 pub fn env_key() -> Option<String> {
     std::env::var(ENV_KEY).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty())
@@ -49,7 +43,7 @@ pub fn env_key() -> Option<String> {
 
 /// The stored key (runs git).
 pub fn stored() -> Option<String> {
-    secret::fill(&git(), CREDENTIAL_URL, CREDENTIAL_USER)
+    secret::fill(CREDENTIAL_URL, CREDENTIAL_USER)
 }
 
 /// The key in use and where it comes from: the environment variable before the stored key.
@@ -78,12 +72,12 @@ pub fn check_format(key: &str) -> Result<&str> {
 /// Stores the key with git's credential helper.
 pub fn store(key: &str) -> Result<()> {
     let key = check_format(key)?;
-    secret::store_as(&git(), CREDENTIAL_URL, CREDENTIAL_USER, key, ENV_KEY).map_err(|e| Error::Other(e.to_string()))
+    secret::store_as(CREDENTIAL_URL, CREDENTIAL_USER, key, ENV_KEY).map_err(|e| Error::Other(e.to_string()))
 }
 
 /// Removes the stored key.
 pub fn forget() -> Result<()> {
-    secret::forget_as(&git(), CREDENTIAL_URL, CREDENTIAL_USER).map_err(|e| Error::Other(e.to_string()))
+    secret::forget_as(CREDENTIAL_URL, CREDENTIAL_USER).map_err(|e| Error::Other(e.to_string()))
 }
 
 /// The key shortened for display: `279a…42a0:fx`.

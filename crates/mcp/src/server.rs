@@ -24,7 +24,7 @@ To fill a regional variant from a related language (e.g. de-CH from de) or a lan
 use copy_translations instead of writing every text with set_translations. \
 deepl_translate machine-translates untranslated rows with the user's DeepL API key (it uses their character quota). \
 scan updates the project from the source files, build writes the localized files. \
-If the project is in a git working copy configured for the translation workflow (.susi/workflow.toml): \
+If the project is in a git working copy configured for the translation workflow (.config/rudi.toml, older: .susi/workflow.toml): \
 workflow_status -> workflow_fetch (latest version) -> translate -> workflow_save (commit + push to a personal branch) -> \
 workflow_publish (GitLab merge request or GitHub pull request for review). \
 Rows may have screenshots (list_rows/get_row: screenshots [{id, title, area}], area = [x, y, width, height] in pixels): \

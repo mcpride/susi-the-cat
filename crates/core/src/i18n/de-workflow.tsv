@@ -33,9 +33,10 @@
 	Create pull request	Pull Request erstellen
 	Creates a merge request: a reviewer checks your changes and adopts them.	Erstellt einen Merge Request: Ein Prüfer kontrolliert Ihre Änderungen und übernimmt sie.
 	Creates a pull request: a reviewer checks your changes and adopts them.	Erstellt einen Pull Request: Ein Prüfer kontrolliert Ihre Änderungen und übernimmt sie.
-	Creates the configuration template .susi/workflow.toml.	Legt die Konfigurationsvorlage .susi/workflow.toml an.
+	Creates the configuration template .config/rudi.toml.	Legt die Konfigurationsvorlage .config/rudi.toml an.
 	Default branch: {branch}	Standardzweig: {branch}
 	Delete the branch after merging	Zweig nach dem Zusammenführen löschen
+	Describe your changes in a few words.	Beschreiben Sie Ihre Änderungen mit wenigen Worten.
 	Description:	Beschreibung:
 	Fixed version	Feste Version
 	Get	Holen
@@ -46,7 +47,7 @@
 	Gets the latest version of the translation project from the server and opens it.	Holt die neueste Version des Übersetzungsprojekts vom Server und öffnet sie.
 	Getting translation project…	Übersetzungsprojekt wird geholt…
 	Git workflow active ({path}): {state}	Git-Workflow aktiv ({path}): {state}
-	Git workflow for translators (configuration: .susi/workflow.toml, see README).\nActions are run in the given order (default: status):	Git-Workflow für Übersetzer (Konfiguration: .susi/workflow.toml, siehe README).\nAktionen werden in der angegebenen Reihenfolge ausgeführt (Standard: status):
+	Git workflow for translators (configuration: .config/rudi.toml, see README).\nActions are run in the given order (default: status):	Git-Workflow für Übersetzer (Konfiguration: .config/rudi.toml, siehe README).\nAktionen werden in der angegebenen Reihenfolge ausgeführt (Standard: status):
 	Git workflow: get, save and publish translations	Git-Workflow: Übersetzungen holen, zwischenspeichern und veröffentlichen
 	In review	In Prüfung
 	Invalid access token	Ungültiges Zugriffstoken
@@ -61,6 +62,15 @@
 	Pull request created:	Pull Request erstellt:
 	Merge request updated:	Merge Request aktualisiert:
 	Pull request updated:	Pull Request aktualisiert:
+	The branch "{branch}" already exists. Choose another name.	Der Zweig "{branch}" existiert bereits. Wählen Sie einen anderen Namen.
+	The branch "{branch}" of the workflow "{workflow}" does not exist on the server (any more). Choose another workflow or ask a developer.	Der Zweig "{branch}" des Workflows "{workflow}" existiert auf dem Server nicht (mehr). Wählen Sie einen anderen Workflow oder fragen Sie einen Entwickler.
+	The submodule "{path}" could not be updated: {error}	Das Submodul "{path}" konnte nicht aktualisiert werden: {error}
+	The submodule "{path}" has commits that are not on the server; it was left unchanged.	Das Submodul "{path}" enthält Commits, die nicht auf dem Server sind; es wurde nicht verändert.
+	The title must not be empty.	Der Titel darf nicht leer sein.
+	The version "{version}" does not exist on the server	Die Version "{version}" existiert nicht auf dem Server
+	The workflow "{workflow}" is not in the configuration of this version. The settings of the standard workflow apply.	Der Workflow "{workflow}" steht nicht in der Konfiguration dieser Version. Es gelten die Einstellungen des Standard-Workflows.
+	You selected the workflow "{workflow}": get the translation project to start with it.	Sie haben den Workflow "{workflow}" gewählt: Holen Sie das Übersetzungsprojekt, um damit zu beginnen.
+	Your saved changes are in review. Other changes are not yet saved on the server: save them if they belong to it.	Ihre zwischengespeicherten Änderungen werden geprüft. Weitere Änderungen sind noch nicht auf dem Server: Speichern Sie sie zwischen, wenn sie dazugehören.
 	{reference} was created, but the reviewers could not be requested: {error}	{reference} wurde erstellt, aber die Prüfer konnten nicht angefragt werden: {error}
 	{reference} was updated, but the reviewers could not be requested: {error}	{reference} wurde aktualisiert, aber die Prüfer konnten nicht angefragt werden: {error}
 	{reference} was created, but the assignees could not be set: {error}	{reference} wurde erstellt, aber die Personen konnten nicht zugewiesen werden: {error}

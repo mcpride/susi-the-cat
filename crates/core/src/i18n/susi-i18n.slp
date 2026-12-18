@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261103155355" version="4.0.374" date="20261209172657" scan="51" scanned="20261209172633">
+<document created="20261103155355" version="4.0.374" date="20261218150817" scan="52" scanned="20261218150655">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261209171340">
+  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261217095932">
     <outputfile dir="." localized="&lt;iso&gt;-core.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-core.tsv" state="0" created="20261103155355">
       <row id="Not translated" created="20261103155355" note="Status" notereadonly="1">
@@ -571,7 +571,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-cli.tsv" original="en" date="20261209171341">
+  <source class="TTsvSource" name="de-cli.tsv" original="en" date="20261217095932">
     <outputfile dir="." localized="&lt;iso&gt;-cli.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-cli.tsv" state="0" created="20261103155355">
       <row id="susi-cli {version} – Susi the CAT (SlMake compatible)" created="20261103162607" note="Help: general" notereadonly="1">
@@ -1404,7 +1404,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261209171342">
+  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261217095932">
     <outputfile dir="." localized="&lt;iso&gt;-gui.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-gui.tsv" state="0" created="20261103155355">
       <row id="Information" created="20261103155355" note="Application, log" notereadonly="1">
@@ -3329,7 +3329,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-workflow.tsv" original="en" date="20261127165319">
+  <source class="TTsvSource" name="de-workflow.tsv" original="en" date="20261218150212">
     <outputfile dir="." localized="&lt;iso&gt;-workflow.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-workflow.tsv" state="0" created="20261112175203">
       <row id="A fixed version is checked out. Get the translation project to continue working." created="20261112175203">
@@ -3452,9 +3452,9 @@
         <native>Creates a pull request: a reviewer checks your changes and adopts them.</native>
         <lang id="de" date="20261115140835" status="3">Erstellt einen Pull Request: Ein Prüfer kontrolliert Ihre Änderungen und übernimmt sie.</lang>
       </row>
-      <row id="Creates the configuration template .susi/workflow.toml." created="20261112175203">
-        <native>Creates the configuration template .susi/workflow.toml.</native>
-        <lang id="de" date="20261112175203" status="3">Legt die Konfigurationsvorlage .susi/workflow.toml an.</lang>
+      <row id="Creates the configuration template .config/rudi.toml." state="0" created="20261218150655">
+        <native>Creates the configuration template .config/rudi.toml.</native>
+        <lang id="de" date="20261218150655" status="3">Legt die Konfigurationsvorlage .config/rudi.toml an.</lang>
       </row>
       <row id="Default branch: {branch}" created="20261112175203">
         <native>Default branch: {branch}</native>
@@ -3463,6 +3463,10 @@
       <row id="Delete the branch after merging" created="20261112175203">
         <native>Delete the branch after merging</native>
         <lang id="de" date="20261112175203" status="3">Zweig nach dem Zusammenführen löschen</lang>
+      </row>
+      <row id="Describe your changes in a few words." state="0" created="20261218150655">
+        <native>Describe your changes in a few words.</native>
+        <lang id="de" date="20261218150655" status="3">Beschreiben Sie Ihre Änderungen mit wenigen Worten.</lang>
       </row>
       <row id="Description:" created="20261112175203">
         <native>Description:</native>
@@ -3504,9 +3508,9 @@
         <native>Git workflow active ({path}): {state}</native>
         <lang id="de" date="20261112175203" status="3">Git-Workflow aktiv ({path}): {state}</lang>
       </row>
-      <row id="Git workflow for translators (configuration: .susi/workflow.toml, see README).\nActions are run in the given order (default: status):" created="20261112175203">
-        <native>Git workflow for translators (configuration: .susi/workflow.toml, see README).#lActions are run in the given order (default: status):</native>
-        <lang id="de" date="20261112175203" status="3">Git-Workflow für Übersetzer (Konfiguration: .susi/workflow.toml, siehe README).#lAktionen werden in der angegebenen Reihenfolge ausgeführt (Standard: status):</lang>
+      <row id="Git workflow for translators (configuration: .config/rudi.toml, see README).\nActions are run in the given order (default: status):" state="0" created="20261218150655">
+        <native>Git workflow for translators (configuration: .config/rudi.toml, see README).#lActions are run in the given order (default: status):</native>
+        <lang id="de" date="20261218150655" status="3">Git-Workflow für Übersetzer (Konfiguration: .config/rudi.toml, siehe README).#lAktionen werden in der angegebenen Reihenfolge ausgeführt (Standard: status):</lang>
       </row>
       <row id="Git workflow: get, save and publish translations" created="20261112175203">
         <native>Git workflow: get, save and publish translations</native>
@@ -3563,6 +3567,42 @@
       <row id="Pull request updated:" created="20261115140835">
         <native>Pull request updated:</native>
         <lang id="de" date="20261115140835" status="3">Pull Request aktualisiert:</lang>
+      </row>
+      <row id="The branch &quot;{branch}&quot; already exists. Choose another name." state="0" created="20261218150655">
+        <native>The branch "{branch}" already exists. Choose another name.</native>
+        <lang id="de" date="20261218150655" status="3">Der Zweig "{branch}" existiert bereits. Wählen Sie einen anderen Namen.</lang>
+      </row>
+      <row id="The branch &quot;{branch}&quot; of the workflow &quot;{workflow}&quot; does not exist on the server (any more). Choose another workflow or ask a developer." state="0" created="20261218150655">
+        <native>The branch "{branch}" of the workflow "{workflow}" does not exist on the server (any more). Choose another workflow or ask a developer.</native>
+        <lang id="de" date="20261218150655" status="3">Der Zweig "{branch}" des Workflows "{workflow}" existiert auf dem Server nicht (mehr). Wählen Sie einen anderen Workflow oder fragen Sie einen Entwickler.</lang>
+      </row>
+      <row id="The submodule &quot;{path}&quot; could not be updated: {error}" state="0" created="20261218150655">
+        <native>The submodule "{path}" could not be updated: {error}</native>
+        <lang id="de" date="20261218150655" status="3">Das Submodul "{path}" konnte nicht aktualisiert werden: {error}</lang>
+      </row>
+      <row id="The submodule &quot;{path}&quot; has commits that are not on the server; it was left unchanged." state="0" created="20261218150655">
+        <native>The submodule "{path}" has commits that are not on the server; it was left unchanged.</native>
+        <lang id="de" date="20261218150655" status="3">Das Submodul "{path}" enthält Commits, die nicht auf dem Server sind; es wurde nicht verändert.</lang>
+      </row>
+      <row id="The title must not be empty." state="0" created="20261218150655">
+        <native>The title must not be empty.</native>
+        <lang id="de" date="20261218150655" status="3">Der Titel darf nicht leer sein.</lang>
+      </row>
+      <row id="The version &quot;{version}&quot; does not exist on the server" state="0" created="20261218150655">
+        <native>The version "{version}" does not exist on the server</native>
+        <lang id="de" date="20261218150655" status="3">Die Version "{version}" existiert nicht auf dem Server</lang>
+      </row>
+      <row id="The workflow &quot;{workflow}&quot; is not in the configuration of this version. The settings of the standard workflow apply." state="0" created="20261218150655">
+        <native>The workflow "{workflow}" is not in the configuration of this version. The settings of the standard workflow apply.</native>
+        <lang id="de" date="20261218150655" status="3">Der Workflow "{workflow}" steht nicht in der Konfiguration dieser Version. Es gelten die Einstellungen des Standard-Workflows.</lang>
+      </row>
+      <row id="You selected the workflow &quot;{workflow}&quot;: get the translation project to start with it." state="0" created="20261218150655">
+        <native>You selected the workflow "{workflow}": get the translation project to start with it.</native>
+        <lang id="de" date="20261218150655" status="3">Sie haben den Workflow "{workflow}" gewählt: Holen Sie das Übersetzungsprojekt, um damit zu beginnen.</lang>
+      </row>
+      <row id="Your saved changes are in review. Other changes are not yet saved on the server: save them if they belong to it." state="0" created="20261218150655">
+        <native>Your saved changes are in review. Other changes are not yet saved on the server: save them if they belong to it.</native>
+        <lang id="de" date="20261218150655" status="3">Ihre zwischengespeicherten Änderungen werden geprüft. Weitere Änderungen sind noch nicht auf dem Server: Speichern Sie sie zwischen, wenn sie dazugehören.</lang>
       </row>
       <row id="{reference} was created, but the reviewers could not be requested: {error}" created="20261115140835">
         <native>{reference} was created, but the reviewers could not be requested: {error}</native>
