@@ -63,7 +63,8 @@ crates/core   susi-core: project model (.slp read/write), RESX/JSON/PO scan and 
               i18n (user interface language, catalogs in crates/core/src/i18n/*.tsv)
 crates/mcp    susi-mcp: MCP server (rmcp, stdio)
 crates/workflow
-              susi-workflow: git workflow for translators (GitLab merge requests, GitHub pull requests)
+              susi-workflow: git workflow for translators (GitLab merge requests, GitHub pull requests),
+              based on rudi-git, the workflow of Rudi
 crates/deepl  susi-deepl: machine translation with the DeepL API, copy and paste bridge to chat assistants
 apps/susi     GUI (egui/eframe)
 apps/susi-cli CLI (SlMake compatible) + `mcp` task
@@ -590,7 +591,9 @@ module `susi_deepl::chat`, GUI only):
 
 Translators work in a git working copy without knowing git: a developer prepares the working
 copy once, and Susi then offers three plain-language actions (GUI menu and toolbar *Workflow*,
-`susi-cli workflow`, MCP tools `workflow_*`):
+`susi-cli workflow`, MCP tools `workflow_*`). It is the workflow of
+[Rudi](https://github.com/mcpride/rudi-git) (crates `rudi-git`, `rudi-git-native`) for the files of
+a translation project; a repository set up for Susi works with Rudi, too, and vice versa:
 
 | Action                                 | What happens                                                                                                                                   |
 |----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -605,15 +608,20 @@ clicking it asks the server. The last known merge request per branch is remember
 *Advanced settings* in the dialogs allow another branch, a specific
 commit/tag (read-only), another target branch, the commit prefix and CI skipping.
 
-Only the `.slp` file, the sources and outputs referenced by the project and `git.paths` are
-committed – never other changes in the working copy.
+Only the `.slp` file, the sources and outputs referenced by the project, its screenshots and
+`content.paths` are committed – never other changes in the working copy. (Rudi, which knows no
+projects, saves the files of `content.paths`, without it all changed files.)
+
+*Get translation project* sets submodules that are checked out to the version the project uses, so
+they do not show up as changes. A submodule with commits that are not on its server is left alone,
+with a warning.
 
 ### Setup (developer)
 
-1. Clone the repository, then `susi-cli workflow init app.slp` creates `.susi/workflow.toml`;
+1. Clone the repository, then `susi-cli workflow init app.slp` creates `.config/rudi.toml`;
    adjust and commit it **to the default branch**. The workflow is active when this file (or the working
-   copy file below) exists. *Get translation project* never sets `.susi/` aside; if the checked-out
-   version lacks the file, it is kept as an uncommitted file and the status warns about it.
+   copy file below) exists. If the version checked out by *Get translation project* lacks the file,
+   it is kept as an uncommitted file and the status warns about it.
 2. Susi runs `git` from the `PATH`: on Windows, install Git for Windows with the option *Git from
    the command line and also from 3rd-party software*. Without git, Susi reports it for working
    copies with a workflow configuration (GUI: tab *Output*). Configure git for the translator:
@@ -621,7 +629,7 @@ committed – never other changes in the working copy.
    helper (`git config --global credential.helper manager` on Windows). For working copies owned by
    another user: `git config --global --add safe.directory <path>`.
 3. Create an access token and store it with *Workflow → Sign in to the server…* or
-   `susi-cli workflow login app.slp` (reads stdin):
+   `susi-cli workflow login app.slp` (reads stdin); a token the server rejects is not kept:
    - **GitLab**: personal access token with the scope `api` (role Developer or higher).
    - **GitHub**: fine-grained personal access token for the repository with the repository
      permissions *Contents* and *Pull requests* (read and write), or a classic token with the
@@ -634,7 +642,8 @@ committed – never other changes in the working copy.
 Three TOML files with the same structure are merged (later files win):
 
 1. user defaults: `%APPDATA%\susi\workflow.toml`,
-2. repository: `.susi/workflow.toml` (checked in, shared by the team),
+2. repository: `.config/rudi.toml` (checked in, shared by the team and with Rudi); if it does not
+   exist, `.susi/workflow.toml` of older versions of Susi – never both,
 3. working copy: `.git/susi/workflow.local.toml` (inside `.git`, can never be committed).
 
 ```toml
@@ -648,13 +657,16 @@ token = "auto"             # auto | env:VARIABLE | credential | credential:<user
 remote = "origin"
 # default_branch = "main"  # default: the remote's default branch
 branch_pattern = "l10n/{user}/{date}"   # placeholders {user} {date} {time} {project}
-# paths = ["docs/i18n"]    # further files saved together with the project
+
+[content]
+# paths = ["docs/i18n"]    # further files saved together with the project (patterns like in .gitignore)
+# exclude = ["*.bak"]      # never saved
 
 [save]
 message = "Update translations ({project})"
 semantic_prefix = "fix"    # fix = patch release, feat = minor release, chore = no release, "" = none
 ci_skip = false            # GitLab: push option ci.skip, GitHub and others: "[skip ci]" in the message
-build = true
+build = true               # build the localized files before saving (only Susi)
 
 [publish]
 title = "Translations: {project} ({user}, {date})"
@@ -665,6 +677,11 @@ offer_committers = true
 squash = false             # GitLab only (GitHub: repository settings)
 remove_source_branch = true
 ```
+
+`git.paths` of older configurations (files and folders) still works. Settings the file leaves out
+have Susi's defaults in Susi and Rudi's in Rudi, e.g. the commit message and the branch pattern;
+Rudi does not know the placeholder `{project}`. Named workflows (`[workflows.<id>]`) are read, but
+only Rudi offers to choose one so far.
 
 `publish.assign_as` decides how the people chosen in *Prepare publication* (`reviewers`, the
 dialog, `-reviewer:`) are entered in the merge request: as **reviewers** (default), as
@@ -707,8 +724,9 @@ susi-cli workflow save publish -reviewer:anna app.slp
 ```
 
 MCP: `workflow_status`, `workflow_fetch` (refuses to discard unsaved changes unless
-`discard_changes`), `workflow_save`, `workflow_publish`. The crate `susi-workflow` keeps the server
-behind the trait `Forge` (implementations for GitLab and GitHub).
+`discard_changes`), `workflow_save`, `workflow_publish`. On the command line and in the
+GUI, git may open the sign-in window of Git Credential Manager when it contacts the server; the MCP
+server never does.
 
 ---
 

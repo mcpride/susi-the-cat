@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261210160119" scan="38" scanned="20261210160031">
+<document created="20261123194613" version="4.0.374" date="20261218153627" scan="39" scanned="20261218153627">
   <lang id="en"/>
   <lang id="de"/>
   <source class="TMarkdownSource" name="src\*.md" original="en" dialect="mdbook">
@@ -1059,9 +1059,9 @@
         <native>*Maintenance (chore)* for anything else.</native>
         <lang id="de" date="20261123194651">*Wartung (chore)* für alles andere.</lang>
       </row>
-      <row id="The first time you save, Susi creates a personal branch for your changes. Only the project and its translated files are sent, never other files." created="20261209133500">
-        <native>The first time you save, Susi creates a personal branch for your changes. Only the project and its translated files are sent, never other files.</native>
-        <lang id="de" date="20261123194651">Beim ersten Zwischenspeichern legt Susi einen persönlichen Zweig für Ihre Änderungen an. Übertragen werden nur das Projekt und seine übersetzten Dateien, nie andere Dateien.</lang>
+      <row id="The first time you save, Susi creates a personal branch for your changes. Only the project with its files and further files chosen by your developers are sent, never anything else." created="20261209133500">
+        <native>The first time you save, Susi creates a personal branch for your changes. Only the project with its files and further files chosen by your developers are sent, never anything else.</native>
+        <lang id="de" date="20261218153627">Beim ersten Zwischenspeichern legt Susi einen persönlichen Zweig für Ihre Änderungen an. Übertragen werden nur das Projekt mit seinen Dateien und weitere Dateien, die Ihre Entwickler ausgewählt haben, nie etwas anderes.</lang>
       </row>
       <row id="Preparing the publication" created="20261209133500">
         <native>Preparing the publication</native>
@@ -1159,9 +1159,13 @@
         <native>**GitHub**: a fine-grained personal access token for the repository with the permissions *Contents* and *Pull requests* (read and write).</native>
         <lang id="de" date="20261123194651">**GitHub**: ein fein abgestuftes persönliches Zugriffstoken (fine-grained) für das Repository mit den Berechtigungen *Contents* und *Pull requests* (Lesen und Schreiben).</lang>
       </row>
-      <row id="Your developers tell you which server to use and can help you create the token. Susi keeps it in the credential store of the operating system, never in the project." created="20261209133500">
-        <native>Your developers tell you which server to use and can help you create the token. Susi keeps it in the credential store of the operating system, never in the project.</native>
-        <lang id="de" date="20261123194651">Ihre Entwickler sagen Ihnen, welchen Server Sie verwenden, und helfen beim Erstellen des Tokens. Susi bewahrt es im Anmeldespeicher des Betriebssystems auf, nie im Projekt.</lang>
+      <row id="Your developers tell you which server to use and can help you create the token. Susi keeps it in the credential store of the operating system, never in the project. A token that the server rejects is not kept." created="20261209133500">
+        <native>Your developers tell you which server to use and can help you create the token. Susi keeps it in the credential store of the operating system, never in the project. A token that the server rejects is not kept.</native>
+        <lang id="de" date="20261218153627">Ihre Entwickler sagen Ihnen, welchen Server Sie verwenden, und helfen beim Erstellen des Tokens. Susi bewahrt es im Anmeldespeicher des Betriebssystems auf, nie im Projekt. Ein Token, das der Server ablehnt, wird nicht aufbewahrt.</lang>
+      </row>
+      <row id="When Susi exchanges files with the server, git may open its own sign-in window. Sign in there with your account on the server; git normally remembers it." created="20261218153627">
+        <native>When Susi exchanges files with the server, git may open its own sign-in window. Sign in there with your account on the server; git normally remembers it.</native>
+        <lang id="de" date="20261218153627">Wenn Susi Dateien mit dem Server austauscht, öffnet git möglicherweise ein eigenes Anmeldefenster. Melden Sie sich dort mit Ihrem Konto auf dem Server an; git merkt sich die Anmeldung in der Regel.</lang>
       </row>
       <row id="*Advanced settings* in the dialogs allow other branches or versions. You normally do not need them." created="20261209133500">
         <native>*Advanced settings* in the dialogs allow other branches or versions. You normally do not need them.</native>

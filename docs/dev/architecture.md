@@ -47,7 +47,7 @@ flowchart LR
         out[("Localized files")]
         xchg[("Exchange files<br/>XLSX, CSV, XLIFF, TMX")]
         tm[("Translation memory<br/>susi-tm.tmx")]
-        cfg[("settings.json,<br/>workflow.toml")]
+        cfg[("settings.json,<br/>workflow.toml, rudi.toml")]
     end
 
     gitbin["git CLI and<br/>credential helper"]
@@ -86,7 +86,7 @@ flowchart TB
     end
     subgraph crates_dir["crates/"]
         mcp["susi-mcp<br/>rmcp, tokio, schemars"]
-        wf["susi-workflow<br/>toml, ureq + rustls"]
+        wf["susi-workflow<br/>rudi-git, rudi-git-native"]
         dl["susi-deepl<br/>ureq + rustls"]
         core["susi-core<br/>quick-xml, serde_json, calamine,<br/>rust_xlsxwriter, chrono, glob"]
     end
@@ -111,7 +111,7 @@ flowchart TB
 | Path            | Crate           | Responsibility                                                                                   |
 |-----------------|-----------------|--------------------------------------------------------------------------------------------------|
 | `crates/core`   | `susi-core`     | Project model, `.slp` persistence, file formats (scan/build), TM, exchange, validation, statistics, pseudo translation, filters, settings, UI localization |
-| `crates/workflow` | `susi-workflow` | Git workflow for translators: fetch, save to a personal branch, merge/pull requests            |
+| `crates/workflow` | `susi-workflow` | Git workflow for translators: Rudi's workflow (`rudi-git`) for the files of a project          |
 | `crates/deepl`  | `susi-deepl`    | Machine translation with the DeepL API: protected placeholders and markup, key in the credential manager; copy and paste bridge to chat assistants |
 | `crates/mcp`    | `susi-mcp`      | MCP server (rmcp) exposing a project session as tools                                            |
 | `apps/susi`     | `susi`          | Desktop GUI (egui immediate mode)                                                                |
@@ -123,10 +123,10 @@ flowchart TB
 Dependency rules:
 
 - `susi-core` depends on no other workspace crate. Everything else builds on it.
-- `susi-workflow` only needs the project model from `susi-core` (to know which files belong to a
-  project); it knows nothing about the GUI, CLI or MCP.
+- `susi-workflow` connects the project model of `susi-core` (which files belong to a project) with
+  `rudi-git`; it knows nothing about the GUI, CLI or MCP. No other crate uses `rudi-git` directly.
 - `susi-deepl` uses the project model of `susi-core` and only the credential helper access of
-  `susi-workflow` (`secret`, `git`); it knows nothing about the front ends either.
+  `susi-workflow` (`secret`); it knows nothing about the front ends either.
 - The front ends (`susi`, `susi-cli`, `susi-mcp`) orchestrate: they call `susi-core` operations and
   `susi-workflow` actions, but contain no format or git logic of their own.
 - `xtask` is a build helper and is not linked into any shipped binary; it uses `susi-core` for
@@ -540,37 +540,36 @@ flowchart LR
 ## 7. Git workflow (`susi-workflow`)
 
 The workflow lets translators work in a git working copy without knowing git. A developer
-prepares the working copy and commits `.susi/workflow.toml`; translators then use three actions:
+prepares the working copy and commits `.config/rudi.toml`; translators then use three actions:
 *Get translation project*, *Save changes* and *Prepare publication*. GUI, CLI and MCP all call the
 same `Workflow` facade.
+
+The workflow itself comes from [Rudi](https://github.com/mcpride/rudi-git), which took it over from
+Susi and generalized it: `rudi-git` (state, git commands, configuration, GitLab and GitHub, access
+tokens; no I/O of its own) and `rudi-git-native` (git as a process, HTTP, files). Changes of the
+workflow belong there; `susi-workflow` only adds what is special about translation projects.
 
 ```mermaid
 flowchart TB
     callers["GUI, CLI, MCP"] --> wf["Workflow<br/>detect, status, fetch, save, publish"]
-    wf --> config["config<br/>merges three TOML layers"]
     wf --> paths["paths<br/>files belonging to the project"]
-    wf --> git["git<br/>CLI wrapper: non-interactive, logged"]
-    wf --> secret["secret<br/>token references"]
-    wf --> forge{{"Forge trait"}}
-    forge --> gitlab["GitLab<br/>REST v4 merge requests"]
-    forge --> github["GitHub<br/>REST pull requests"]
-    gitlab --> http["http<br/>ureq, rustls, OS certificate store"]
-    github --> http
-    secret --> git
-    git --> gitexe[["git executable"]]
-    http --> server[("GitLab / GitHub server")]
+    wf --> profile["profile<br/>names, defaults, template"]
+    wf --> messages["messages<br/>wording, translation"]
+    deepl["susi-deepl"] --> secret["secret<br/>credential helper"]
+    wf --> rudi["rudi-git<br/>WorkingCopy, config, Forge"]
+    secret --> rudi
+    rudi --> native["rudi-git-native<br/>ureq, rustls, OS certificate store"]
+    native --> gitexe[["git executable"]]
+    native --> server[("GitLab / GitHub server")]
 ```
 
 | Module      | Responsibility                                                                                     |
 |-------------|----------------------------------------------------------------------------------------------------|
-| `flow`      | `Workflow` facade, `State` derivation, fetch/save/publish, merge request cache                    |
-| `config`    | Merges user (`%APPDATA%\susi\workflow.toml`), repository (`.susi/workflow.toml`) and working copy (`.git/susi/workflow.local.toml`) settings |
-| `git`       | Runs `git` as a subprocess with prompts disabled; records commands for display                    |
-| `paths`     | Determines which files to commit: the `.slp`, its sources and outputs, `git.paths` – nothing else |
-| `forge`     | `Forge` trait (`current_user`, `members`, `merge_requests`, `create/update_merge_request`), provider detection from the remote URL |
-| `gitlab`, `github` | `Forge` implementations                                                                     |
-| `http`      | Shared JSON HTTP client                                                                            |
-| `secret`    | `TokenRef` (`auto`, `env:NAME`, `credential[:user]`, `none`); tokens live in git's credential helper, never in config files |
+| `flow`      | `Workflow` facade without `async`. Every action opens the working copy again (configuration and branch may have changed) and sets the files of the project as Rudi's content |
+| `paths`     | Files of a project: the `.slp`, its sources and outputs, linked files, the screenshot folder        |
+| `profile`   | Susi's `Profile`: `.susi/workflow.toml` as a fallback for `.config/rudi.toml`, `.git/susi/`, `SUSI_FORGE_TOKEN`, `susi-token`, `refs/susi/backup`, default texts and branch pattern, template of `workflow init` |
+| `messages`  | Translator hook of `rudi-git`: Susi's words ("translation project") and the catalog `de-workflow.tsv`. A message missing there appears in Rudi's English |
+| `secret`    | Other secrets in git's credential helper (DeepL API key)                                            |
 
 ### 7.1 Workflow state
 
@@ -627,7 +626,7 @@ sequenceDiagram
     WF->>Git: add and commit project paths only
     WF->>Git: push -u (GitLab with ci.skip push option if requested)
     T->>App: Prepare publication
-    App->>WF: publish(forge, options)
+    App->>WF: publish(options)
     WF->>Forge: merge_requests for the branch
     alt request already open
         WF->>Forge: update_merge_request
@@ -727,7 +726,7 @@ Compatibility with existing Sisulizer projects is the central constraint:
 | User settings            | `%APPDATA%\susi\settings.json` (override: `SUSI_CONFIG_DIR`) | GUI                |
 | Window layout            | `%APPDATA%\susi\window.ron` (position, size, maximized, dock layout) | GUI (eframe) |
 | Translation memory       | `%APPDATA%\susi\susi-tm.tmx` (configurable, CLI `-tm:`) | GUI, CLI, MCP      |
-| Workflow configuration   | user, `.susi/workflow.toml`, `.git/susi/workflow.local.toml` | developer, `workflow init` |
+| Workflow configuration   | `%APPDATA%\susi\workflow.toml`, `.config/rudi.toml` (older: `.susi/workflow.toml`), `.git/susi/workflow.local.toml` | developer, `workflow init` |
 | Merge request cache      | `.git/susi/merge-requests.json`                  | `susi-workflow`           |
 | Forge token              | git credential helper (Windows Credential Manager) or `SUSI_FORGE_TOKEN` | *Sign in*, `workflow login` |
 | DeepL API key            | git credential helper (user `susi-deepl`, `https://api.deepl.com`) or `DEEPL_AUTH_KEY` | Options, tab *Translation providers*; `deepl login` |
@@ -738,7 +737,7 @@ Compatibility with existing Sisulizer projects is the central constraint:
 
 ### 9.4 Error handling and code rules
 
-- Library errors are typed with `thiserror` (`susi_core::Error`, `susi_workflow::Error`) and
+- Library errors are typed (`susi_core::Error`, `susi_workflow::Error` = `rudi_git::Error`) and
   converted to messages at the front ends.
 - `susi-core` and `susi-workflow` deny `unwrap`, `expect`, `panic!`, `todo!`, `unimplemented!` and
   `unreachable!`; `unsafe` code is forbidden workspace-wide.
@@ -748,12 +747,13 @@ Compatibility with existing Sisulizer projects is the central constraint:
 
 - Configuration files hold only token *references*; values that look like tokens (`glpat-…`,
   `ghp_…`, `github_pat_…`) are rejected.
-- Git runs non-interactively (`GIT_TERMINAL_PROMPT=0`, `GCM_INTERACTIVE=never`); recorded commands
-  never include credentials.
+- Git never asks on a terminal (`GIT_TERMINAL_PROMPT=0`). The sign-in window of Git Credential
+  Manager may open in the GUI and CLI for commands that contact the server, never for MCP
+  (`GCM_INTERACTIVE=never`). Recorded commands never include credentials.
 - HTTPS uses rustls with the operating system's certificate store, so self-hosted servers with
   company CAs work without extra configuration.
-- The workflow commits only files that belong to the project, never other changes in the working
-  copy.
+- The workflow commits only files that belong to the project (and `content.paths`), never other
+  changes in the working copy.
 - The DeepL API key is never written to a file of Susi; error messages and `Debug` output show it
   shortened (`279a…42a0:fx`). A key is stored only after DeepL accepted it (`/v2/usage`).
 - Texts leave the machine only when the user starts a DeepL translation (or suggestion); the

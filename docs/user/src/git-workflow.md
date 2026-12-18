@@ -29,8 +29,8 @@ aside and can only be restored by a developer. Save them first if you want to ke
 - *Corrected translations (fix)* for corrections,
 - *Maintenance (chore)* for anything else.
 
-The first time you save, Susi creates a personal branch for your changes. Only the project and its
-translated files are sent, never other files.
+The first time you save, Susi creates a personal branch for your changes. Only the project with its
+files and further files chosen by your developers are sent, never anything else.
 
 ## Preparing the publication
 
@@ -63,7 +63,11 @@ a kind of password for programs, which you create on the server:
   *Contents* and *Pull requests* (read and write).
 
 Your developers tell you which server to use and can help you create the token. Susi keeps it in
-the credential store of the operating system, never in the project.
+the credential store of the operating system, never in the project. A token that the server rejects
+is not kept.
+
+When Susi exchanges files with the server, git may open its own sign-in window. Sign in there with
+your account on the server; git normally remembers it.
 
 *Advanced settings* in the dialogs allow other branches or versions. You normally do not need
 them.

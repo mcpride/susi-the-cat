@@ -4,10 +4,11 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
 
+use rudi_git_native::NativeHost;
 use susi_core::{Project, ops, slp};
-use susi_workflow::forge::MergeRequestQuery;
 use susi_workflow::{
-    FetchOptions, Forge, MergeRequest, MergeRequestDraft, MergeRequestState, PublishOptions, SaveOptions, State, StatusOptions, User, Workflow,
+    FetchOptions, Forge, MergeRequest, MergeRequestDraft, MergeRequestQuery, MergeRequestState, PublishOptions, SaveOptions, State, StatusOptions, User,
+    Workflow,
 };
 
 fn git(dir: &Path, args: &[&str]) -> String {
@@ -24,6 +25,15 @@ fn configure(dir: &Path, name: &str) {
 }
 
 const CONFIG: &str = "[forge]\nprovider = \"gitlab\"\nurl = \"https://gitlab.example.com\"\nproject = \"group/app\"\ntoken = \"none\"\n";
+
+/// Without the user's settings and sign-in windows.
+fn detect(slp: &Path) -> Option<Workflow> {
+    Workflow::detect_with(slp, NativeHost::new(false).with_config_dir(None)).unwrap()
+}
+
+fn paths(st: &susi_workflow::Status) -> Vec<String> {
+    st.changed.iter().map(|c| c.path.clone()).collect()
+}
 
 /// Server repository, a developer's clone (seeded with a project) and the translator's clone.
 fn setup(tmp: &Path) -> (PathBuf, PathBuf) {
@@ -84,24 +94,24 @@ impl Forge for FakeForge {
     fn name(&self) -> &'static str {
         "Fake"
     }
-    fn current_user(&self) -> susi_workflow::Result<User> {
+    async fn current_user(&self) -> susi_workflow::Result<User> {
         Ok(User { id: 1, username: "anna".into(), name: "Anna Müller".into() })
     }
-    fn members(&self) -> susi_workflow::Result<Vec<User>> {
+    async fn members(&self) -> susi_workflow::Result<Vec<User>> {
         Ok(vec![User { id: 2, username: "bob".into(), name: "Bob".into() }, User { id: 3, username: "dev".into(), name: "Dev Eloper".into() }])
     }
-    fn merge_requests(&self, q: &MergeRequestQuery) -> susi_workflow::Result<Vec<MergeRequest>> {
+    async fn merge_requests(&self, q: &MergeRequestQuery) -> susi_workflow::Result<Vec<MergeRequest>> {
         let all = self.requests.lock().unwrap();
         Ok(all.iter().filter(|m| q.source_branch.as_ref().is_none_or(|s| *s == m.source_branch)).cloned().collect())
     }
-    fn create_merge_request(&self, d: &MergeRequestDraft) -> susi_workflow::Result<MergeRequest> {
+    async fn create_merge_request(&self, d: &MergeRequestDraft) -> susi_workflow::Result<MergeRequest> {
         self.drafts.lock().unwrap().push(d.clone());
         let mut all = self.requests.lock().unwrap();
         let mr = Self::mr(all.len() as u64 + 1, d);
         all.push(mr.clone());
         Ok(mr)
     }
-    fn update_merge_request(&self, iid: u64, d: &MergeRequestDraft) -> susi_workflow::Result<MergeRequest> {
+    async fn update_merge_request(&self, iid: u64, d: &MergeRequestDraft) -> susi_workflow::Result<MergeRequest> {
         self.drafts.lock().unwrap().push(d.clone());
         Ok(Self::mr(iid, d))
     }
@@ -112,16 +122,16 @@ fn check_publish(wf: &Workflow, branch: &str) {
     let forge = FakeForge::default();
     let mut popts = wf.publish_defaults();
     popts.reviewers = vec!["@bob".into()];
-    let published = wf.publish(&forge, &popts).unwrap();
+    let published = wf.publish_on(&forge, &popts).unwrap();
     assert!(published.created);
-    let republished = wf.publish(&forge, &PublishOptions { title: "New title".into(), ..popts.clone() }).unwrap();
+    let republished = wf.publish_on(&forge, &PublishOptions { title: "New title".into(), ..popts.clone() }).unwrap();
     assert!(!republished.created);
     let drafts = forge.drafts.lock().unwrap().clone();
     assert_eq!((drafts[0].source_branch.as_str(), drafts[0].target_branch.as_str()), (branch, "main"));
     assert_eq!(drafts[0].reviewers, ["bob"]);
     assert!(drafts[0].assignees.is_empty(), "reviewers by default");
     assert_eq!(drafts[1].title, "New title");
-    let candidates = wf.reviewer_candidates(&forge).unwrap();
+    let candidates = wf.reviewer_candidates_on(&forge).unwrap();
     assert_eq!(candidates[0].username, "dev", "previous committers of the project come first");
 
     // Teams working with assignees instead of reviewers.
@@ -130,9 +140,9 @@ fn check_publish(wf: &Workflow, branch: &str) {
     let bob = |on: bool| if on { vec!["bob".to_string()] } else { Vec::new() };
     for (assign_as, reviewers, assignees) in [("assignees", false, true), ("both", true, true)] {
         std::fs::write(&local, format!("[publish]\nassign_as = \"{assign_as}\"\n")).unwrap();
-        let wf = Workflow::detect_with(wf.slp(), None).unwrap().unwrap();
+        let wf = detect(wf.slp()).unwrap();
         let forge = FakeForge::default();
-        wf.publish(&forge, &popts).unwrap();
+        wf.publish_on(&forge, &popts).unwrap();
         let draft = forge.drafts.lock().unwrap()[0].clone();
         assert_eq!((draft.reviewers, draft.assignees), (bob(reviewers), bob(assignees)), "{assign_as}");
     }
@@ -156,9 +166,9 @@ fn fetch_save_publish_cycle() {
     let tmp = tempfile::tempdir().unwrap();
     let (dev, work) = setup(tmp.path());
     let slp_path = work.join("l10n").join("app.slp");
-    assert!(Workflow::detect_with(&dev.join("README.txt"), None).unwrap().is_some(), "the developer clone is configured as well");
-    assert!(Workflow::detect_with(&tmp.path().join("x.slp"), None).unwrap().is_none(), "not a working copy");
-    let wf = Workflow::detect_with(&slp_path, None).unwrap().expect("configured");
+    assert!(detect(&dev.join("README.txt")).is_some(), "the developer clone is configured as well");
+    assert!(detect(&tmp.path().join("x.slp")).is_none(), "not a working copy");
+    let wf = detect(&slp_path).expect("configured");
     assert_eq!(wf.default_branch(), "main");
     let mut p = slp::load(&slp_path).unwrap();
     let st = wf.status(&p, StatusOptions::default()).unwrap();
@@ -173,9 +183,9 @@ fn fetch_save_publish_cycle() {
     std::fs::write(work.join("notes.txt"), "private\n").unwrap();
     let st = wf.status(&p, StatusOptions::default()).unwrap();
     assert_eq!(st.state, State::Modified);
-    assert!(st.changed.contains(&"l10n/app.slp".to_string()), "{:?}", st.changed);
-    assert!(st.changed.iter().any(|f| f.starts_with("l10n/") && f.contains("de")), "localized file: {:?}", st.changed);
-    assert!(!st.changed.iter().any(|f| f == "notes.txt"));
+    assert!(paths(&st).contains(&"l10n/app.slp".to_string()), "{:?}", paths(&st));
+    assert!(paths(&st).iter().any(|f| f.starts_with("l10n/") && f.contains("de")), "localized file: {:?}", paths(&st));
+    assert!(!paths(&st).iter().any(|f| f == "notes.txt"));
 
     // Save: new personal branch, commit, push (with the GitLab push option ci.skip).
     let mut opts = wf.save_defaults();
@@ -221,7 +231,7 @@ fn fetch_save_publish_cycle() {
 
 #[test]
 fn github_working_copies() {
-    use susi_workflow::forge::Provider;
+    use susi_workflow::Provider;
     let tmp = tempfile::tempdir().unwrap();
     let (_dev, work) = setup(tmp.path());
     let slp_path = work.join("l10n").join("app.slp");
@@ -229,9 +239,9 @@ fn github_working_copies() {
     let local = work.join(".git").join("susi").join("workflow.local.toml");
     std::fs::create_dir_all(local.parent().unwrap()).unwrap();
     std::fs::write(&local, "[forge]\nprovider = \"auto\"\nurl = \"https://github.com\"\nproject = \"octo/app\"\n").unwrap();
-    let wf = Workflow::detect_with(&slp_path, None).unwrap().unwrap();
+    let wf = detect(&slp_path).unwrap();
     assert_eq!(wf.provider(), Some(Provider::GitHub));
-    let err = wf.forge().err().unwrap().to_string();
+    let err = wf.publish(&wf.publish_defaults()).unwrap_err().to_string();
     assert!(err.contains("https://github.com"), "no token: {err}");
 
     // GitHub has no push option to skip CI: "[skip ci]" goes into the commit message.
@@ -248,9 +258,9 @@ fn github_working_copies() {
 
     // Other servers stay GitLab with `auto`; `none` has no server.
     std::fs::write(&local, "[forge]\nprovider = \"auto\"\nurl = \"https://git.example.com\"\nproject = \"group/app\"\n").unwrap();
-    assert_eq!(Workflow::detect_with(&slp_path, None).unwrap().unwrap().provider(), Some(Provider::GitLab));
+    assert_eq!(detect(&slp_path).unwrap().provider(), Some(Provider::GitLab));
     std::fs::write(&local, "[forge]\nprovider = \"none\"\n").unwrap();
-    assert_eq!(Workflow::detect_with(&slp_path, None).unwrap().unwrap().provider(), None);
+    assert_eq!(detect(&slp_path).unwrap().provider(), None);
 }
 
 #[test]
@@ -259,7 +269,7 @@ fn local_commits_on_the_default_branch_are_kept() {
     let (_dev, work) = setup(tmp.path());
     std::fs::write(work.join("README.txt"), "changed\n").unwrap();
     git(&work, &["commit", "-q", "-am", "local"]);
-    let wf = Workflow::detect_with(&work.join("l10n").join("app.slp"), None).unwrap().unwrap();
+    let wf = detect(&work.join("l10n").join("app.slp")).unwrap();
     let fetched = wf.fetch(&FetchOptions::default()).unwrap();
     let backup = fetched.saved_commits.expect("backup ref");
     assert_eq!(git(&work, &["log", "-1", "--format=%s", &backup]), "local");
@@ -277,11 +287,11 @@ fn uncommitted_configuration_survives_fetch() {
     git(&work, &["switch", "-q", "-c", "l10n/old"]);
     std::fs::write(work.join("notes.txt"), "private\n").unwrap();
     let slp_path = work.join("l10n").join("app.slp");
-    let wf = Workflow::detect_with(&slp_path, None).unwrap().unwrap();
+    let wf = detect(&slp_path).unwrap();
     let fetched = wf.fetch(&FetchOptions::default()).unwrap();
     assert!(fetched.backup.is_some() && !work.join("notes.txt").exists());
     assert_eq!(std::fs::read_to_string(work.join(".susi").join("workflow.toml")).unwrap(), CONFIG);
-    let wf = Workflow::detect_with(&slp_path, None).unwrap().expect("still configured after fetch");
+    let wf = detect(&slp_path).expect("still configured after fetch");
     let p = slp::load(&slp_path).unwrap();
     let st = wf.status(&p, StatusOptions::default()).unwrap();
     assert!(st.warnings.iter().any(|w| w.contains(".susi/workflow.toml")), "{:?}", st.warnings);
@@ -296,7 +306,7 @@ fn screenshots_are_saved_with_the_project() {
     let tmp = tempfile::tempdir().unwrap();
     let (_dev, work) = setup(tmp.path());
     let slp_path = work.join("l10n").join("app.slp");
-    let wf = Workflow::detect_with(&slp_path, None).unwrap().expect("configured");
+    let wf = detect(&slp_path).expect("configured");
     let p = slp::load(&slp_path).unwrap();
     let mut shots = ScreenshotStore::open(&slp_path).unwrap();
     let id = shots.add_bytes(&solid_png(4, 4, [1, 2, 3]), Some("main"), None).unwrap();
@@ -305,7 +315,7 @@ fn screenshots_are_saved_with_the_project() {
 
     let st = wf.status(&p, StatusOptions::default()).unwrap();
     assert_eq!(st.state, State::Modified);
-    assert!(st.changed.contains(&"l10n/app.files/screenshots.json".to_string()), "{:?}", st.changed);
+    assert!(paths(&st).contains(&"l10n/app.files/screenshots.json".to_string()), "{:?}", paths(&st));
     assert!(wf.save(&p, &wf.save_defaults()).unwrap().pushed);
     let files = git(&work, &["show", "--name-only", "--format=", "HEAD"]);
     assert!(files.contains("l10n/app.files/screenshots.json") && files.contains("l10n/app.files/screenshots/main."), "{files}");
@@ -318,7 +328,7 @@ fn linked_translation_files_are_saved_with_the_project() {
     let tmp = tempfile::tempdir().unwrap();
     let (_dev, work) = setup(tmp.path());
     let slp_path = work.join("l10n").join("app.slp");
-    let wf = Workflow::detect_with(&slp_path, None).unwrap().expect("configured");
+    let wf = detect(&slp_path).expect("configured");
     let mut p = slp::load(&slp_path).unwrap();
     let mut row = Row::new("blob", "");
     row.native = None;
@@ -334,8 +344,65 @@ fn linked_translation_files_are_saved_with_the_project() {
     slp::save(&mut p, &slp_path).unwrap();
 
     let st = wf.status(&p, StatusOptions::default()).unwrap();
-    assert!(st.changed.contains(&"l10n/translated/blob.bin".to_string()), "{:?}", st.changed);
+    assert!(paths(&st).contains(&"l10n/translated/blob.bin".to_string()), "{:?}", paths(&st));
     assert!(wf.save(&p, &wf.save_defaults()).unwrap().pushed);
     let files = git(&work, &["show", "--name-only", "--format=", "HEAD"]);
     assert!(files.contains("l10n/translated/blob.bin") && files.contains("l10n/app.slp"), "{files}");
+}
+
+/// `git.paths` of older configurations, and the configuration shared with Rudi.
+#[test]
+fn further_files_from_old_and_new_configurations() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (dev, work) = setup(tmp.path());
+    for f in ["docs/i18n/old.md", "docs/i18n/keep.md", "docs/other.md"] {
+        std::fs::create_dir_all(dev.join(f).parent().unwrap()).unwrap();
+        std::fs::write(dev.join(f), "x\n").unwrap();
+    }
+    std::fs::write(dev.join(".susi").join("workflow.toml"), format!("{CONFIG}\n[git]\npaths = [\"docs/i18n/\", \"NOTES.txt\"]\n")).unwrap();
+    git(&dev, &["add", "-A"]);
+    git(&dev, &["commit", "-q", "-m", "docs"]);
+    git(&dev, &["push", "-q", "origin", "main"]);
+    let slp_path = work.join("l10n").join("app.slp");
+    let wf = detect(&slp_path).unwrap();
+    wf.fetch(&FetchOptions::default()).unwrap();
+    assert!(wf.config().value("git.paths").is_some(), "the accessors know the fetched configuration");
+    assert!(wf.build_before_saving());
+
+    let p = slp::load(&slp_path).unwrap();
+    std::fs::remove_file(work.join("docs/i18n/old.md")).unwrap();
+    for f in ["docs/i18n/new.md", "docs/other.md", "NOTES.txt", "l10n/notes.txt"] {
+        std::fs::write(work.join(f), "changed\n").unwrap();
+    }
+    let st = wf.status(&p, StatusOptions::default()).unwrap();
+    assert_eq!(paths(&st), ["NOTES.txt", "docs/i18n/new.md", "docs/i18n/old.md"]);
+
+    // The file shared with Rudi comes first; its patterns are added to the files of the project.
+    std::fs::create_dir_all(work.join(".config")).unwrap();
+    std::fs::write(work.join(".config").join("rudi.toml"), format!("{CONFIG}\n[content]\npaths = [\"docs/*.md\"]\n\n[save]\nbuild = false\n")).unwrap();
+    let st = wf.status(&p, StatusOptions::default()).unwrap();
+    assert_eq!(paths(&st), ["docs/other.md"]);
+    assert!(wf.config_files()[0].ends_with(".config/rudi.toml") && !wf.build_before_saving());
+    assert_eq!(wf.save_defaults().prefix, "fix", "Susi's defaults for what the file leaves out");
+    let saved = wf.save(&p, &wf.save_defaults()).unwrap();
+    assert!(saved.pushed && saved.branch.starts_with("l10n/"));
+    assert_eq!(git(&work, &["show", "--name-only", "--format=", "HEAD"]), "docs/other.md");
+}
+
+#[test]
+fn template_has_susis_defaults() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (_dev, work) = setup(tmp.path());
+    let slp_path = work.join("l10n").join("app.slp");
+    assert!(Workflow::init(&slp_path).is_err(), "already configured by an older version");
+    let defaults = |wf: &Workflow| (wf.save_defaults(), wf.publish_defaults(), wf.build_before_saving());
+    let before = defaults(&detect(&slp_path).unwrap());
+    std::fs::remove_dir_all(work.join(".susi")).unwrap();
+    assert!(detect(&slp_path).is_none());
+    let path = Workflow::init(&slp_path).unwrap();
+    assert!(path.ends_with(".config/rudi.toml") && path.is_file());
+    let wf = detect(&slp_path).unwrap();
+    assert_eq!(defaults(&wf), before);
+    assert_eq!(before.0.message, "Update translations (app)");
+    assert!(before.1.title.starts_with("Translations: app (Anna Müller, "), "{}", before.1.title);
 }

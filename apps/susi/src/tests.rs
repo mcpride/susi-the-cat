@@ -1648,3 +1648,79 @@ fn chat_assistant_by_copy_and_paste() {
     assert!(app.dialog.is_none(), "a click beside closes other dialogs");
     let _ = std::fs::remove_dir_all(&tmp);
 }
+
+/// Git workflow of an open project with real git: background jobs, status bar, saving.
+#[test]
+fn git_workflow_of_the_open_project() {
+    use crate::workflow_ui::{Command, detect, run as run_command};
+    use susi_workflow::State;
+    let tmp = tempfile::tempdir().unwrap();
+    let work = tmp.path().join("work");
+    let git = |args: &[&str]| {
+        let out = std::process::Command::new("git").arg("-C").arg(tmp.path()).args(args).output().unwrap();
+        assert!(out.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&out.stderr));
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+    git(&["init", "-q", "--bare", "-b", "main", "server.git"]);
+    git(&["init", "-q", "-b", "main", "work"]);
+    for (key, value) in [("user.name", "Anna"), ("user.email", "anna@example.com"), ("commit.gpgsign", "false"), ("core.autocrlf", "false")] {
+        git(&["-C", "work", "config", key, value]);
+    }
+    std::fs::create_dir(work.join(".config")).unwrap();
+    std::fs::write(
+        work.join(".config/rudi.toml"),
+        "[forge]\nprovider = \"none\"\n\n[git]\nbranch_pattern = \"l10n/{user}\"\nuser = \"Anna\"\n\n[save]\nbuild = true\n",
+    )
+    .unwrap();
+    std::fs::write(work.join("app.json"), "{\n  \"hello\": \"Hello\"\n}\n").unwrap();
+    let slp_path = work.join("app.slp");
+    let mut p = susi_core::Project::new();
+    p.path = Some(slp_path.clone());
+    p.add_language("de");
+    susi_core::ops::add_source(&mut p, &work.join("app.json"), "en").unwrap();
+    slp::save(&mut p, &slp_path).unwrap();
+    git(&["-C", "work", "add", "-A"]);
+    git(&["-C", "work", "commit", "-q", "-m", "init"]);
+    git(&["-C", "work", "remote", "add", "origin", "../server.git"]);
+    git(&["-C", "work", "push", "-q", "-u", "origin", "main"]);
+
+    let ctx = egui::Context::default();
+    let settings = Settings { tm_path: Some(tmp.path().join("tm.tmx")), ui_language: "en".into(), ..Settings::default() };
+    let mut app = SusiApp::with_settings(&ctx, settings, None);
+    // Not `open`: it would write the settings (recent files).
+    app.set_project(p);
+    let finish = |app: &mut SusiApp| {
+        for _ in 0..600 {
+            run(&ctx, app, 1);
+            if app.wf_job.is_none() {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        panic!("the git job does not end");
+    };
+    let state = |app: &SusiApp| app.workflow.as_ref().unwrap().status.as_ref().map(|s| (s.state, s.changed.len()));
+    app.workflow = None;
+    detect(&mut app);
+    finish(&mut app);
+    assert_eq!(state(&app), Some((State::UpToDate, 0)));
+
+    std::fs::write(work.join("notes.txt"), "private\n").unwrap();
+    std::fs::write(work.join("app.json"), "{\n  \"hello\": \"Hello!\"\n}\n").unwrap();
+    run_command(&mut app, Command::Refresh, &ctx);
+    finish(&mut app);
+    assert_eq!(state(&app), Some((State::Modified, 1)));
+
+    run_command(&mut app, Command::SaveDialog, &ctx);
+    let Some(Dialog::WorkflowSave(d)) = &app.dialog else { panic!("no dialog") };
+    assert!(d.new_branch && d.build);
+    assert_eq!(d.files, ["app.json"]);
+    // The defaults can come from the settings of the user who runs the tests.
+    let opts = susi_workflow::SaveOptions { message: "New text".into(), prefix: "feat".into(), ..Default::default() };
+    run(&ctx, &mut app, 2);
+    app.dialog = None;
+    run_command(&mut app, Command::Save { opts, build: false }, &ctx);
+    finish(&mut app);
+    assert_eq!(state(&app), Some((State::Saved, 0)));
+    assert_eq!(git(&["-C", "server.git", "show", "--name-only", "--format=%s", "l10n/anna"]), "feat: New text\n\napp.json");
+}

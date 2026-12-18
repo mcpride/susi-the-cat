@@ -3409,6 +3409,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "rudi-git"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2c8f851a9e9df8005117e2af0d29fdcf7037fd4f0f02fe57a88657e66790b4fe"
+dependencies = [
+ "serde",
+ "serde_json",
+ "toml",
+ "toml_edit",
+]
+
+[[package]]
+name = "rudi-git-native"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8a8209971d3b97aa9d5d461303546b15bafc81892d91f328c5ab28b95ecdfae2"
+dependencies = [
+ "chrono",
+ "pollster 0.4.0",
+ "rudi-git",
+ "ureq",
+]
+
+[[package]]
 name = "rust_xlsxwriter"
 version = "0.101.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3969,6 +3993,7 @@ dependencies = [
  "susi-core",
  "susi-deepl",
  "susi-workflow",
+ "tempfile",
  "winresource",
 ]
 
@@ -4040,14 +4065,10 @@ dependencies = [
 name = "susi-workflow"
 version = "0.33.1"
 dependencies = [
- "chrono",
- "serde",
- "serde_json",
+ "rudi-git",
+ "rudi-git-native",
  "susi-core",
  "tempfile",
- "thiserror 2.0.21",
- "toml",
- "ureq",
 ]
 
 [[package]]
@@ -4323,6 +4344,7 @@ dependencies = [
  "indexmap",
  "toml_datetime",
  "toml_parser",
+ "toml_writer",
  "winnow",
 ]
 

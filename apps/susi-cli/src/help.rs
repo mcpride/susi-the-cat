@@ -127,7 +127,7 @@ fn workflow() -> String {
         + &item("fetch", t("Get translation project: sets local changes aside and checks out\nthe latest version of the default branch."))
         + &item("save", t("Save changes: builds the localized files, saves the project and\ncommits and pushes the project files to a personal branch."))
         + &item("publish", t("Prepare publication: creates or updates the merge request (GitLab)\nor pull request (GitHub)."))
-        + &item("init", t("Creates the configuration template .susi/workflow.toml."))
+        + &item("init", t("Creates the configuration template .config/rudi.toml."))
         + &item("config", t("Shows the effective configuration."))
         + &item("login", t("Stores the access token (read from stdin) with git's credential helper."))
         + &item("logout", t("Removes the stored access token."));
@@ -144,7 +144,7 @@ fn workflow() -> String {
         + &item("-target:B", t("publish: target branch."));
     let mut s = page(
         "susi-cli workflow [action ...] [options] project.slp",
-        t("Git workflow for translators (configuration: .susi/workflow.toml, see README).\nActions are run in the given order (default: status):"),
+        t("Git workflow for translators (configuration: .config/rudi.toml, see README).\nActions are run in the given order (default: status):"),
         &(actions + "\n" + &opts),
         &["susi-cli workflow fetch app.slp", "susi-cli workflow save publish -reviewer:anna app.slp", "susi-cli workflow status -online app.slp"],
     );

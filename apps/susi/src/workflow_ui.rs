@@ -9,8 +9,10 @@ use std::time::Duration;
 use elegance::{Badge, BadgeTone, Callout, CalloutTone, Checkbox};
 use susi_core::i18n::{t, trn};
 use susi_core::tf;
-use susi_workflow::forge::{Provider, published_message};
-use susi_workflow::{FetchOptions, FetchReport, PublishOptions, PublishReport, SaveOptions, SaveReport, State, Status, StatusOptions, User, Workflow};
+use susi_workflow::{
+    FetchOptions, FetchReport, Provider, PublishOptions, PublishReport, SaveOptions, SaveReport, State, Status, StatusOptions, User, Workflow,
+    published_message,
+};
 
 use crate::actions::Action;
 use crate::app::SusiApp;
@@ -44,10 +46,10 @@ type Detected = Option<Box<(Workflow, Status)>>;
 
 enum Outcome {
     Detected(Result<Detected, String>),
-    Status(Result<Status, String>),
+    Status(Result<Box<Status>, String>),
     Fetched(Result<FetchReport, String>),
     Saved(Result<SaveReport, String>),
-    Published(Result<(Option<SaveReport>, PublishReport), String>),
+    Published(Result<Box<(Option<SaveReport>, PublishReport)>, String>),
     Users(Result<Vec<User>, String>),
     Token(Result<User, String>),
 }
@@ -206,7 +208,7 @@ pub fn refresh(app: &mut SusiApp, online: bool) {
         return;
     };
     let label = if online { t("Asking the server…") } else { t("Checking state…") };
-    start(app, label, true, move |wf| Outcome::Status(wf.status(&p, StatusOptions { fetch: online, online }).map_err(err)));
+    start(app, label, true, move |wf| Outcome::Status(wf.status(&p, StatusOptions { fetch: online, online }).map(Box::new).map_err(err)));
 }
 
 /// Collects the result of a finished background job.
@@ -252,21 +254,21 @@ fn finish(app: &mut SusiApp, outcome: Outcome) {
             }
         }
         Outcome::Detected(Ok(None)) => app.workflow = None,
-        Outcome::Status(Ok(s)) => set_status(app, s),
+        Outcome::Status(Ok(s)) => set_status(app, *s),
         Outcome::Fetched(Ok(r)) => fetched(app, &r),
         Outcome::Saved(Ok(r)) => {
             saved(app, &r);
             let online = status(app).is_some_and(|s| s.merge_request.is_some());
             refresh(app, online);
         }
-        Outcome::Published(Ok((save, r))) => {
+        Outcome::Published(Ok(b)) => {
+            let (save, r) = *b;
             if let Some(s) = &save {
                 saved(app, s);
             }
             let mr = &r.merge_request;
             let provider = status(app).and_then(|s| s.provider);
-            let reference = provider.unwrap_or(Provider::GitLab).reference(mr.iid);
-            app.success(format!("{} {reference} {} ({})", published_message(provider, r.created), mr.title, mr.url));
+            app.success(format!("{} {} {} ({})", published_message(provider, r.created), r.reference, mr.title, mr.url));
             refresh(app, true);
         }
         Outcome::Users(Ok(users)) => {
@@ -291,6 +293,9 @@ fn fetched(app: &mut SusiApp, r: &FetchReport) {
     }
     if let Some(b) = &r.saved_commits {
         app.warn(tf!("Local commits were kept in {backup}", backup = b));
+    }
+    for w in &r.warnings {
+        app.warn(w.clone());
     }
     app.success(tf!("Translation project fetched: {target} ({commit})", target = r.target, commit = r.commit));
     if let Some(path) = app.path().map(Path::to_path_buf) {
@@ -349,7 +354,7 @@ pub fn run(app: &mut SusiApp, c: Command, ctx: &egui::Context) {
             let Some(p) = app.project.clone() else {
                 return;
             };
-            start(app, t("Preparing publication…"), false, move |wf| Outcome::Published(publish(wf, &p, save.as_ref(), &opts)));
+            start(app, t("Preparing publication…"), false, move |wf| Outcome::Published(publish(wf, &p, save.as_ref(), &opts).map(Box::new)));
         }
     }
 }
@@ -361,8 +366,7 @@ fn publish(
     opts: &PublishOptions,
 ) -> Result<(Option<SaveReport>, PublishReport), String> {
     let saved = save.map(|s| wf.save(p, s)).transpose().map_err(err)?;
-    let forge = wf.forge().map_err(err)?;
-    let r = wf.publish(forge.as_ref(), opts).map_err(err)?;
+    let r = wf.publish(opts).map_err(err)?;
     Ok((saved, r))
 }
 
@@ -404,12 +408,13 @@ fn open_save(app: &mut SusiApp) {
         return;
     };
     let d = wf.save_defaults();
-    let (files, new_branch) = status(app).map(|s| (s.changed.clone(), s.on_default_branch() || s.branch.is_none())).unwrap_or_default();
+    let (files, new_branch) =
+        status(app).map(|s| (s.changed.iter().map(|c| c.path.clone()).collect(), s.on_default_branch() || s.branch.is_none())).unwrap_or_default();
     app.dialog = Some(Dialog::WorkflowSave(SaveDialog {
         message: d.message,
         prefix: d.prefix,
         ci_skip: d.ci_skip,
-        build: wf.config().save.build,
+        build: wf.build_before_saving(),
         branch: String::new(),
         new_branch,
         files,
@@ -440,12 +445,12 @@ fn open_publish(app: &mut SusiApp) {
         remove_source_branch: d.remove_source_branch,
         advanced: false,
         save,
-        build: wf.config().save.build,
+        build: wf.build_before_saving(),
         branches,
         github: wf.provider() == Some(Provider::GitHub),
     }));
     if app.workflow.as_ref().is_some_and(|w| w.users.is_empty()) {
-        start(app, t("Loading reviewers…"), true, |wf| Outcome::Users(wf.forge().and_then(|f| wf.reviewer_candidates(f.as_ref())).map_err(err)));
+        start(app, t("Loading reviewers…"), true, |wf| Outcome::Users(wf.reviewer_candidates().map_err(err)));
     }
 }
 
@@ -527,7 +532,7 @@ pub fn status_bar(app: &SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>) {
     let Some(s) = status(app) else {
         return;
     };
-    let mut hint = s.hint();
+    let mut hint = s.hint.clone();
     if !s.changed.is_empty() {
         hint += "\n";
         hint += &trn(s.changed.len(), "{n} changed file", "{n} changed files");
@@ -608,7 +613,7 @@ pub fn fetch_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut FetchDialog) -
             }
             let branch = (d.branch != d.default_branch).then(|| d.branch.clone());
             let commit = Some(d.commit.trim().to_string()).filter(|c| !c.is_empty());
-            app.actions.push(Action::Workflow(Command::Fetch(FetchOptions { branch, commit })));
+            app.actions.push(Action::Workflow(Command::Fetch(FetchOptions { branch, commit, ..Default::default() })));
             true
         }
         Some(false) => true,
@@ -669,6 +674,7 @@ pub fn save_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut SaveDialog) -> 
                 prefix: d.prefix.clone(),
                 ci_skip: d.ci_skip,
                 branch: Some(d.branch.trim().to_string()).filter(|b| !b.is_empty()),
+                files: None,
             };
             app.actions.push(Action::Workflow(Command::Save { opts, build: d.build }));
             true
@@ -786,7 +792,7 @@ pub fn token_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut TokenDialog) -
     if d.has_token {
         ui.label(t("An access token is already stored."));
         if ui.button(t("Remove stored token")).clicked() {
-            match wf(app).map(|wf| wf.forget_token()) {
+            match wf(app).map(|wf| wf.sign_out()) {
                 Some(Err(e)) => app.error(e.to_string()),
                 _ => app.info(t("The stored access token was removed.")),
             }
@@ -796,9 +802,7 @@ pub fn token_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut TokenDialog) -
     match ok_cancel(ui, t("Sign in"), !d.token.trim().is_empty() && !busy(app)) {
         Some(true) => {
             let token = std::mem::take(&mut d.token).trim().to_string();
-            start(app, t("Signing in…"), false, move |wf| {
-                Outcome::Token(wf.store_token(&token).and_then(|()| wf.forge()).and_then(|f| f.current_user()).map_err(err))
-            });
+            start(app, t("Signing in…"), false, move |wf| Outcome::Token(wf.sign_in(&token).map_err(err)));
             true
         }
         Some(false) => true,
