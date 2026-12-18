@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.34.0](https://github.com/mcpride/susi-the-cat/compare/v0.33.1...v0.34.0) (2026-12-18)
+
+### Features
+
+* git workflow based on Rudi ([060793e](https://github.com/mcpride/susi-the-cat/commit/060793ec728cd1f0c6aa988f6d673d8d1be42da5))
+
 ## [0.33.1](https://github.com/mcpride/susi-the-cat/compare/v0.33.0...v0.33.1) (2026-12-11)
 
 ### Bug Fixes
