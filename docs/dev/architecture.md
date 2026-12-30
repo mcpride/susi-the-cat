@@ -273,7 +273,9 @@ classDiagram
 - The *context* of a row (node names and row id joined by `/`) is the human-readable key used by
   the GUI's context column, the exchange files and the MCP tools.
 - Timestamps (row created, original changed, translated per language) are stored as attributes in
-  local time, as Sisulizer does, and drive the date filter.
+  local time, as Sisulizer does, and drive the date filter. The `date` of a source (modification
+  time of its file) is the exception: Sisulizer writes and compares it in UTC, rounded up to even
+  seconds, so Susi does too.
 - Pictures and binary data are rows of the classes `TPictureRow` (original and translations as
   hex) and `TBinaryRow` (original only as `thumbnail`), each in a data node (`TImageDataNode`,
   `TBinaryDataNode`) named like the resource. `Row::data_kind` tells them apart; text features

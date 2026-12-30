@@ -66,6 +66,31 @@ fn json_project_scan_and_build() {
     assert_eq!(strip(&after), strip(&String::from_utf8(before).unwrap()));
 }
 
+/// Sisulizer writes the date of a source in UTC and compares it with the file; a local time makes it
+/// report an unchanged file as older. Winter and summer, so that a daylight saving offset shows too.
+#[test]
+fn source_date_is_utc_like_sisulizer() {
+    let tmp = tempfile::tempdir().unwrap();
+    let json = tmp.path().join("en.json");
+    std::fs::write(&json, r#"{"a": "Hello"}"#).unwrap();
+    let mut p = susi_core::Project::new();
+    p.path = Some(tmp.path().join("t.slp"));
+    let (si, _) = ops::add_source(&mut p, &json, "en").unwrap();
+    let cases = [
+        (1_768_478_400_000, "20260115120000"),
+        (1_784_116_800_000, "20260715120000"),
+        // Rounded up to even seconds.
+        (1_784_116_800_300, "20260715120002"),
+        (1_784_116_801_000, "20260715120002"),
+    ];
+    for (millis, expected) in cases {
+        let time = std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_millis(millis);
+        std::fs::File::options().write(true).open(&json).unwrap().set_modified(time).unwrap();
+        ops::scan_project(&mut p, None).unwrap();
+        assert_eq!(p.sources[si].attrs.get("date"), Some(expected));
+    }
+}
+
 /// Scanning must find exactly the differences Sisulizer finds: `demo-ui` is in sync with its sources,
 /// `demo-settings` lacks two keys added to its source after the last scan, and `demo-widget` is an old
 /// project whose source has been rewritten since.

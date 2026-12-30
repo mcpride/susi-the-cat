@@ -22,6 +22,14 @@ pub fn stamp_of(time: std::time::SystemTime) -> String {
     dt.format("%Y%m%d%H%M%S").to_string()
 }
 
+/// `date` of a source: modification time of its file as a DOS time (rounded up to even seconds) in
+/// UTC, unlike the other timestamps of the project. Sisulizer compares it with the file to report
+/// changed and older sources.
+pub fn source_date(time: std::time::SystemTime) -> String {
+    let dt: chrono::DateTime<chrono::Utc> = crate::custom_data::dos_time(time).into();
+    dt.format("%Y%m%d%H%M%S").to_string()
+}
+
 /// Turns `yyyymmddhhnnss` into `yyyy-mm-dd hh:nn:ss` for display.
 pub fn display_stamp(s: &str) -> String {
     match chrono::NaiveDateTime::parse_from_str(s, "%Y%m%d%H%M%S") {

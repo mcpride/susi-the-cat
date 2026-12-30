@@ -263,13 +263,16 @@ pub fn thumbnail(bytes: &[u8]) -> String {
     if bytes.len() <= 11 { to_hex(bytes) } else { format!("{}...{}", to_hex(&bytes[..8]), to_hex(&bytes[bytes.len() - 3..])) }
 }
 
-/// `filedate` of a linked file: its modification time as a DOS time (rounded up to even seconds),
-/// local time `yyyymmddhhnnss`.
-pub fn file_date(time: SystemTime) -> String {
+/// Modification time of a file as a DOS time: rounded up to even seconds.
+pub(crate) fn dos_time(time: SystemTime) -> SystemTime {
     let since = time.duration_since(UNIX_EPOCH).unwrap_or_default();
     let secs = since.as_secs() + u64::from(since.subsec_nanos() > 0);
-    let even = UNIX_EPOCH + Duration::from_secs(secs + secs % 2);
-    crate::model::stamp_of(even)
+    UNIX_EPOCH + Duration::from_secs(secs + secs % 2)
+}
+
+/// `filedate` of a linked file: its modification time as a DOS time, local time `yyyymmddhhnnss`.
+pub fn file_date(time: SystemTime) -> String {
+    crate::model::stamp_of(dos_time(time))
 }
 
 impl Row {

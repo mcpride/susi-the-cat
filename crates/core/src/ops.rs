@@ -7,7 +7,7 @@ use crate::custom_data::{self, is_data_node};
 use crate::error::{Error, Result, read_file, write_file};
 use crate::formats::{self, ScannedString, select_output};
 use crate::lang::{PatternContext, expand_pattern};
-use crate::model::{Item, Node, NodeRef, Project, Row, RowRef, Source, SourceKind, WriteMethod, now_stamp, stamp_of};
+use crate::model::{Item, Node, NodeRef, Project, Row, RowRef, Source, SourceKind, WriteMethod, now_stamp, source_date};
 use crate::status::{RowStatus, TranslationStatus};
 
 /// Result of a scan.
@@ -384,7 +384,7 @@ fn scan_source_impl(p: &mut Project, si: usize, import_existing: bool) -> Result
         rep.add(&ScanReport { files: 1, imported, ..r });
     }
     if let (false, Some(m), Some(src)) = (wildcard, newest, p.sources.get_mut(si)) {
-        src.attrs.set("date", stamp_of(m));
+        src.attrs.set("date", source_date(m));
     }
     Ok(rep)
 }
