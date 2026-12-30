@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.34.1](https://github.com/mcpride/susi-the-cat/compare/v0.34.0...v0.34.1) (2026-12-30)
+
+### Bug Fixes
+
+* date of a source in UTC like Sisulizer ([98bf845](https://github.com/mcpride/susi-the-cat/commit/98bf84599f2e846567b9d4e91269dffa09c39df3))
+
 ## [0.34.0](https://github.com/mcpride/susi-the-cat/compare/v0.33.1...v0.34.0) (2026-12-18)
 
 ### Features
