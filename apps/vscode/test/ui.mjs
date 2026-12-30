@@ -62,7 +62,7 @@ const steps = {
     await page.keyboard.type("Neuer Text");
     await page.keyboard.press("Enter");
     await expectText(cell, "Neuer Text");
-    assert.equal(await sheet.locator(".row.current").getAttribute("id"), "row-2");
+    await sheet.locator("#row-2.current").waitFor();
     await page.keyboard.press("Control+z");
     await expectText(cell, before);
     await page.keyboard.press("Control+y");

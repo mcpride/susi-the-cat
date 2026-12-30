@@ -75,6 +75,38 @@ export async function run(): Promise<void> {
       },
     ],
     [
+      "undo works after auto save, and saving sets the date later",
+      async () => {
+        const date = () => /<document[^>]* date="(\d+)"/.exec(doc.getText())?.[1];
+        const files = vscode.workspace.getConfiguration("files");
+        await files.update("autoSaveDelay", 200, vscode.ConfigurationTarget.Global);
+        await files.update("autoSave", "afterDelay", vscode.ConfigurationTarget.Global);
+        try {
+          const before = { date: date(), text: textOf(row.id) };
+          await model.edit({ kind: "text", row: row.id, lang, text: "Auto" });
+          await until(() => !doc.isDirty, "not saved automatically");
+          equal(date(), before.date, "date after auto save");
+          await vscode.commands.executeCommand("undo");
+          await until(() => textOf(row.id) === before.text, "undo after auto save");
+          await until(() => !doc.isDirty, "the undone change is not saved");
+          await vscode.commands.executeCommand("redo");
+          await until(() => textOf(row.id) === "Auto", "redo after auto save");
+          await until(() => !doc.isDirty, "the redone change is not saved");
+          // The date may have whole seconds only.
+          await new Promise((r) => setTimeout(r, 1100));
+          await vscode.commands.executeCommand("workbench.action.files.save");
+          await until(() => date() !== before.date && !doc.isDirty, "saving by hand does not set the date");
+          const saved = date();
+          await new Promise((r) => setTimeout(r, 1100));
+          await vscode.commands.executeCommand("workbench.action.files.save");
+          equal(date(), saved, "date after saving without a change");
+        } finally {
+          await files.update("autoSave", undefined, vscode.ConfigurationTarget.Global);
+          await files.update("autoSaveDelay", undefined, vscode.ConfigurationTarget.Global);
+        }
+      },
+    ],
+    [
       "quick changes one after the other are all kept",
       async () => {
         const some = rows()

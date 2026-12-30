@@ -21,6 +21,7 @@ Open an `.slp` file. The language and the search are above the sheet.
 
 The context menu of a row sets the status, copies the original or marks the row as
 "do not translate". Undo, redo and save work as in every editor of VS Code.
+Saving by hand also sets the date of the project; auto save, which is on in the browser, does not.
 
 - **Side bar "Susi":** the sources of the project and the filter by status.
 - **Panel "Susi Text":** original, translation and comments of the current row.

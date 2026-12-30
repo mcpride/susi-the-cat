@@ -33,6 +33,10 @@ export class Model implements vscode.Disposable {
   private queue: Promise<unknown> = Promise.resolve();
   private project: SusiProject | undefined;
   private applying = false;
+  /** Changed since the date of the project was last set. */
+  private undated = false;
+  /** Being saved with a new date. */
+  private dating = false;
   private disposed = false;
 
   /** Why the document cannot be read as a project. */
@@ -54,13 +58,26 @@ export class Model implements vscode.Disposable {
     this.subscriptions.push(
       this.changed,
       vscode.workspace.onDidChangeTextDocument((e) => {
-        if (e.document === document && e.contentChanges.length > 0 && !this.applying) {
+        if (e.document !== document || e.contentChanges.length === 0) {
+          return;
+        }
+        this.undated = true;
+        if (!this.applying) {
           void this.enqueue(async () => this.read());
         }
       }),
       vscode.workspace.onWillSaveTextDocument((e) => {
-        if (e.document === document && document.isDirty) {
+        // Not when VS Code saves by itself (always on in the browser): the date is an undo step of its
+        // own, so undo would only take back the date, and the next auto save would set it again.
+        if (e.document === document && this.undated && e.reason === vscode.TextDocumentSaveReason.Manual) {
+          this.dating = true;
           e.waitUntil(this.enqueue(async () => this.saveEdits()));
+        }
+      }),
+      vscode.workspace.onDidSaveTextDocument((d) => {
+        if (d === document && this.dating) {
+          this.dating = false;
+          this.undated = false;
         }
       }),
     );
