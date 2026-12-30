@@ -5,6 +5,7 @@
 pub mod custom_data;
 pub mod error;
 pub mod exchange;
+pub mod files;
 pub mod filter;
 pub mod fingerprint;
 pub mod formats;
@@ -19,6 +20,7 @@ pub mod screenshots;
 pub mod sds;
 pub mod settings;
 pub mod slp;
+pub mod sort;
 pub mod stats;
 pub mod status;
 pub mod tm;

@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "apps/*", "xtask"]
+# apps/vscode is no crate (TypeScript), see `cargo xtask vscode`.
+members = ["crates/*", "apps/susi", "apps/susi-cli", "xtask"]
 default-members = ["crates/*", "apps/susi", "apps/susi-cli", "xtask"]
 
 [workspace.package]
@@ -16,6 +17,7 @@ susi-core = { path = "crates/core" }
 susi-deepl = { path = "crates/deepl" }
 susi-mcp = { path = "crates/mcp" }
 susi-workflow = { path = "crates/workflow" }
+susi-wasm = { path = "crates/wasm" }
 
 # external
 thiserror = "2"
@@ -54,6 +56,8 @@ rudi-git-native = "0.7"
 # DeepL API (OS certificate store for proxies)
 ureq = { version = "3.5", default-features = false, features = ["rustls", "platform-verifier"] }
 sys-locale = "0.3"
+# VS Code extension: susi-core as WebAssembly. The version must match wasm-bindgen-cli (see xtask)
+wasm-bindgen = "=0.2.131"
 # app icon: rendering (xtask icons) and embedding into the Windows executables
 resvg = { version = "0.49", default-features = false }
 ico = "0.6"
@@ -80,3 +84,10 @@ debug = "line-tables-only"
 [profile.release]
 lto = "thin"
 codegen-units = 1
+
+# susi-core in the VS Code extension (cargo xtask vscode)
+[profile.wasm]
+inherits = "release"
+lto = "fat"
+panic = "abort"
+strip = "debuginfo"

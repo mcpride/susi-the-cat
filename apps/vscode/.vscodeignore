@@ -1,0 +1,12 @@
+**
+!dist/extension.js
+!dist/sheet.js
+!dist/text.js
+!dist/susi.wasm
+!l10n/**
+!media/**
+!package.json
+!package.nls*.json
+!README.md
+!CHANGELOG.md
+!LICENSE*

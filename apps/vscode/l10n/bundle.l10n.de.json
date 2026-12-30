@@ -1,0 +1,10 @@
+{
+  "Open a translation project (.slp) first.": "Öffnen Sie zuerst ein Übersetzungsprojekt (.slp).",
+  "Error": "Fehler",
+  "Scan and build are only available in trusted workspaces.": "Scannen und Erstellen stehen nur in vertrauenswürdigen Arbeitsbereichen zur Verfügung.",
+  "Scanning sources": "Quellen werden gescannt",
+  "Building localized files": "Lokalisierte Dateien werden erstellt",
+  "Validating": "Das Projekt wird geprüft",
+  "The row no longer exists.": "Die Zeile gibt es nicht mehr.",
+  "The project cannot be changed (read-only?).": "Das Projekt kann nicht geändert werden (schreibgeschützt?)."
+}

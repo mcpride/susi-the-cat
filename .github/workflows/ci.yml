@@ -1,12 +1,13 @@
 name: CI
 
 # Every push and pull request runs the quality gate (`cargo xtask ci`: rustfmt, clippy, all tests)
-# on Windows, Linux and macOS and builds the user guide (`cargo xtask help --check`). A push to
+# on Windows, Linux and macOS, builds the user guide (`cargo xtask help --check`) and builds and
+# tests the VS Code extension (`cargo xtask vscode`). A push to
 # main then runs semantic-release: it derives the next version from the Conventional Commits since
 # the last `v*` tag, updates CHANGELOG.md, Cargo.toml and Cargo.lock, commits and tags the release
 # and creates a draft GitHub release. The build jobs compile the tagged commit on every platform
 # and attach the archives (with the user guide of the version) and a CycloneDX SBOM per
-# application; the publish job publishes the release once all of them are attached, and the last
+# application, and the extension job attaches the VS Code extension; the publish job publishes the release once all of them are attached, and the last
 # job deploys the user guide of the release as online help to GitHub Pages.
 on:
   push:
@@ -65,9 +66,40 @@ jobs:
           tool: mdbook@0.5.4
       - run: cargo xtask help --check
 
+  # VS Code extension: susi-core as WebAssembly, tests in VS Code on the desktop and in Chromium.
+  vscode:
+    name: VS Code extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.131 # version of the crate wasm-bindgen in Cargo.toml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/vscode/package-lock.json
+      - run: cargo xtask vscode
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/vscode
+      - run: xvfb-run -a npm run test:desktop
+        working-directory: apps/vscode
+      - run: npm run test:web
+        working-directory: apps/vscode
+      - run: npm run test:ui
+        working-directory: apps/vscode
+
   release:
     name: semantic-release
-    needs: [test, help]
+    needs: [test, help, vscode]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -159,9 +191,44 @@ jobs:
           done
           gh release upload "v${VERSION}" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"
 
+  extension:
+    name: build (VS Code extension)
+    needs: release
+    if: needs.release.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # upload release assets
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: v${{ needs.release.outputs.version }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.131
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: cargo xtask vscode
+      - name: Upload
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          vsix="susi-the-cat-${VERSION}.vsix"
+          sha256sum "$vsix" > "$vsix.sha256"
+          gh release upload "v${VERSION}" "$vsix" "$vsix.sha256" --clobber --repo "$GITHUB_REPOSITORY"
+
   publish:
     name: publish release
-    needs: [release, build]
+    needs: [release, build, extension]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -76,7 +76,7 @@ pub fn path(slp: &Path) -> PathBuf {
 impl Desktop {
     /// Reads `path`; a missing file gives an empty desktop.
     pub fn load(path: &Path) -> Result<Self> {
-        if !path.exists() {
+        if !crate::files::exists(path) {
             return Ok(Self::default());
         }
         Self::parse(&read_file(path)?)

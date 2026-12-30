@@ -4,13 +4,14 @@
 
 **susi** ("Susi the CAT", CAT = computer-assisted translation) is a localization tool written in Rust. It is meant to replace the discontinued Sisulizer 4 and edits existing Sisulizer project files (`.slp`) directly.
 
-The project consists of three parts:
+The project consists of four parts:
 
 | Program        | Purpose                                                                                |
 |----------------|----------------------------------------------------------------------------------------|
 | `susi`         | Desktop GUI modeled on the Sisulizer user interface (tree, grid, filter, output)       |
 | `susi-cli`     | Command line for build pipelines, compatible with `SlMake`, also hosts the MCP server  |
 | `susi-cli mcp` | MCP interface for AI agents (Model Context Protocol, stdio)                            |
+| VS Code extension | Translation sheet, scan, build and validation in VS Code, also in the browser ([description](apps/vscode/README.md)) |
 
 Supported sources are: 
 
@@ -51,6 +52,7 @@ cargo xtask sbom               # CycloneDX SBOM per app into dist\ (cargo instal
 cargo xtask ci                 # rustfmt --check, clippy -D warnings, all tests
 cargo xtask fmt | lint | test
 cargo xtask icons              # render assets\app-icon\susi.svg to susi.ico and susi-256.png
+cargo xtask vscode             # VS Code extension into dist\susi-the-cat-<version>.vsix (see below)
 cargo xtask set-version 0.3.0  # set the workspace version in Cargo.toml and Cargo.lock (used by the release)
 ```
 
@@ -66,8 +68,10 @@ crates/workflow
               susi-workflow: git workflow for translators (GitLab merge requests, GitHub pull requests),
               based on rudi-git, the workflow of Rudi
 crates/deepl  susi-deepl: machine translation with the DeepL API, copy and paste bridge to chat assistants
+crates/wasm   susi-wasm: susi-core as WebAssembly for the VS Code extension
 apps/susi     GUI (egui/eframe)
 apps/susi-cli CLI (SlMake compatible) + `mcp` task
+apps/vscode   VS Code extension (TypeScript)
 xtask         automation (cargo xtask …)
 assets        app icon and animated cat (see below)
 docs/user     user guide for translators (mdBook, English and German; offline and online help)
@@ -97,6 +101,26 @@ cargo xtask help
 
 Writing, translating and publishing are described in
 [maintaining the user guide](docs/dev/user-guide.md).
+
+### VS Code extension (`apps/vscode/`)
+
+Prerequisites: Node.js ≥ 24 and
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.131 --locked   # same version as the crate in Cargo.toml
+```
+
+`cargo xtask vscode` builds `crates/wasm` as WebAssembly, checks and bundles the TypeScript, runs
+the tests in Node and packages the extension; `--no-package` stops before the package. Tests with
+VS Code itself, each with a copy of a test project (in `apps/vscode`):
+
+```powershell
+npm run test:desktop           # downloads VS Code; $env:SUSI_VSCODE = path of an installed Code.exe
+npx playwright install chromium
+npm run test:web               # the same tests in VS Code for the Web
+npm run test:ui                # keyboard and mouse in the sheet; "-- <folder>" writes screenshots
+```
 
 ### App icon (`assets/app-icon/`)
 
@@ -145,7 +169,9 @@ The integration tests run against synthetic fixtures that are part of the worksp
 
 1. **test** – `cargo xtask ci` (rustfmt, clippy, all tests) on Windows, Linux and macOS;
    **user guide** – `cargo xtask help --check` (builds the guide, fails if the translation
-   project `docs/user/susi-help.slp` is out of date with the pages).
+   project `docs/user/susi-help.slp` is out of date with the pages);
+   **VS Code extension** – `cargo xtask vscode` and the tests with VS Code on the desktop and in
+   the browser.
 2. **semantic-release** (pushes to `main` only, after all tests passed) – [semantic-release](https://semantic-release.gitbook.io/)
    derives the next version from the commit messages since the last `v*` tag
    ([Conventional Commits](https://www.conventionalcommits.org/)):
@@ -165,8 +191,9 @@ The integration tests run against synthetic fixtures that are part of the worksp
    `…-macos-arm64.tar.gz` (with `susi`, `susi-cli`, their SBOMs `susi.cdx.json` and
    `susi-cli.cdx.json`, the user guide in `help/`, `README.md`, `CHANGELOG.md` and a `.sha256`
    file each) are attached to the release, and the SBOMs also on their own
-   (`susi-the-cat-x.y.z-<platform>-susi.cdx.json`, `…-susi-cli.cdx.json`).
-4. **publish** – publishes the draft once all archives are attached.
+   (`susi-the-cat-x.y.z-<platform>-susi.cdx.json`, `…-susi-cli.cdx.json`). The VS Code extension
+   is attached as `susi-the-cat-x.y.z.vsix`.
+4. **publish** – publishes the draft once all files are attached.
 5. **online help** – deploys the user guide of the release to GitHub Pages
    (`https://mcpride.github.io/susi-the-cat/`). Requires *Settings › Pages › Source: GitHub
    Actions* once.

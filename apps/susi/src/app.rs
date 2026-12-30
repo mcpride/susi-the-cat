@@ -8,11 +8,12 @@ use susi_core::i18n::{Lang, t, trn};
 use susi_core::keys::RowKeys;
 use susi_core::model::{NodeRef, Project, RowRef};
 use susi_core::settings::Settings;
+use susi_core::sort::SheetSort;
 use susi_core::stats::Statistics;
 use susi_core::status::{RowStatus, TranslationStatus};
 use susi_core::tm::{TmMatch, TranslationMemory};
 use susi_core::validate::Issue;
-use susi_core::{lang, slp};
+use susi_core::{lang, ops, slp};
 
 use crate::actions::Action;
 use crate::dialogs::Dialog;
@@ -66,55 +67,6 @@ impl BottomTab {
             BottomTab::Editor => t("Text editor"),
             BottomTab::Screenshots => t("Screenshots"),
         }
-    }
-}
-
-/// Column the sheet can be sorted by (click on the column header).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SortColumn {
-    Context,
-    Date,
-}
-
-/// Sort order of the sheet; no sort = document order.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct SheetSort {
-    pub column: SortColumn,
-    pub descending: bool,
-}
-
-impl SheetSort {
-    /// Next state after a click on `column`: unsorted, first direction, reverse, unsorted.
-    /// The first direction is A–Z for the context and newest first for the date.
-    pub fn next(cur: Option<SheetSort>, column: SortColumn) -> Option<SheetSort> {
-        let first = column == SortColumn::Date;
-        match cur {
-            Some(s) if s.column == column && s.descending == first => Some(SheetSort { column, descending: !first }),
-            Some(s) if s.column == column => None,
-            _ => Some(SheetSort { column, descending: first }),
-        }
-    }
-
-    /// Sorts `rows` (stable). Rows without a translation date of `lang` stay at the end.
-    pub fn apply(self, p: &Project, rows: &mut Vec<RowRef>, lang: Option<&str>) {
-        let key = |r: &RowRef| -> Option<(String, String)> {
-            match self.column {
-                SortColumn::Context => {
-                    let ctx = p.context(r);
-                    Some((ctx.to_lowercase(), ctx))
-                }
-                SortColumn::Date => p.row(r).and_then(|row| row.translation_date(lang?)).map(|d| (d.to_string(), String::new())),
-            }
-        };
-        let mut keyed: Vec<_> = rows.drain(..).map(|r| (key(&r), r)).collect();
-        keyed.sort_by(|(a, _), (b, _)| match (a, b) {
-            (Some(a), Some(b)) if self.descending => b.cmp(a),
-            (Some(a), Some(b)) => a.cmp(b),
-            (Some(_), None) => std::cmp::Ordering::Less,
-            (None, Some(_)) => std::cmp::Ordering::Greater,
-            (None, None) => std::cmp::Ordering::Equal,
-        });
-        rows.extend(keyed.into_iter().map(|(_, r)| r));
     }
 }
 
@@ -787,14 +739,9 @@ impl SusiApp {
     /// Writes a translation, deriving the status: editing an untranslated, guessed or automatically
     /// translated text makes it "Translated"; otherwise the status is kept.
     pub fn write_translation(&mut self, row: &RowRef, lang: &str, text: &str) {
-        let Some(r) = self.project.as_mut().and_then(|p| p.row_mut(row)) else {
-            return;
-        };
-        if r.translation(lang).map(|t| t.text.as_str()).unwrap_or("") == text {
+        if !self.project.as_mut().is_some_and(|p| ops::edit_translation(p, row, lang, text)) {
             return;
         }
-        let status = r.tstatus(lang).after_edit();
-        r.set_translation(lang, text, status);
         self.issue_cells.remove(&(row.clone(), lang.to_string()));
         self.touched();
     }

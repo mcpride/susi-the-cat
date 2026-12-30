@@ -126,7 +126,7 @@ pub fn scan_all(bytes: &[u8], dir: &Path, excluded: Excluded) -> Result<Scan> {
         let name = e.attr("name").unwrap_or("").to_string();
         let read = |file: &str| {
             let path = dir.join(crate::ops::native_path(file));
-            std::fs::read(&path).map_err(|err| format!("{}: {err}", path.display()))
+            crate::files::read(&path).map_err(|err| format!("{}: {err}", path.display()))
         };
         match entry(e) {
             Entry::String => out.strings.push(scanned_string(e, value(e))),
