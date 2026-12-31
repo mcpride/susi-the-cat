@@ -2,7 +2,7 @@
 // and says which lines of the document a change replaces.
 import * as vscode from "vscode";
 import { forAll, withFiles } from "./files";
-import { type Change, type Detail, type Edit, type Info, type Issue, type LineEdit, type Outcome, type Validation, type View, type ViewInfo, messageOf, SusiProject } from "./susi";
+import { type Change, type Detail, type Edit, type Exclusion, type Exclusions, type Info, type Issue, type LineEdit, type Outcome, type SourceForm, type Validation, type View, type ViewInfo, messageOf, SusiProject } from "./susi";
 
 export interface Selection {
   /** Current row, shown in the text view. */
@@ -23,6 +23,8 @@ export interface ModelChange {
   issues?: boolean;
 }
 
+/** For operations that only read the small `.sds` file. */
+const NEVER = new vscode.CancellationTokenSource().token;
 const DEFAULT_FILTER = { text: "", caseSensitive: false, onlyMarked: false, onlyLocked: false, showExcluded: false };
 
 export class Model implements vscode.Disposable {
@@ -47,6 +49,11 @@ export class Model implements vscode.Disposable {
   selection: Selection = { rows: [] };
   issues: Issue[] = [];
   issueSummary: string | undefined;
+  /** Whether the last validation also reported missing translations. */
+  private validatedMissing = false;
+  private readonly sourceForm = new vscode.EventEmitter<SourceForm>();
+  /** The sheet shows the dialog with the properties of a source. */
+  readonly onShowSourceForm = this.sourceForm.event;
 
   constructor(
     readonly document: vscode.TextDocument,
@@ -57,6 +64,7 @@ export class Model implements vscode.Disposable {
     this.read();
     this.subscriptions.push(
       this.changed,
+      this.sourceForm,
       vscode.workspace.onDidChangeTextDocument((e) => {
         if (e.document !== document || e.contentChanges.length === 0) {
           return;
@@ -214,6 +222,8 @@ export class Model implements vscode.Disposable {
     return this.enqueue(async () => {
       // The document may have changed without its event being handled yet.
       this.read();
+      // Languages and sources: other row ids, as if the project was read again.
+      const keys = "row" in edit || "rows" in edit ? undefined : this.selectionKeys();
       const change = JSON.parse(this.susi.edit(revision, JSON.stringify(edit))) as Change;
       if (change.message) {
         vscode.window.setStatusBarMessage(change.message, 5000);
@@ -221,6 +231,19 @@ export class Model implements vscode.Disposable {
         if (change.warning) {
           void vscode.window.showWarningMessage(change.message);
         }
+      }
+      if (keys) {
+        if (edit.kind === "removeSource") {
+          // The results and the source tree address sources by their position.
+          this.view.node = undefined;
+          this.issues = [];
+          this.issueSummary = undefined;
+        }
+        this.restoreSelection(keys);
+        this.refreshInfo();
+        await this.replaceLines(change.edit);
+        this.changed.fire({ structure: true, content: true, view: true, selection: true, issues: true });
+        return;
       }
       if (!(await this.replaceLines(change.edit))) {
         return;
@@ -234,6 +257,13 @@ export class Model implements vscode.Disposable {
       this.viewInfo = JSON.parse(this.susi.viewInfo()) as ViewInfo;
       // The rows shown stay until the filter changes, so that an edited row does not disappear.
       this.changed.fire({ content: true });
+    });
+  }
+
+  /** Undoes the last change of the active editor, after all edits made before. */
+  undo(redo: boolean): Promise<void> {
+    return this.enqueue(async () => {
+      await vscode.commands.executeCommand(redo ? "redo" : "undo");
     });
   }
 
@@ -284,6 +314,29 @@ export class Model implements vscode.Disposable {
     });
   }
 
+  /** Adds files as sources and scans them. `undefined`: cancelled. */
+  addSources(files: readonly vscode.Uri[], original: string, cancelled: vscode.CancellationToken): Promise<Outcome | undefined> {
+    return this.enqueue(async () => {
+      this.read();
+      const keys = this.selectionKeys();
+      const paths = JSON.stringify(files.map((f) => f.path));
+      // Files that cannot be read are among the errors.
+      const run = await withFiles<Outcome>(this.susi, this.document.uri, () => this.susi.addSources(paths, original), cancelled);
+      if (!run) {
+        return undefined;
+      }
+      this.restoreSelection(keys);
+      this.refreshInfo();
+      await this.replaceLines(run.result.edit);
+      this.changed.fire({ structure: true, content: true, view: true, selection: true });
+      return run.result;
+    });
+  }
+
+  showSourceForm(source: number): void {
+    this.sourceForm.fire(JSON.parse(this.susi.sourceForm(source)) as SourceForm);
+  }
+
   build(sources: number[] | undefined, cancelled: vscode.CancellationToken): Promise<Outcome | undefined> {
     return this.enqueue(async () => {
       this.read();
@@ -291,14 +344,7 @@ export class Model implements vscode.Disposable {
       if (!run) {
         return undefined;
       }
-      const failed: [string, string][] = [];
-      await forAll(run.result.files, async (path) => {
-        try {
-          await vscode.workspace.fs.writeFile(this.document.uri.with({ path }), this.susi.builtFile(path) ?? new Uint8Array());
-        } catch (e) {
-          failed.push([path, messageOf(e)]);
-        }
-      });
+      const failed = await this.writeFiles(run.result.files);
       const report = JSON.parse(this.susi.finishBuild(JSON.stringify(failed))) as Outcome;
       // Linked files that changed are read again by a build.
       if (await this.replaceLines(run.result.edit)) {
@@ -308,12 +354,53 @@ export class Model implements vscode.Disposable {
     });
   }
 
+  /** Writes files of the last operation; returns the ones that failed, with the reason. */
+  private async writeFiles(paths: string[]): Promise<[string, string][]> {
+    const failed: [string, string][] = [];
+    await forAll(paths, async (path) => {
+      try {
+        await vscode.workspace.fs.writeFile(this.document.uri.with({ path }), this.susi.builtFile(path) ?? new Uint8Array());
+      } catch (e) {
+        failed.push([path, messageOf(e)]);
+      }
+    });
+    return failed;
+  }
+
+  /** Validations that are switched off for a row (`.sds` file next to the project). */
+  exclusions(): Promise<Exclusions["list"]> {
+    return this.enqueue(async () => {
+      const run = await withFiles<Exclusions>(this.susi, this.document.uri, () => this.susi.exclusions(), NEVER);
+      return run?.result.list ?? [];
+    });
+  }
+
+  /** Switches validations of a row off (`add`) or on again (`remove`) and renews the results. */
+  async changeExclusions(add: Exclusion[], remove: Exclusion[]): Promise<void> {
+    await this.enqueue(async () => {
+      const operation = () => this.susi.changeExclusions(JSON.stringify(add), JSON.stringify(remove));
+      const run = await withFiles<Outcome>(this.susi, this.document.uri, operation, NEVER);
+      if (run && run.unreadable.length > 0) {
+        // Not to be replaced by a file with only the new exclusions.
+        throw new Error(run.unreadable.join("\n"));
+      }
+      const [failed] = await this.writeFiles(run?.result.files ?? []);
+      if (failed) {
+        throw new Error(failed.join(": "));
+      }
+    });
+    if (this.issueSummary !== undefined) {
+      await this.validate(this.validatedMissing, NEVER);
+    }
+  }
+
   validate(missing: boolean, cancelled: vscode.CancellationToken): Promise<Validation | undefined> {
     return this.enqueue(async () => {
       const run = await withFiles<Validation>(this.susi, this.document.uri, () => this.susi.validate(missing), cancelled);
       if (run) {
         this.issues = run.result.issues;
         this.issueSummary = run.result.summary;
+        this.validatedMissing = missing;
         this.changed.fire({ issues: true });
       }
       return run?.result;

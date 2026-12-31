@@ -841,7 +841,7 @@ flowchart LR
         text["Susi Text"]
     end
     subgraph host["Extension host or web worker"]
-        ext["model.ts, trees.ts,<br/>commands"]
+        ext["model.ts, trees.ts,<br/>listView.ts, commands"]
         wasm["SusiProject<br/>(susi-wasm, susi-core)"]
     end
     doc[("TextDocument<br/>.slp")]
@@ -865,6 +865,11 @@ flowchart LR
   is the only access to source and localized files: native programs use the disk, the extension a
   `Memory`. A file that is not in it is recorded as missing; the extension loads all missing files
   and repeats the operation until nothing is missing. It works on a copy of the project until then.
+- **Validation results and comments** are webviews with a table (`listView.ts`, `webview/list.ts`),
+  because tree views have no columns and no horizontal scroll bar. They share the columns with the
+  sheet (`webview/columns.ts`). Excluded validations are written to the `.sds` file at once.
+- **Undo in the sheet** goes through the queue of the edits (`Model.undo`); the undo of VS Code could
+  overtake an edit that is still on its way to the document.
 - **Texts of the user interface** come from the catalogs of `susi-core` (`uiTexts`), only those that
   VS Code needs before the start (`package.nls*.json`) or for messages of the extension (`l10n/`)
   are in `apps/vscode`.

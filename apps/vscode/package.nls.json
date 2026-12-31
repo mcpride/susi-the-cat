@@ -29,5 +29,16 @@
   "status2": "Auto translated",
   "status3": "Translated",
   "status4": "For review",
-  "status5": "Complete"
+  "status5": "Complete",
+  "view.languages": "Languages",
+  "addSource": "Add source…",
+  "sourceProperties": "Properties…",
+  "removeSource": "Remove source…",
+  "addLanguage": "Add language…",
+  "removeLanguage": "Remove language…",
+  "copyIssues": "Copy validation results",
+  "copyComments": "Copy comments",
+  "excludeIssues": "Exclude",
+  "excludedOriginal": "Excluded original validations…",
+  "excludedTranslation": "Excluded translation validations…"
 }

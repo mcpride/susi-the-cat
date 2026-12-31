@@ -1,8 +1,8 @@
-// Native tree views: sources and filter in the side bar, results in the panel.
+// Native tree views: sources, languages and filter in the side bar, statistics in the panel.
 import * as vscode from "vscode";
 import type { Current } from "./current";
 import type { ModelChange } from "./model";
-import { type Comment, type NodeRef, STATUS_COLORS, type Statistics, type Texts, type TreeNode, type View } from "./susi";
+import { type NodeRef, STATUS_COLORS, type Statistics, type Texts, type TreeNode, type View } from "./susi";
 
 /** A tree that is built anew when something changes that it shows. */
 abstract class Tree implements vscode.TreeDataProvider<Item> {
@@ -25,6 +25,11 @@ abstract class Tree implements vscode.TreeDataProvider<Item> {
     return item;
   }
 
+  /** Only needed to reveal entries of the top level. */
+  getParent(): undefined {
+    return undefined;
+  }
+
   getChildren(item?: Item): Item[] {
     if (item) {
       return item.children;
@@ -43,6 +48,8 @@ export class Item extends vscode.TreeItem {
   children: Item[] = [];
   /** Source index of a source in the tree. */
   source?: number;
+  /** Id of a language in the tree. */
+  lang?: string;
   /** Filter setting of a checkbox. */
   filter?: { list: "statuses" | "rowStatuses"; value: number } | { flag: "onlyMarked" | "onlyLocked" | "showExcluded" };
 
@@ -148,40 +155,28 @@ function checkbox(label: string, on: boolean): Item {
   return item;
 }
 
-/** Entry that shows its row when clicked. */
-function rowItem(label: string, description: string, tooltip: string, key: string, lang?: string): Item {
-  const item = new Item(label);
-  item.description = description.replace(/\s*\n\s*/g, " ¶ ");
-  item.tooltip = tooltip;
-  item.command = { command: "susi.showRow", title: "", arguments: [key, lang] };
-  return item;
-}
-
-export class ValidationTree extends Tree {
+/** Target languages with their progress; a click shows one in the sheet. */
+export class LanguagesTree extends Tree {
   constructor(current: Current, texts: Texts) {
-    super(current, texts, (c) => c.issues);
-  }
-
-  protected roots(): Item[] {
-    return (this.current.model?.issues ?? []).map((i) => {
-      const item = rowItem(i.context, `${i.lang}: ${i.message}`, `${i.check}\n${i.context} (${i.lang})\n${i.message}`, i.key, i.lang);
-      item.iconPath = i.error
-        ? new vscode.ThemeIcon("error", new vscode.ThemeColor("list.errorForeground"))
-        : new vscode.ThemeIcon("warning", new vscode.ThemeColor("list.warningForeground"));
-      return item;
-    });
-  }
-}
-
-export class CommentsTree extends Tree {
-  constructor(current: Current, texts: Texts) {
-    super(current, texts, (c) => c.structure || c.view || c.content);
+    super(current, texts, (c) => c.structure || c.content || c.view);
   }
 
   protected roots(): Item[] {
     const model = this.current.model;
-    const comments = model ? (JSON.parse(model.susi.comments(model.view.lang)) as Comment[]) : [];
-    return comments.map((c) => rowItem(c.context, c.comment, `${c.original}\n\n${c.comment}`, c.key));
+    if (!model) {
+      return [];
+    }
+    const { languages } = JSON.parse(model.susi.statistics()) as Statistics;
+    return model.info.languages.map(({ id, label }) => {
+      const item = new Item(label);
+      item.id = id;
+      item.lang = id;
+      item.contextValue = "language";
+      item.description = `${Math.floor(languages.find((l) => l.label === label)?.percent ?? 0)} %`;
+      item.iconPath = new vscode.ThemeIcon(id === model.view.lang ? "check" : "blank");
+      item.command = { command: "susi.showLanguage", title: "", arguments: [id] };
+      return item;
+    });
   }
 }
 

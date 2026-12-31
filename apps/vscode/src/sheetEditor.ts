@@ -90,6 +90,9 @@ export class SheetEditorProvider implements vscode.CustomTextEditorProvider {
         case "clear":
           await vscode.commands.executeCommand("susi.clearTranslation");
           break;
+        case "undo":
+          await model.undo(m.redo);
+          break;
         case "resetFilter":
           model.resetFilter();
           break;
@@ -101,6 +104,10 @@ export class SheetEditorProvider implements vscode.CustomTextEditorProvider {
 
     const subscriptions = [
       model.onDidChange(onChange),
+      model.onShowSourceForm((form) => {
+        panel.reveal();
+        post({ type: "sourceForm", form });
+      }),
       webview.onDidReceiveMessage((m: FromSheet) => onMessage(m).catch((e: unknown) => vscode.window.showErrorMessage(messageOf(e)))),
       panel.onDidChangeViewState(() => {
         if (panel.active) {
@@ -113,7 +120,7 @@ export class SheetEditorProvider implements vscode.CustomTextEditorProvider {
       this.onClosed(model);
       model.dispose();
     });
-    webview.html = webviewHtml(webview, extensionUri, "sheet", "Susi");
+    webview.html = webviewHtml(webview, extensionUri, "Susi", "table", "sheet");
     this.onActive(model);
   }
 }

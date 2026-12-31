@@ -1,5 +1,5 @@
 // Messages between the extension and its webviews.
-import type { Detail, Edit, Info, Row, Sort, Texts, ViewInfo } from "./susi";
+import type { Detail, Edit, Info, Row, Sort, SourceForm, Texts, ViewInfo } from "./susi";
 
 export interface SheetState {
   info: Info;
@@ -15,6 +15,8 @@ export type ToSheet =
   /** `index`: position of the current row in the view. */
   | { type: "selection"; row?: string; rows: string[]; index?: number }
   | { type: "error"; message: string }
+  /** Opens the dialog with the properties of a source. */
+  | { type: "sourceForm"; form: SourceForm }
   /** Opens the current cell for editing. */
   | { type: "edit" };
 
@@ -29,6 +31,7 @@ export type FromSheet =
   /** Edits the current cell in the text view. */
   | { type: "openText" }
   | { type: "clear" }
+  | { type: "undo"; redo: boolean }
   | { type: "resetFilter" }
   | { type: "openAsText" };
 
@@ -41,3 +44,20 @@ export type FromText =
   | { type: "ready" }
   | { type: "edit"; revision: number; edit: Edit }
   | { type: "move"; by: 1 | -1 };
+
+export interface ListRow {
+  cells: string[];
+  tone?: "error" | "warning";
+}
+
+export type ToList =
+  /** `section`: `webviewSection` of the rows, for the menus in package.json. */
+  | { type: "columns"; columns: { title: string; width: number }[]; section: string; tooltip: string }
+  | { type: "rows"; version: number; rows: ListRow[]; empty: string };
+
+/** `version`: of the rows that the positions belong to. */
+export type FromList =
+  | { type: "ready" }
+  | { type: "select"; version: number; rows: number[] }
+  | { type: "open"; version: number; row: number }
+  | { type: "copy" };

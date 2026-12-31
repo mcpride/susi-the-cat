@@ -55,7 +55,7 @@ export class TextViewProvider implements vscode.WebviewViewProvider {
         this.update();
       }
     });
-    view.webview.html = webviewHtml(view.webview, this.extensionUri, "text", "Susi");
+    view.webview.html = webviewHtml(view.webview, this.extensionUri, "Susi", "text");
   }
 
   /** Shows the view and puts the cursor into the translation. */

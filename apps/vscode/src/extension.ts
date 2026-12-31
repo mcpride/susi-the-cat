@@ -1,13 +1,18 @@
 // Susi the CAT in VS Code: entry point, commands and views.
 import * as vscode from "vscode";
 import { Current } from "./current";
+import { CommentsList, ValidationList } from "./listView";
 import type { Model } from "./model";
+import { pickLanguage } from "./pickLanguage";
 import { SheetEditorProvider } from "./sheetEditor";
-import { type Edit, loadSusi, messageOf, type NodeRef, type Outcome } from "./susi";
+import { type Edit, loadSusi, messageOf, type NodeRef, type Outcome, type SourceForm } from "./susi";
 import { TextViewProvider } from "./textView";
-import { CommentsTree, FilterTree, type Item, SourcesTree, StatisticsTree, ValidationTree } from "./trees";
+import { FilterTree, type Item, LanguagesTree, SourcesTree, StatisticsTree } from "./trees";
 
 const l10n = vscode.l10n;
+
+/** Extensions of the files that Susi can scan (`SourceKind::from_path`). */
+const SOURCE_FILES = ["json", "resx", "resw", "po", "pot", "tsv", "properties", "xml", "arb", "ts", "md", "markdown", "adoc", "asciidoc"];
 
 /** Returned to other extensions; used by the tests in test/suite. */
 export interface Api {
@@ -21,17 +26,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
 
   const filter = new FilterTree(current, texts);
   const filterView = vscode.window.createTreeView("susi.filter", { treeDataProvider: filter, manageCheckboxStateManually: true });
-  const validationView = vscode.window.createTreeView("susi.validation", { treeDataProvider: new ValidationTree(current, texts) });
-  const commentsView = vscode.window.createTreeView("susi.comments", { treeDataProvider: new CommentsTree(current, texts) });
+  const validation = new ValidationList(context.extensionUri, current, texts);
+  const comments = new CommentsList(context.extensionUri, current, texts);
+  const languagesTree = new LanguagesTree(current, texts);
+  const languagesView = vscode.window.createTreeView("susi.languages", { treeDataProvider: languagesTree });
   const textView = new TextViewProvider(context.extensionUri, current);
   const status = vscode.window.createStatusBarItem("susi.position", vscode.StatusBarAlignment.Right, 100);
   status.name = "Susi";
 
-  current.onDidChange((change) => {
+  current.onDidChange(() => {
     const model = current.model;
     filterView.description = model?.filtered ? texts["filterActive"] : undefined;
-    validationView.message = model && model.issues.length === 0 ? (model.issueSummary ?? texts["noIssues"]) : undefined;
-    validationView.description = model?.issues.length ? model.issueSummary : undefined;
     if (!model || model.error !== undefined) {
       status.hide();
       return;
@@ -39,9 +44,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
     const { lang } = model.view;
     const row = model.selection.row;
     const index = row === undefined ? undefined : model.susi.indexOf(row);
-    if (change.structure || change.view || change.content) {
-      commentsView.message = (JSON.parse(model.susi.comments(lang)) as unknown[]).length === 0 ? texts["noComments"] : undefined;
-    }
     const label = model.info.languages.find((l) => l.id === lang)?.label ?? lang;
     status.text = `${index === undefined ? "–" : index + 1} / ${model.viewInfo.rows}   ${label} ${Math.floor(model.viewInfo.percent)} %`;
     status.show();
@@ -101,6 +103,74 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
     }
   };
 
+  /** A text of `susi-core` with its placeholder filled in. */
+  const filled = (key: string, name: string, value: string) => (texts[key] ?? key).replace(`{${name}}`, () => value);
+  /** Asks before something is removed. */
+  const confirmed = async (question: string) => {
+    const remove = texts["remove"] ?? "Remove";
+    return (await vscode.window.showWarningMessage(question, { modal: true }, remove)) === remove;
+  };
+  const addSource = async (model: Model) => {
+    trusted();
+    const { uri } = model.document;
+    const title = texts["addSource"] ?? "";
+    const files = await vscode.window.showOpenDialog({
+      canSelectMany: true,
+      defaultUri: vscode.Uri.joinPath(uri, ".."),
+      filters: { [l10n.t("Supported sources")]: SOURCE_FILES, [l10n.t("All files")]: ["*"] },
+      openLabel: title,
+      title,
+    });
+    if (!files || files.length === 0) {
+      return;
+    }
+    if (files.some((f) => f.scheme !== uri.scheme || f.authority !== uri.authority)) {
+      throw new Error(l10n.t("Sources must be on the same file system as the project."));
+    }
+    const form = model.info.rows > 0 ? (JSON.parse(model.susi.sourceForm(0)) as SourceForm) : undefined;
+    const original = String(form?.fields.find((f) => f.id === "original")?.value ?? "en");
+    const lang = await pickLanguage((texts["originalLanguage"] ?? "").replace(/:$/, ""), [], original);
+    if (lang) {
+      report(await progress(title, (c) => model.addSources(files, lang, c)));
+    }
+  };
+  const addLanguage = async (model: Model) => {
+    const lang = await pickLanguage(
+      l10n.t("Add language"),
+      model.info.languages.map((l) => l.id),
+    );
+    if (lang) {
+      await model.edit({ kind: "addLanguage", lang });
+      model.setView({ lang });
+      const added = languagesTree.getChildren().find((i) => i.lang === lang);
+      if (added && languagesView.visible) {
+        await languagesView.reveal(added);
+      }
+    }
+  };
+  /** The list of the validations that are switched off; the chosen ones run again. */
+  const excluded = async (model: Model, scope: "original" | "translation", title: string | undefined) => {
+    const list = (await model.exclusions()).filter((e) => e.exclusion.scope === scope);
+    if (list.length === 0) {
+      void vscode.window.showInformationMessage(texts["noExcluded"] ?? "");
+      return;
+    }
+    const items = list.map(({ check, exclusion }) => ({ label: check, description: exclusion.context, detail: exclusion.native, exclusion }));
+    const chosen = await vscode.window.showQuickPick(items, {
+      canPickMany: true,
+      title,
+      placeHolder: l10n.t("Choose the validations to switch on again"),
+      matchOnDescription: true,
+      matchOnDetail: true,
+    });
+    if (chosen && chosen.length > 0) {
+      await model.changeExclusions(
+        [],
+        chosen.map((c) => c.exclusion),
+      );
+    }
+  };
+
   /** Rows of a command: the row of the context menu if it is not selected, else the selection. */
   const editRows = (id: string, edit: (rows: string[], lang: string) => Edit) =>
     command(id, async (model: Model, menu?: { row?: string }) => {
@@ -117,12 +187,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
     output,
     status,
     filterView,
-    validationView,
-    commentsView,
     filterView.onDidChangeCheckboxState((e) => filter.apply(e.items)),
     vscode.window.createTreeView("susi.sources", { treeDataProvider: new SourcesTree(current, texts) }),
+    languagesView,
     vscode.window.createTreeView("susi.statistics", { treeDataProvider: new StatisticsTree(current, texts) }),
     vscode.window.registerWebviewViewProvider(TextViewProvider.viewId, textView, { webviewOptions: { retainContextWhenHidden: true } }),
+    ...[validation, comments].map((list) =>
+      vscode.window.registerWebviewViewProvider(list.id, list, { webviewOptions: { retainContextWhenHidden: true } }),
+    ),
     vscode.window.registerCustomEditorProvider(
       SheetEditorProvider.viewType,
       new SheetEditorProvider(
@@ -139,6 +211,31 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
     command("susi.buildSource", (m, item: Item) => build(m, item.source === undefined ? undefined : [item.source])),
     command("susi.validate", (m) => validate(m, false)),
     command("susi.validateMissing", (m) => validate(m, true)),
+    command("susi.copyIssues", () => validation.copy()),
+    command("susi.copyComments", () => comments.copy()),
+    command("susi.excludeIssues", async (m) => {
+      const exclusions = validation.selection.map((i) => i.exclusion).filter((e) => e !== null);
+      if (exclusions.length > 0) {
+        await m.changeExclusions(exclusions, []);
+      }
+    }),
+    command("susi.excludedOriginal", (m) => excluded(m, "original", texts["excludedOriginal"])),
+    command("susi.excludedTranslation", (m) => excluded(m, "translation", texts["excludedTranslation"])),
+    command("susi.addSource", addSource),
+    command("susi.sourceProperties", (m, item: Item) => m.showSourceForm(item.source ?? 0)),
+    command("susi.removeSource", async (m, item: Item) => {
+      const { revision } = m.info;
+      if (item.source !== undefined && (await confirmed(filled("removeSource", "name", String(item.label))))) {
+        await m.edit({ kind: "removeSource", source: item.source }, revision);
+      }
+    }),
+    command("susi.addLanguage", addLanguage),
+    command("susi.removeLanguage", async (m, item: Item) => {
+      if (item.lang !== undefined && (await confirmed(filled("removeLanguage", "lang", String(item.label))))) {
+        await m.edit({ kind: "removeLanguage", lang: item.lang });
+      }
+    }),
+    command("susi.showLanguage", (m, lang: string) => m.setView({ lang })),
     command("susi.resetFilter", (m) => m.resetFilter()),
     command("susi.openAsText", (m) => vscode.commands.executeCommand("vscode.openWith", m.document.uri, "default")),
     command("susi.showNode", (m, node?: NodeRef) => m.setView({ node })),

@@ -6,5 +6,12 @@
   "Building localized files": "Lokalisierte Dateien werden erstellt",
   "Validating": "Das Projekt wird geprüft",
   "The row no longer exists.": "Die Zeile gibt es nicht mehr.",
-  "The project cannot be changed (read-only?).": "Das Projekt kann nicht geändert werden (schreibgeschützt?)."
+  "The project cannot be changed (read-only?).": "Das Projekt kann nicht geändert werden (schreibgeschützt?).",
+  "Supported sources": "Unterstützte Quellen",
+  "All files": "Alle Dateien",
+  "Sources must be on the same file system as the project.": "Quellen müssen im selben Dateisystem liegen wie das Projekt.",
+  "Add language": "Sprache hinzufügen",
+  "Choose the validations to switch on again": "Prüfungen auswählen, die wieder eingeschaltet werden sollen",
+  "Name or ID of the language, for example pt-BR": "Name oder ID der Sprache, zum Beispiel pt-BR",
+  "Other language": "Andere Sprache"
 }

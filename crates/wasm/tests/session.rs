@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use susi_core::{ops, slp};
 use susi_wasm::lines;
-use susi_wasm::session::{Edit, Needed, Outcome, Session, View};
+use susi_wasm::session::{Edit, Needed, Outcome, Session, SourceValues, View};
 
 fn testdata() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata")
@@ -60,7 +60,8 @@ impl Host {
         self.rounds += 1;
         assert!(self.rounds < 40, "no end of missing files: {missing:?}");
         for m in missing {
-            let path = self.root.join(in_workspace(&m.path));
+            // Looked for in the folders above, too: `book.toml`.
+            let path = m.path.split_once("/ws/").map_or_else(|| self.root.join("outside/of/it"), |(_, p)| self.root.join(p));
             if m.folder {
                 let entries = std::fs::read_dir(&path).ok();
                 s.add_folder(&m.path, entries.map(|e| e.flatten().map(|e| (e.file_name().to_string_lossy().to_string(), e.path().is_dir())).collect()));
@@ -251,4 +252,149 @@ fn rows_are_found_again_by_their_key() {
     let key = s.key_of(&row).unwrap();
     assert_eq!(s.find_key(&key), Some(row));
     assert_eq!(s.find_key("[0,\"nope\"]"), None);
+}
+
+/// The session and VS Code have the same text after `edit`.
+fn in_step(s: &mut Session, before: &str, edit: Option<&lines::LineEdit>) -> String {
+    let after = apply(before, edit);
+    assert!(!s.sync(&after).unwrap(), "the session does not know its own change");
+    after
+}
+
+#[test]
+fn languages_are_added_and_removed() {
+    let (mut s, before) = open(&testdata().join("projects"), "demo-ui/susi/demo.slp");
+    let langs = |s: &Session| s.info().languages.into_iter().map(|l| l.id).collect::<Vec<_>>();
+    let old = langs(&s);
+    let edit = s.edit(s.info().revision, Edit::AddLanguage { lang: "tr".into() }).unwrap().edit;
+    let added = in_step(&mut s, &before, edit.as_ref());
+    assert_eq!(langs(&s).len(), old.len() + 1);
+    assert!(s.edit(s.info().revision, Edit::AddLanguage { lang: "tr".into() }).is_err());
+
+    let edit = s.edit(s.info().revision, Edit::RemoveLanguage { lang: "tr".into() }).unwrap().edit;
+    assert_eq!(in_step(&mut s, &added, edit.as_ref()), before.replace("\r\n", "\n"));
+    let edit = s.edit(s.info().revision, Edit::RemoveLanguage { lang: "de".into() }).unwrap().edit;
+    let without = in_step(&mut s, &before, edit.as_ref());
+    assert!(!langs(&s).contains(&"de".to_string()) && !without.contains("<lang id=\"de\""));
+}
+
+#[test]
+fn sources_are_added_changed_and_removed() {
+    let tmp = tempfile::tempdir().unwrap();
+    copy_dir(&testdata().join("projects/demo-ui"), tmp.path());
+    std::fs::create_dir_all(tmp.path().join("res/values")).unwrap();
+    std::fs::create_dir_all(tmp.path().join("res/values-de")).unwrap();
+    let xml = "<resources><string name=\"a\">Hello</string></resources>";
+    for f in ["res/values/strings.xml", "res/values-de/strings.xml"] {
+        std::fs::write(tmp.path().join(f), xml).unwrap();
+    }
+    std::fs::write(tmp.path().join("book.toml"), "").unwrap();
+    std::fs::write(tmp.path().join("intro.md"), "# Intro\n").unwrap();
+    std::fs::write(tmp.path().join("app.properties"), "a=Hello\n").unwrap();
+    let (mut s, before) = open(tmp.path(), "susi/demo.slp");
+    let (rows, sources) = (s.info().rows, s.tree().len());
+    let mut host = Host { root: tmp.path().to_path_buf(), rounds: 0 };
+    let paths: Vec<String> = ["res/values/strings.xml", "intro.md", "app.properties", "nope.xyz", "missing.json"].iter().map(|f| format!("/ws/{f}")).collect();
+    let out = host.run(&mut s, |s| s.add_sources(&paths, "en"));
+    assert_eq!((s.info().rows, s.tree().len()), (rows + 3, sources + 3), "{:?}", out.errors);
+    assert_eq!(out.errors.len(), 2, "{:?}", out.errors);
+    let added = in_step(&mut s, &before, out.edit.as_ref());
+    // Found out from the files around the source.
+    assert!(added.contains("values-&lt;androidr&gt;") && added.contains("dialect=\"mdbook\""), "{added}");
+    let again = host.run(&mut s, |s| s.add_sources(&paths[1..2], "en"));
+    assert!(again.edit.is_none() && again.errors.len() == 1);
+
+    let form = s.source_form(sources).unwrap();
+    let value = |id: &str| form.fields.iter().find(|f| f.id == Some(id)).map(|f| f.value.clone());
+    assert_eq!(value("original"), Some("en".into()));
+    for (i, id) in [(1, "dialect"), (2, "encoding")] {
+        assert!(s.source_form(sources + i).unwrap().fields.iter().any(|f| f.id == Some(id)), "{id}");
+    }
+    // OK without a change does not touch the document.
+    let same = SourceValues { original: Some("en".into()), dir: value("dir").and_then(|v| v.as_str().map(Into::into)), ..Default::default() };
+    assert!(s.edit(s.info().revision, Edit::SourceProps { source: sources, values: same }).unwrap().edit.is_none());
+    let empty = SourceValues { original: Some(" ".into()), ..Default::default() };
+    assert!(s.edit(s.info().revision, Edit::SourceProps { source: sources, values: empty }).is_err());
+    let values = SourceValues { original: Some("en-GB".into()), method: Some(2), pattern: Some("x-<iso>.<ext>".into()), ..Default::default() };
+    let edit = s.edit(s.info().revision, Edit::SourceProps { source: sources, values }).unwrap().edit;
+    let changed = in_step(&mut s, &added, edit.as_ref());
+    assert!(changed.contains("x-&lt;iso&gt;.&lt;ext&gt;") && changed.contains("original=\"en-GB\""));
+
+    for _ in 0..3 {
+        s.edit(s.info().revision, Edit::RemoveSource { source: sources }).unwrap();
+    }
+    assert_eq!((s.info().rows, s.tree().len()), (rows, sources));
+    assert!(s.edit(s.info().revision, Edit::RemoveSource { source: sources }).is_err());
+}
+
+#[test]
+fn every_kind_of_source_has_a_form() {
+    let mut files = Vec::new();
+    projects(&testdata(), &mut files);
+    let mut ids = std::collections::BTreeSet::new();
+    for f in &files {
+        let mut s = Session::open("/ws/a.slp", &text(f)).unwrap();
+        for i in 0..s.tree().len() {
+            let form = s.source_form(i).unwrap();
+            // All values of the form are accepted and are the ones the source has.
+            let values: serde_json::Map<String, serde_json::Value> =
+                form.fields.iter().filter_map(|f| f.id.map(|id| (id.to_string(), f.value.clone()))).collect();
+            ids.extend(values.keys().cloned());
+            let edit = serde_json::json!({ "kind": "sourceProps", "source": i, "values": values });
+            s.edit(s.info().revision, serde_json::from_value(edit).unwrap()).unwrap();
+            assert_eq!(serde_json::to_value(s.source_form(i).unwrap().fields).unwrap(), serde_json::to_value(form.fields).unwrap(), "{}", f.display());
+        }
+    }
+    for id in ["pluralRows", "images"] {
+        assert!(ids.contains(id), "no project with {id}");
+    }
+}
+
+#[test]
+fn validations_are_excluded_and_run_again() {
+    let tmp = tempfile::tempdir().unwrap();
+    copy_dir(&testdata().join("slp/Gettext"), tmp.path());
+    std::fs::remove_file(tmp.path().join("l10n.sds")).unwrap();
+    let (mut s, _) = open(tmp.path(), "l10n.slp");
+    let row = s.find_key("[0,\"messages.pot/%d file[0]\"]").unwrap();
+    s.edit(s.info().revision, Edit::Text { row, lang: "ja".into(), text: "ファイル".into() }).unwrap();
+    let mut host = Host { root: tmp.path().to_path_buf(), rounds: 0 };
+    let validate = |s: &mut Session, host: &mut Host| {
+        s.clear_files();
+        loop {
+            let v = s.validate(false);
+            if v.missing.is_empty() {
+                break v.issues;
+            }
+            host.load(s, &v.missing);
+        }
+    };
+    let all = validate(&mut s, &mut host);
+    let excluded = all[0].exclusion.clone().unwrap();
+    let write = |s: &mut Session, out: Outcome| {
+        assert_eq!(out.files.len(), 1);
+        std::fs::write(tmp.path().join(in_workspace(&out.files[0])), s.built_file(&out.files[0]).unwrap()).unwrap();
+    };
+    let out = host.run(&mut s, |s| s.change_exclusions(std::slice::from_ref(&excluded), &[]).unwrap());
+    write(&mut s, out);
+    let left = validate(&mut s, &mut host);
+    assert!(left.len() < all.len() && left.iter().all(|i| i.exclusion.as_ref() != Some(&excluded)));
+    // As the GUI reads it.
+    assert_eq!(slp::load(&tmp.path().join("l10n.slp")).unwrap().desktop.exclusions(), std::slice::from_ref(&excluded));
+
+    s.clear_files();
+    let missing = s.exclusions().unwrap().missing;
+    host.load(&mut s, &missing);
+    let list = s.exclusions().unwrap().list;
+    assert_eq!(list.len(), 1);
+    assert_eq!(list[0].exclusion, excluded);
+    let out = host.run(&mut s, |s| s.change_exclusions(&[], std::slice::from_ref(&excluded)).unwrap());
+    write(&mut s, out);
+    assert_eq!(validate(&mut s, &mut host).len(), all.len());
+
+    // An unreadable file is not overwritten.
+    std::fs::write(tmp.path().join("l10n.sds"), "<desktop").unwrap();
+    s.clear_files();
+    host.load(&mut s, &missing);
+    assert!(s.change_exclusions(&[excluded], &[]).is_err());
 }

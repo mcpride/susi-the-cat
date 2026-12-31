@@ -85,7 +85,7 @@ impl Dialect {
     /// The dialect of a file: mdBook in a book (`book.toml` in one of the four directories above
     /// the file), otherwise GFM.
     pub fn detect(file: &Path) -> Self {
-        if file.ancestors().skip(1).take(4).any(|d| d.join("book.toml").is_file()) { Self::MdBook } else { Self::Gfm }
+        if file.ancestors().skip(1).take(4).any(|d| crate::files::exists(&d.join("book.toml"))) { Self::MdBook } else { Self::Gfm }
     }
 
     fn options(self) -> Options {

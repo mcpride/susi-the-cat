@@ -207,6 +207,62 @@ export async function run(): Promise<void> {
         equal(model.selection.row, target.id, "selected row");
       },
     ],
+    [
+      "a validation is switched off for a row and on again",
+      async () => {
+        const before = model.issues.length;
+        const exclusion = model.issues[0]?.exclusion;
+        assert(exclusion, "no result to exclude");
+        await model.changeExclusions([exclusion], []);
+        assert(model.issues.length < before, "the result is still in the list");
+        const file = decode(await vscode.workspace.fs.readFile(vscode.Uri.joinPath(folder, "susi", "demo.sds")));
+        assert(file.includes(`class="${exclusion.class}"`), "not in the desktop file");
+        const [listed] = await model.exclusions();
+        assert(listed && listed.exclusion.native === exclusion.native, "not in the list");
+        await model.changeExclusions([], [listed.exclusion]);
+        equal(model.issues.length, before, "results after switching it on again");
+      },
+    ],
+    [
+      "languages are added and removed in one undo step each",
+      async () => {
+        const count = model.info.languages.length;
+        const text = doc.getText();
+        await model.edit({ kind: "addLanguage", lang: "tr" });
+        equal(model.info.languages.length, count + 1, "languages");
+        model.setView({ lang: "tr" });
+        await model.edit({ kind: "removeLanguage", lang: "tr" });
+        equal(model.info.languages.length, count, "languages after removing");
+        assert(model.view.lang !== "tr", "the removed language is still shown");
+        equal(doc.getText(), text, "document");
+        await vscode.commands.executeCommand("undo");
+        await until(() => model.info.languages.length === count + 1, "undo of the removal");
+        await vscode.commands.executeCommand("undo");
+        await until(() => doc.getText() === text, "undo of the new language");
+        model.setView({ lang });
+      },
+    ],
+    [
+      "a source is added, changed and removed",
+      async () => {
+        const file = vscode.Uri.joinPath(folder, "src", "more.json");
+        await vscode.workspace.fs.writeFile(file, new TextEncoder().encode('{ "HELLO": "Hello" }'));
+        const sources = () => JSON.parse(model.susi.tree()) as { label: string }[];
+        const count = sources().length;
+        const { token } = new vscode.CancellationTokenSource();
+        const result = await model.addSources([file], "en", token);
+        equal(result?.errors.length, 0, "errors");
+        equal(sources().length, count + 1, "sources");
+        equal(sources()[count]?.label, "..\\src\\more.json", "path of the source");
+        assert(rows().some((r) => r.original === "Hello"), "the source is not scanned");
+        await model.edit({ kind: "sourceProps", source: count, values: { original: "en", pattern: "<body>_<iso>.<ext>" } });
+        assert(doc.getText().includes("&lt;body&gt;_&lt;iso&gt;.&lt;ext&gt;"), "the pattern is not in the document");
+        await model.edit({ kind: "removeSource", source: count });
+        equal(sources().length, count, "sources after removing");
+        const again = await model.addSources([vscode.Uri.joinPath(folder, "nope.json")], "en", token);
+        assert(again && again.errors.length > 0 && sources().length === count, "a missing file is an error");
+      },
+    ],
   ];
 
   const failed: string[] = [];

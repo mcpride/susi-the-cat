@@ -564,10 +564,10 @@ pub fn existing_pattern(file: &Path) -> Option<String> {
     let name = file.file_name()?;
     let res = file.parent()?.parent()?;
     let mut legacy = false;
-    for entry in std::fs::read_dir(res).ok()?.flatten() {
-        let dir = entry.file_name().to_string_lossy().to_ascii_lowercase();
+    for entry in crate::files::read_dir(res).ok()? {
+        let dir = entry.path.file_name().unwrap_or_default().to_string_lossy().to_ascii_lowercase();
         let Some(quals) = dir.strip_prefix("values-") else { continue };
-        if !entry.path().join(name).is_file() {
+        if !entry.is_dir || !crate::files::exists(&entry.path.join(name)) {
             continue;
         }
         let first = quals.split('-').next().unwrap_or("");

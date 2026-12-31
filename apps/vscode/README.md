@@ -23,9 +23,16 @@ The context menu of a row sets the status, copies the original or marks the row 
 "do not translate". Undo, redo and save work as in every editor of VS Code.
 Saving by hand also sets the date of the project; auto save, which is on in the browser, does not.
 
-- **Side bar "Susi":** the sources of the project and the filter by status.
+The dividers in the header change the width of the column to their left; a double click restores
+the default width.
+
+- **Side bar "Susi":** the sources and languages of the project and the filter by status. The `+`
+  of a list adds a source or a language, the menu of an entry removes it. The gear of a source
+  opens its properties: original language, output directory, file pattern and the options of its
+  file format.
 - **Panel "Susi Text":** original, translation and comments of the current row.
 - **Panel "Susi Results":** validation results, comments and statistics. A click shows the row.
+  `Ctrl+C` or the button at the top copies the selected entries, without a selection all of them.
 
 *Reopen as text* in the menu of the editor shows the XML of the project, for example to resolve a
 merge conflict.
@@ -35,6 +42,10 @@ merge conflict.
 The buttons are at the top right of the sheet. *Scan* takes over new and changed texts from the
 source files as one undoable change of the project. *Build* writes the localized files. Both read
 and write files next to the project and therefore need a trusted workspace.
+
+*Exclude* in the menu of a validation result switches this check off for the row, in all languages.
+*Excluded original validations…* and *Excluded translation validations…* list these checks to
+switch them on again. As in Susi and Sisulizer they are stored in the `.sds` file next to the project.
 
 In the browser, only files of the open repository can be reached. Sources outside of it are
 reported as missing.

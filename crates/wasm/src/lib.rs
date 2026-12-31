@@ -41,6 +41,12 @@ pub fn ui_texts() -> JsResult<String> {
     json(&texts::ui_texts())
 }
 
+/// Ids and names of the known languages: JSON array of `[id, name]`.
+#[wasm_bindgen(js_name = knownLanguages)]
+pub fn known_languages() -> JsResult<String> {
+    json(&susi_core::lang::known_languages().collect::<Vec<_>>())
+}
+
 /// An open project.
 #[wasm_bindgen]
 pub struct SusiProject {
@@ -171,6 +177,30 @@ impl SusiProject {
     pub fn finish_build(&mut self, failed: &str) -> JsResult<String> {
         let failed: Vec<(String, String)> = parse(failed)?;
         json(&self.session.finish_build(&failed))
+    }
+
+    /// Form with the properties of a source; the values go back with the edit `sourceProps`.
+    #[wasm_bindgen(js_name = sourceForm)]
+    pub fn source_form(&self, source: usize) -> JsResult<String> {
+        json(&self.session.source_form(source).map_err(error)?)
+    }
+
+    /// `paths`: JSON array of the files to add as sources, `original`: their language.
+    #[wasm_bindgen(js_name = addSources)]
+    pub fn add_sources(&mut self, paths: &str, original: &str) -> JsResult<String> {
+        let paths: Vec<String> = parse(paths)?;
+        json(&self.session.add_sources(&paths, original))
+    }
+
+    pub fn exclusions(&mut self) -> JsResult<String> {
+        json(&self.session.exclusions().map_err(error)?)
+    }
+
+    /// `add`, `remove`: JSON arrays of exclusions. The files to write are in the result.
+    #[wasm_bindgen(js_name = changeExclusions)]
+    pub fn change_exclusions(&mut self, add: &str, remove: &str) -> JsResult<String> {
+        let (add, remove): (Vec<_>, Vec<_>) = (parse(add)?, parse(remove)?);
+        json(&self.session.change_exclusions(&add, &remove).map_err(error)?)
     }
 
     pub fn validate(&mut self, missing: bool) -> JsResult<String> {

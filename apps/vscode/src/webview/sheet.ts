@@ -1,14 +1,15 @@
 // The translation sheet. Only the visible rows are in the page; they are requested in blocks.
 import type { FromSheet, SheetState, ToSheet } from "../protocol";
 import type { Row, Sort, Texts } from "../susi";
+import { Columns } from "./columns";
 import { el, keepUndoInFields, vscodeApi } from "./common";
+import { showSourceForm } from "./sourceForm";
 
 const ROW_HEIGHT = 24;
 const BLOCK = 100;
 /** Browsers limit the height of an element; higher sheets are scrolled proportionally. */
 const MAX_HEIGHT = 8_000_000;
 const COLUMNS = ["context", "status", "original", "translation", "date"] as const;
-const MIN_WIDTH = 50;
 
 let texts: Texts = {};
 let colors: string[] = [];
@@ -21,7 +22,6 @@ let selected = new Set<string>();
 let currentIndex: number | undefined;
 let anchor = 0;
 let editing: { index: number; row: Row; revision: number; input: HTMLInputElement; lang: string } | undefined;
-let widths = (vscodeApi.getState() as { widths?: number[] } | undefined)?.widths ?? [220, 150, 320, 320, 150];
 
 const post = (message: FromSheet) => vscodeApi.postMessage(message);
 const text = (key: string, values: Record<string, string> = {}) =>
@@ -36,7 +36,6 @@ const progress = el("span", { id: "progress" });
 const count = el("span", { id: "count" });
 const toolbar = el("div", { id: "toolbar" }, language, search, el("label", {}, matchCase, matchCaseText), reset, count, progress);
 const header = el("div", { id: "header" });
-header.setAttribute("role", "row");
 const canvas = el("div", { id: "canvas" });
 const empty = el("p", { id: "empty", hidden: true });
 const body = el("div", { id: "body", tabIndex: 0 }, canvas, empty);
@@ -45,6 +44,13 @@ body.setAttribute("aria-multiselectable", "true");
 const sheet = el("main", { id: "sheet" }, toolbar, header, body);
 const problem = el("div", { id: "problem", hidden: true });
 document.body.append(sheet, problem);
+const columns = new Columns(
+  header,
+  body,
+  [220, 150, 320, 320, 150],
+  (vscodeApi.getState() as { widths?: number[] } | undefined)?.widths,
+  (widths) => vscodeApi.setState({ widths }),
+);
 
 function rowAt(index: number): Row | undefined {
   return blocks.get(Math.floor(index / BLOCK))?.[index % BLOCK];
@@ -155,8 +161,8 @@ function drawHeader(): void {
   const { lang, sort } = state.view;
   const label = state.info.languages.find((l) => l.id === lang)?.label ?? lang;
   const titles = [text("context"), text("status"), text("original"), label, text("translatedOn", { lang })];
-  header.replaceChildren(
-    ...COLUMNS.map((column, i) => {
+  columns.show(
+    COLUMNS.map((column, i) => {
       const sortable = column === "context" ? "Context" : column === "date" ? "Date" : undefined;
       const arrow = sortable && sort?.column === sortable ? (sort.descending ? " ↓" : " ↑") : "";
       const title = sortable ? el("button", { type: "button" }, titles[i] + arrow) : el("span", {}, titles[i] ?? "");
@@ -164,11 +170,7 @@ function drawHeader(): void {
         title.title = text(sortable === "Date" ? "sortDate" : "sortContext");
         title.addEventListener("click", () => post({ type: "view", view: { sort: nextSort(sort, sortable) } }));
       }
-      const grip = el("div", { className: "grip" });
-      grip.addEventListener("pointerdown", (e) => resize(e, i));
-      const c = el("div", { className: "cell" }, title, grip);
-      c.setAttribute("role", "columnheader");
-      return c;
+      return title;
     }),
   );
 }
@@ -180,31 +182,6 @@ function nextSort(sort: Sort | undefined, column: Sort["column"]): Sort | null {
     return { column, descending: first };
   }
   return sort.descending === first ? { column, descending: !first } : null;
-}
-
-function setWidths(): void {
-  sheet.style.setProperty("--columns", widths.map((w) => `minmax(${MIN_WIDTH}px, ${w}fr)`).join(" "));
-}
-
-function resize(e: PointerEvent, column: number): void {
-  e.preventDefault();
-  const grip = e.currentTarget as HTMLElement;
-  grip.setPointerCapture(e.pointerId);
-  // From now on in pixels as drawn, so that the edge follows the pointer.
-  widths = [...header.children].map((c) => c.clientWidth || MIN_WIDTH);
-  const start = e.clientX;
-  const [left = 0, right = 0] = [widths[column], widths[column + 1]];
-  const move = (m: PointerEvent) => {
-    const by = Math.max(MIN_WIDTH - left, Math.min(right - MIN_WIDTH, m.clientX - start));
-    widths[column] = left + by;
-    widths[column + 1] = right - by;
-    setWidths();
-  };
-  grip.addEventListener("pointermove", move);
-  grip.addEventListener("lostpointercapture", () => {
-    grip.removeEventListener("pointermove", move);
-    vscodeApi.setState({ widths });
-  }, { once: true });
 }
 
 function scrollTo(index: number): void {
@@ -348,7 +325,12 @@ body.addEventListener("keydown", (e) => {
   };
   const to = moves[e.key];
   const command = e.ctrlKey || e.metaKey;
-  if (to !== undefined) {
+  const key = e.key.toLowerCase();
+  if (command && !e.altKey && (key === "z" || key === "y")) {
+    // Not left to VS Code: its undo could overtake an edit that is still on its way.
+    post({ type: "undo", redo: key === "y" || e.shiftKey });
+    e.stopPropagation();
+  } else if (to !== undefined) {
     select(to, e.shiftKey);
   } else if (command && e.key.toLowerCase() === "a") {
     anchor = 0;
@@ -441,6 +423,7 @@ function setTexts(): void {
   reset.textContent = text("resetFilter");
   progress.title = text("progress");
   empty.textContent = text("noRows");
+  columns.tooltip = text("resizeColumn");
 }
 
 window.addEventListener("message", (e: MessageEvent<ToSheet>) => {
@@ -474,6 +457,9 @@ window.addEventListener("message", (e: MessageEvent<ToSheet>) => {
     case "error":
       showProblem(m.message);
       break;
+    case "sourceForm":
+      showSourceForm(m.form, text, post);
+      break;
     case "edit":
       if (currentIndex !== undefined) {
         startEdit(currentIndex);
@@ -483,5 +469,4 @@ window.addEventListener("message", (e: MessageEvent<ToSheet>) => {
 });
 
 keepUndoInFields();
-setWidths();
 post({ type: "ready" });

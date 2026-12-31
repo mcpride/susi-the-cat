@@ -12,16 +12,20 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use base64::Engine as _;
 use serde::{Deserialize, Serialize};
-use susi_core::custom_data::{self, DataKind, PictureInfo};
+use susi_core::custom_data::{self, DataKind, Excluded, PictureInfo};
 use susi_core::files::{self, Memory, MemoryFile, Missing};
 use susi_core::filter::RowFilter;
+use susi_core::formats::markdown::Dialect;
+use susi_core::formats::po::PoOptions;
+use susi_core::formats::properties::PropertiesEncoding;
 use susi_core::i18n::{t, trn};
 use susi_core::keys::RowKeys;
-use susi_core::model::display_stamp;
+use susi_core::model::{WriteMethod, display_stamp};
 use susi_core::ops::{self, BuildReport};
+use susi_core::sds::{Desktop, Exclusion};
 use susi_core::sort::SheetSort;
 use susi_core::validate::{self, Severity, ValidateOptions, ValidationKind};
-use susi_core::{Item, Node, NodeRef, Project, Row, RowRef, RowStatus, TranslationStatus, lang, sds, slp, stats, tf};
+use susi_core::{Item, Node, NodeRef, Project, Row, RowRef, RowStatus, Source, SourceKind, TranslationStatus, lang, sds, slp, stats, tf};
 
 use crate::lines::{self, LineEdit};
 
@@ -162,7 +166,69 @@ pub enum Edit {
     ToggleLocked {
         rows: Vec<String>,
     },
+    AddLanguage {
+        lang: String,
+    },
+    /// Removes a language with all its translations.
+    RemoveLanguage {
+        lang: String,
+    },
+    /// Removes a source with all its rows.
+    RemoveSource {
+        source: usize,
+    },
+    /// Changes the properties of a source; values that are not given stay as they are.
+    SourceProps {
+        source: usize,
+        values: SourceValues,
+    },
 }
+
+/// Properties of a source by the ids of [`Field`].
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
+pub struct SourceValues {
+    pub original: Option<String>,
+    pub method: Option<usize>,
+    pub dir: Option<String>,
+    pub pattern: Option<String>,
+    pub encoding: Option<usize>,
+    pub dialect: Option<usize>,
+    pub scan_comments: Option<bool>,
+    pub msgstr_as_original: Option<bool>,
+    pub compile: Option<bool>,
+    pub include_empty: Option<bool>,
+    pub big_endian: Option<usize>,
+    pub plural_rows: Option<usize>,
+    pub images: Option<bool>,
+    pub binary: Option<bool>,
+    pub text: Option<bool>,
+}
+
+/// Form with the properties of a source, as in the dialog of the GUI.
+#[derive(Debug, Serialize)]
+pub struct SourceForm {
+    pub source: usize,
+    pub revision: u32,
+    pub title: String,
+    pub fields: Vec<Field>,
+}
+
+/// A field of the form. The kind follows from its content: a text without `options`, a choice of
+/// the index of an option, a checkbox or, without an `id`, only information.
+#[derive(Debug, Default, Serialize)]
+pub struct Field {
+    pub id: Option<&'static str>,
+    pub label: String,
+    pub value: serde_json::Value,
+    pub options: Vec<String>,
+    /// Largest value of a number (from 1).
+    pub max: Option<usize>,
+    /// Id of the checkbox that must be on.
+    pub needs: Option<&'static str>,
+}
+
+const WRITE_METHODS: [WriteMethod; 3] = [WriteMethod::Different, WriteMethod::Translated, WriteMethod::All];
 
 /// Result of a change.
 #[derive(Debug, Default, Serialize)]
@@ -200,7 +266,23 @@ pub struct IssueView {
     pub lang: String,
     pub error: bool,
     pub check: String,
+    /// Name of the source.
+    pub source: String,
     pub message: String,
+    /// Excludes this check of the row, see [`Session::change_exclusions`].
+    pub exclusion: Option<Exclusion>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct ExclusionView {
+    pub check: String,
+    pub exclusion: Exclusion,
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct Exclusions {
+    pub missing: Vec<Needed>,
+    pub list: Vec<ExclusionView>,
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -564,7 +646,82 @@ impl Session {
                 }
                 Ok(((refs.len() > 1).then(|| trn(refs.len(), "{n} row changed", "{n} rows changed")), false))
             }
+            Edit::AddLanguage { lang } => {
+                if !self.project.add_language(&lang) {
+                    return Err(tf!("The project already contains the language {lang}.", lang = lang.trim()));
+                }
+                self.structure_changed();
+                Ok((None, false))
+            }
+            Edit::RemoveLanguage { lang } => {
+                self.project.remove_language(&lang);
+                self.structure_changed();
+                Ok((None, false))
+            }
+            Edit::RemoveSource { source } => {
+                let name = self.source(source)?.name().to_string();
+                self.project.sources.remove(source);
+                self.view.node = None;
+                self.structure_changed();
+                Ok((Some(tf!("Source removed: {name}", name = name)), false))
+            }
+            Edit::SourceProps { source, values } => {
+                self.source(source)?;
+                if let Some(s) = self.project.sources.get_mut(source) {
+                    set_source_values(s, &values)?;
+                }
+                self.structure_changed();
+                Ok((None, false))
+            }
         }
+    }
+
+    fn source(&self, index: usize) -> Result<&Source, String> {
+        self.project.sources.get(index).ok_or_else(|| susi_core::Error::NotFound(t("Source").into()).to_string())
+    }
+
+    pub fn source_form(&self, source: usize) -> Result<SourceForm, String> {
+        let s = self.source(source)?;
+        Ok(SourceForm { source, revision: self.revision, title: t("Source properties").to_string(), fields: source_fields(s) })
+    }
+
+    /// Adds source files and scans them. Files that cannot be added are reported as errors.
+    pub fn add_sources(&mut self, paths: &[String], original: &str) -> Outcome {
+        let run = self.run(|p| {
+            let (mut log, mut errors) = (Vec::new(), Vec::new());
+            for path in paths {
+                let before = p.sources.len();
+                match ops::add_source(p, Path::new(path), original) {
+                    // Could not be read.
+                    Ok((i, rep)) if !rep.errors.is_empty() && p.sources.get(i).is_some_and(|s| s.row_count() == 0) => {
+                        p.sources.truncate(before);
+                        errors.extend(rep.errors);
+                    }
+                    Ok((i, rep)) => {
+                        let name = p.sources.get(i).map(|s| s.name().to_string()).unwrap_or_default();
+                        log.push(tf!("Source added: {path} – {summary}", path = name, summary = rep.summary()));
+                        errors.extend(rep.errors);
+                    }
+                    Err(e) => {
+                        p.sources.truncate(before);
+                        errors.push(format!("{path}: {e}"));
+                    }
+                }
+            }
+            (log, errors)
+        });
+        let (p, (mut log, mut errors)) = match run {
+            Ok(done) => done,
+            Err(missing) => return Outcome { missing, ..Default::default() },
+        };
+        if log.is_empty() {
+            let summary = errors.pop().unwrap_or_default();
+            return Outcome { errors: vec![summary.clone()], summary, ..Default::default() };
+        }
+        self.project = p;
+        self.structure_changed();
+        let summary = log.pop().unwrap_or_default();
+        Outcome { edit: self.commit(), summary, log, errors, ..Default::default() }
     }
 
     fn refs(&self, ids: &[String]) -> Vec<RowRef> {
@@ -711,7 +868,7 @@ impl Session {
         let run = self.run(|p| {
             // The exclusions are read each time: Susi or Sisulizer may have changed them.
             let desktop = p.path.as_deref().map(sds::path);
-            p.desktop = desktop.and_then(|f| sds::Desktop::load(&f).ok()).unwrap_or_default();
+            p.desktop = desktop.and_then(|f| Desktop::load(&f).ok()).unwrap_or_default();
             let mut issues = validate::validate(p, &opts, None);
             let excluded = validate::remove_excluded(p, &mut issues);
             (issues, excluded)
@@ -735,10 +892,178 @@ impl Session {
             lang: i.lang.clone(),
             error: i.severity == Severity::Error,
             check: i.kind.label().to_string(),
+            source: i.source.clone(),
             message: i.message.clone(),
+            exclusion: i.exclusion(&self.project),
         };
         Validation { missing: Vec::new(), summary, issues: issues.iter().map(view).collect() }
     }
+
+    /// Validations excluded in the desktop file of the project.
+    pub fn exclusions(&mut self) -> Result<Exclusions, String> {
+        match self.run(|p| desktop(p)) {
+            Ok((_, desktop)) => {
+                let list = desktop.map_err(|e| e.to_string())?.exclusions().to_vec();
+                let view = |e: Exclusion| ExclusionView { check: validate::class_label(&e.class), exclusion: e };
+                Ok(Exclusions { missing: Vec::new(), list: list.into_iter().map(view).collect() })
+            }
+            Err(missing) => Ok(Exclusions { missing, ..Default::default() }),
+        }
+    }
+
+    /// Changes the excluded validations. The desktop file to write is in the result, see
+    /// [`Self::built_file`]. One that cannot be read is an error, so that it is not overwritten.
+    pub fn change_exclusions(&mut self, add: &[Exclusion], remove: &[Exclusion]) -> Result<Outcome, String> {
+        let run = self.run(|p| {
+            let mut d = desktop(p)?;
+            for e in remove {
+                d.remove(e);
+            }
+            for e in add {
+                d.add(e.clone());
+            }
+            d.save(&desktop_path(p), false)
+        });
+        match run {
+            Ok((_, result)) => result.map_err(|e| e.to_string())?,
+            Err(missing) => return Ok(Outcome { missing, ..Default::default() }),
+        }
+        self.built = self.memory.take_written();
+        Ok(Outcome { files: self.built.keys().map(|p| uri_path(p)).collect(), ..Default::default() })
+    }
+}
+
+fn desktop_path(p: &Project) -> PathBuf {
+    sds::path(p.path.as_deref().unwrap_or(Path::new("")))
+}
+
+fn desktop(p: &Project) -> susi_core::Result<Desktop> {
+    Desktop::load(&desktop_path(p))
+}
+
+fn source_fields(s: &Source) -> Vec<Field> {
+    let info = |label: &str, value: String| Field { label: label.to_string(), value: value.into(), ..Default::default() };
+    let text = |id, label: &str, value: &str| Field { id: Some(id), label: label.to_string(), value: value.into(), ..Default::default() };
+    let check = |id, label: &str, on: bool| Field { id: Some(id), label: label.to_string(), value: on.into(), ..Default::default() };
+    let choice = |id, label: &str, options: Vec<String>, at: Option<usize>| Field {
+        id: Some(id),
+        label: label.to_string(),
+        value: at.unwrap_or_default().into(),
+        options,
+        ..Default::default()
+    };
+    let (dir, pattern) = s.output_pattern();
+    let methods = WRITE_METHODS.iter().map(|m| m.label().to_string()).collect();
+    let mut fields = vec![
+        info(t("File:"), s.name().to_string()),
+        info(t("Type:"), s.kind().label().to_string()),
+        text("original", t("Original language:"), s.original()),
+        choice("method", t("Localized files contain:"), methods, WRITE_METHODS.iter().position(|m| *m == s.write_method())),
+        text("dir", t("Output directory:"), &dir),
+        text("pattern", t("File pattern:"), &pattern),
+        info("", t("Placeholders: <sl> language ID, <iso>, <net>, <file> file name, <body> name without extension, <ext> extension").to_string()),
+    ];
+    match s.kind() {
+        SourceKind::Properties => {
+            let labels = PropertiesEncoding::ALL.iter().map(|e| e.label().to_string()).collect();
+            fields.push(choice("encoding", t("Encoding:"), labels, PropertiesEncoding::ALL.iter().position(|e| *e == s.properties_encoding())));
+        }
+        SourceKind::Markdown => {
+            let labels = Dialect::ALL.iter().map(|d| d.label().to_string()).collect();
+            fields.push(choice("dialect", t("Markdown dialect:"), labels, Dialect::ALL.iter().position(|d| *d == s.markdown_dialect())));
+        }
+        SourceKind::Android => fields.push(info(
+            "",
+            t("Android: <parent> resource directory, <android> BCP 47 qualifier for values-b+… (pt+BR), <androidr> legacy qualifier (pt-rBR)").to_string(),
+        )),
+        SourceKind::Po => {
+            let po = s.po_options();
+            let endian = vec![t("Little endian").to_string(), t("Big endian").to_string()];
+            fields.extend([
+                check("scanComments", t("Scan comments"), po.scan_comments),
+                check("msgstrAsOriginal", t("Use msgstr value as original"), po.msgstr_as_original),
+                check("compile", t("Compile created PO files to binary MO files"), po.compile),
+                Field { needs: Some("compile"), ..check("includeEmpty", t("Include empty translations into MO files"), po.include_empty) },
+                Field { needs: Some("compile"), ..choice("bigEndian", t("Byte order of MO files:"), endian, Some(usize::from(po.big_endian))) },
+                Field {
+                    id: Some("pluralRows"),
+                    label: t("Plural forms:").to_string(),
+                    value: po.plural_rows.into(),
+                    max: Some(PoOptions::MAX_PLURAL_ROWS),
+                    ..Default::default()
+                },
+                info(
+                    "",
+                    t("Rows per plural message: 2 for Western and Asian languages, 3 for most languages, 4 for all but Arabic, 6 for Arabic.").to_string(),
+                ),
+                info("", t("Scan options take effect at the next scan.").to_string()),
+            ]);
+        }
+        SourceKind::Resx => {
+            let e = s.excluded_data();
+            fields.extend([
+                info(t("Excluded data types"), String::new()),
+                check("images", t("Pictures"), e.images),
+                check("binary", t("Binary data"), e.binary),
+                check("text", t("Text files"), e.text),
+                info("", t("Takes effect on the next scan; rows no longer scanned become unused.").to_string()),
+            ]);
+        }
+        _ => {}
+    }
+    fields
+}
+
+fn set_source_values(s: &mut Source, v: &SourceValues) -> Result<(), String> {
+    if let Some(original) = &v.original {
+        if original.trim().is_empty() {
+            return Err(t("The original language is missing.").to_string());
+        }
+        s.attrs.set("original", original.trim());
+    }
+    if let Some(m) = v.method.and_then(|i| WRITE_METHODS.get(i)) {
+        s.set_write_method(*m);
+    }
+    let (dir, pattern) = s.output_pattern();
+    let (new_dir, new_pattern) = (v.dir.as_deref().unwrap_or(&dir).trim(), v.pattern.as_deref().unwrap_or(&pattern).trim());
+    if (new_dir, new_pattern) != (dir.as_str(), pattern.as_str()) {
+        s.set_output_pattern(new_dir, new_pattern);
+    }
+    match s.kind() {
+        SourceKind::Properties => {
+            if let Some(e) = v.encoding.and_then(|i| PropertiesEncoding::ALL.get(i)) {
+                s.set_properties_encoding(*e);
+            }
+        }
+        SourceKind::Markdown => {
+            if let Some(d) = v.dialect.and_then(|i| Dialect::ALL.get(i)) {
+                s.set_markdown_dialect(*d);
+            }
+        }
+        SourceKind::Po => {
+            let old = s.po_options();
+            let new = PoOptions {
+                scan_comments: v.scan_comments.unwrap_or(old.scan_comments),
+                compile: v.compile.unwrap_or(old.compile),
+                msgstr_as_original: v.msgstr_as_original.unwrap_or(old.msgstr_as_original),
+                include_empty: v.include_empty.unwrap_or(old.include_empty),
+                big_endian: v.big_endian.map_or(old.big_endian, |i| i == 1),
+                plural_rows: v.plural_rows.unwrap_or(old.plural_rows).clamp(1, PoOptions::MAX_PLURAL_ROWS),
+            };
+            if new != old {
+                s.set_po_options(&new);
+            }
+        }
+        SourceKind::Resx => {
+            let old = s.excluded_data();
+            let new = Excluded { images: v.images.unwrap_or(old.images), binary: v.binary.unwrap_or(old.binary), text: v.text.unwrap_or(old.text) };
+            if new != old {
+                s.set_excluded_data(new);
+            }
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 /// Reads changed linked files again; returns the ones that do not exist, as messages.

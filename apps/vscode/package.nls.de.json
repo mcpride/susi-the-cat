@@ -29,5 +29,16 @@
   "status2": "Automatisch übersetzt",
   "status3": "Übersetzt",
   "status4": "Zur Prüfung",
-  "status5": "Abgeschlossen"
+  "status5": "Abgeschlossen",
+  "view.languages": "Sprachen",
+  "addSource": "Quelle hinzufügen…",
+  "sourceProperties": "Eigenschaften…",
+  "removeSource": "Quelle entfernen…",
+  "addLanguage": "Sprache hinzufügen…",
+  "removeLanguage": "Sprache entfernen…",
+  "copyIssues": "Prüfungsergebnisse kopieren",
+  "copyComments": "Kommentare kopieren",
+  "excludeIssues": "Ausschließen",
+  "excludedOriginal": "Ausgeschlossene Originalprüfungen…",
+  "excludedTranslation": "Ausgeschlossene Übersetzungsprüfungen…"
 }

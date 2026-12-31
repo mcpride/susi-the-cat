@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261103155355" version="4.0.374" date="20261230153751" scan="53" scanned="20261230153751">
+<document created="20261103155355" version="4.0.374" date="20261231112645" scan="54" scanned="20261231112645">
   <lang id="en"/>
   <lang id="de"/>
   <source class="TTsvSource" name="de-core.tsv" original="en" date="20261209213058">
@@ -1404,7 +1404,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261230143350">
+  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261231102606">
     <outputfile dir="." localized="&lt;iso&gt;-gui.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-gui.tsv" state="0" created="20261103155355">
       <row id="Information" created="20261103155355" note="Application, log" notereadonly="1">
@@ -3346,6 +3346,18 @@
       <row id="The project has changed in the meantime. Please try again." state="0" created="20261230153751" note="VS Code extension" notereadonly="1">
         <native>The project has changed in the meantime. Please try again.</native>
         <lang id="de" date="20261230153751" status="3">Das Projekt wurde inzwischen geändert. Bitte versuchen Sie es erneut.</lang>
+      </row>
+      <row id="Drag to resize, double-click for the default width" state="0" created="20261231112645" note="VS Code extension" notereadonly="1">
+        <native>Drag to resize, double-click for the default width</native>
+        <lang id="de" date="20261231112645" status="3">Ziehen ändert die Breite, Doppelklick stellt die Standardbreite her</lang>
+      </row>
+      <row id="The project already contains the language {lang}." state="0" created="20261231112645" note="VS Code extension" notereadonly="1">
+        <native>The project already contains the language {lang}.</native>
+        <lang id="de" date="20261231112645" status="3">Das Projekt enthält die Sprache {lang} bereits.</lang>
+      </row>
+      <row id="The original language is missing." state="0" created="20261231112645" note="VS Code extension" notereadonly="1">
+        <native>The original language is missing.</native>
+        <lang id="de" date="20261231112645" status="3">Die Originalsprache fehlt.</lang>
       </row>
     </node>
   </source>

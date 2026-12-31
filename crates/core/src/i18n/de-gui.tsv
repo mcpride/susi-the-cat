@@ -511,3 +511,6 @@
 	Open as text	Als Text öffnen
 	The project cannot be read.	Das Projekt kann nicht gelesen werden.
 	The project has changed in the meantime. Please try again.	Das Projekt wurde inzwischen geändert. Bitte versuchen Sie es erneut.
+	Drag to resize, double-click for the default width	Ziehen ändert die Breite, Doppelklick stellt die Standardbreite her
+	The project already contains the language {lang}.	Das Projekt enthält die Sprache {lang} bereits.
+	The original language is missing.	Die Originalsprache fehlt.

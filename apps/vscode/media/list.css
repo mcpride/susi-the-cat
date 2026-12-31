@@ -1,0 +1,5 @@
+#list { display: flex; flex-direction: column; height: 100%; }
+.row { height: 22px; line-height: 21px; }
+.error > .cell:first-child { color: var(--vscode-list-errorForeground); }
+.warning > .cell:first-child { color: var(--vscode-list-warningForeground); }
+#body:focus-within .row.selected > .cell:first-child { color: inherit; }

@@ -51,6 +51,21 @@ pub fn ui_texts() -> BTreeMap<&'static str, String> {
         ("noRows", t("No rows match the filter.")),
         ("openAsText", t("Open as text")),
         ("unreadable", t("The project cannot be read.")),
+        ("type", t("Type")),
+        ("check", t("Check")),
+        ("message", t("Message")),
+        ("error", t("Error")),
+        ("warning", t("Warning")),
+        ("resizeColumn", t("Drag to resize, double-click for the default width")),
+        ("cancel", t("Cancel")),
+        ("remove", t("Remove")),
+        ("addSource", t("Add source")),
+        ("originalLanguage", t("Original language:")),
+        ("removeSource", t("Remove source \"{name}\" with all rows and translations from the project?")),
+        ("removeLanguage", t("Remove language {lang} with all translations?")),
+        ("excludedOriginal", t("Excluded original validations")),
+        ("excludedTranslation", t("Excluded translation validations")),
+        ("noExcluded", t("No excluded validations. Exclude a finding with the context menu of the validation results.")),
     ];
     texts.into_iter().map(|(k, v)| (k, v.to_string())).collect()
 }

@@ -1,6 +1,6 @@
 // susi-core as WebAssembly: loading and the types of its JSON values (crates/wasm/src/session.rs).
 import * as vscode from "vscode";
-import { initSync, setLanguage, uiTexts, SusiProject } from "../pkg/susi_wasm.js";
+import { initSync, knownLanguages, setLanguage, uiTexts, SusiProject } from "../pkg/susi_wasm.js";
 
 export { SusiProject };
 
@@ -96,7 +96,28 @@ export type Edit =
   | { kind: "status"; rows: string[]; lang: string; status: number }
   | { kind: "copy"; rows: string[]; lang: string; from: string | null }
   | { kind: "clear"; rows: string[]; lang: string }
-  | { kind: "toggleLocked"; rows: string[] };
+  | { kind: "toggleLocked"; rows: string[] }
+  | { kind: "addLanguage"; lang: string }
+  | { kind: "removeLanguage"; lang: string }
+  | { kind: "removeSource"; source: number }
+  | { kind: "sourceProps"; source: number; values: Record<string, string | number | boolean> };
+
+/** Text, choice (index of an option), checkbox or number; without `id` only information. */
+export interface Field {
+  id: string | null;
+  label: string;
+  value: string | number | boolean | null;
+  options: string[];
+  max: number | null;
+  needs: string | null;
+}
+
+export interface SourceForm {
+  source: number;
+  revision: number;
+  title: string;
+  fields: Field[];
+}
 
 export interface LineEdit {
   start: number;
@@ -130,7 +151,22 @@ export interface Issue {
   lang: string;
   error: boolean;
   check: string;
+  source: string;
   message: string;
+  exclusion: Exclusion | null;
+}
+
+/** A check that is switched off for a row, see crates/core/src/sds.rs. */
+export interface Exclusion {
+  scope: "original" | "translation";
+  class: string;
+  context: string;
+  native: string;
+}
+
+export interface Exclusions {
+  missing: Needed[];
+  list: { check: string; exclusion: Exclusion }[];
 }
 
 export interface Validation {
@@ -167,6 +203,11 @@ export async function loadSusi(extension: vscode.Uri): Promise<Texts> {
     texts = JSON.parse(uiTexts()) as Texts;
   }
   return texts;
+}
+
+/** Ids and names of the languages to choose from. */
+export function languages(): [string, string][] {
+  return JSON.parse(knownLanguages()) as [string, string][];
 }
 
 /** Message of an exception, also of one thrown by the WebAssembly. */
