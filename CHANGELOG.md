@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.35.0](https://github.com/mcpride/susi-the-cat/compare/v0.34.1...v0.35.0) (2026-12-31)
+
+### Features
+
+* manage sources, languages and excluded validations in the VS Code extension ([2546f3e](https://github.com/mcpride/susi-the-cat/commit/2546f3ecc51b266bca7c871c6920df172712e3c6))
+* VS Code extension with translation sheet, scan, build and validation ([f5508ff](https://github.com/mcpride/susi-the-cat/commit/f5508ffe1c1207c8e2ce26dc8e3ff30806c7fbb4))
+
+### Bug Fixes
+
+* undo in the VS Code extension works after auto save ([7100433](https://github.com/mcpride/susi-the-cat/commit/71004330cc03164c1ca52f7eb8371bc752800455))
+* validation results and comments in the packaged VS Code extension ([7a13dbd](https://github.com/mcpride/susi-the-cat/commit/7a13dbd9e728d05472e7e8773a8c4078796d0660))
+
 ## [0.34.1](https://github.com/mcpride/susi-the-cat/compare/v0.34.0...v0.34.1) (2026-12-30)
 
 ### Bug Fixes
