@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.36.0](https://github.com/mcpride/susi-the-cat/compare/v0.35.0...v0.36.0) (2026-12-31)
+
+### Features
+
+* resolve merge conflicts of projects in the VS Code extension ([b80c695](https://github.com/mcpride/susi-the-cat/commit/b80c695aa8186b6ff71333810f35093e57e5a623))
+
 ## [0.35.0](https://github.com/mcpride/susi-the-cat/compare/v0.34.1...v0.35.0) (2026-12-31)
 
 ### Features
