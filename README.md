@@ -194,6 +194,8 @@ The integration tests run against synthetic fixtures that are part of the worksp
    (`susi-the-cat-x.y.z-<platform>-susi.cdx.json`, `…-susi-cli.cdx.json`). The VS Code extension
    is attached as `susi-the-cat-x.y.z.vsix`.
 4. **publish** – publishes the draft once all files are attached.
+   **VS Code Marketplace** – then publishes the attached `.vsix` in the Marketplace, if the
+   repository variable `VSCODE_MARKETPLACE` is `true` (see below).
 5. **online help** – deploys the user guide of the release to GitHub Pages
    (`https://mcpride.github.io/susi-the-cat/`). Requires *Settings › Pages › Source: GitHub
    Actions* once.
@@ -212,6 +214,14 @@ Notes:
   Rust executables and lists the whole workspace, npm tooling included, when scanning the sources.)
 - The tag of the last release must exist (initially `v0.2.0`); without any `v*` tag semantic-release
   would start with 1.0.0.
+- **VS Code Marketplace**: the job uses [trusted publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
+  instead of a token. Once: create the publisher `mcpride` in the
+  [Marketplace management](https://marketplace.visualstudio.com/manage), upload the `.vsix` of a
+  release there by hand, add a policy under *Trusted Publishing* (owner `mcpride`, repository
+  `susi-the-cat`, workflow `ci.yml`, no environment) and set the repository variable
+  `VSCODE_MARKETPLACE` to `true` (*Settings › Secrets and variables › Actions › Variables*). If the
+  job fails, the release is still complete; correct the cause and re-run the failed job. The
+  images of the store page are in `apps/vscode/images/` and are loaded from `main`.
 - If `main` is a protected branch, the GitHub Actions bot must be allowed to push the release commit.
 - The Linux and macOS builds are unsigned plain executables (no installer, no `.app` bundle). On macOS
   remove the quarantine flag after download: `xattr -d com.apple.quarantine susi susi-cli`.

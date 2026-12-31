@@ -7,8 +7,10 @@ name: CI
 # the last `v*` tag, updates CHANGELOG.md, Cargo.toml and Cargo.lock, commits and tags the release
 # and creates a draft GitHub release. The build jobs compile the tagged commit on every platform
 # and attach the archives (with the user guide of the version) and a CycloneDX SBOM per
-# application, and the extension job attaches the VS Code extension; the publish job publishes the release once all of them are attached, and the last
-# job deploys the user guide of the release as online help to GitHub Pages.
+# application, and the extension job attaches the VS Code extension; the publish job publishes the
+# release once all of them are attached. After that the marketplace job publishes the extension in
+# the VS Code Marketplace (only if it is switched on, see there), and the pages job deploys the
+# user guide of the release as online help to GitHub Pages.
 on:
   push:
     branches: [main]
@@ -237,6 +239,45 @@ jobs:
       - run: gh release edit "v${{ needs.release.outputs.version }}" --draft=false --latest --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # Publishes the .vsix of the release in the VS Code Marketplace with trusted publishing: no token,
+  # the Marketplace trusts this workflow. Requires a policy of the publisher `mcpride` (owner mcpride,
+  # repository susi-the-cat, workflow ci.yml, no environment) and the repository variable
+  # VSCODE_MARKETPLACE = true (Settings › Secrets and variables › Actions › Variables).
+  # Without the variable the job is skipped. No other job needs this one, so the release and the
+  # online help do not depend on the Marketplace.
+  marketplace:
+    name: VS Code Marketplace
+    needs: [release, publish]
+    if: vars.VSCODE_MARKETPLACE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # download the release asset
+      id-token: write # proves to the Marketplace which workflow this is
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: v${{ needs.release.outputs.version }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Only vsce is needed. No install scripts of dependencies in a job that may publish.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: apps/vscode
+      - name: Download the extension of the release
+        working-directory: apps/vscode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v${VERSION}" --pattern "susi-the-cat-${VERSION}.vsix*" --repo "$GITHUB_REPOSITORY"
+          sha256sum --check "susi-the-cat-${VERSION}.vsix.sha256"
+      # A re-run after a success does nothing (--skip-duplicate).
+      - run: npx --no-install vsce publish --oidc --skip-duplicate --packagePath "susi-the-cat-${VERSION}.vsix"
+        working-directory: apps/vscode
 
   # Online help of the latest release on GitHub Pages (https://mcpride.github.io/susi-the-cat/).
   # Requires Settings › Pages › Source: GitHub Actions.

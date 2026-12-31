@@ -5,6 +5,8 @@ Sisulizer 4 (`.slp`) in a translation sheet: translate, scan the sources, build 
 and validate the translations. The extension runs in VS Code on the desktop and in the browser,
 without any other program. The user interface is in English and German.
 
+![Translation sheet with the side bar and the panel Susi Text](https://raw.githubusercontent.com/mcpride/susi-the-cat/main/apps/vscode/images/sheet.png)
+
 ## Translating
 
 Open an `.slp` file. The language and the search are above the sheet.
@@ -53,6 +55,8 @@ or, for texts, write your own. There is a suggestion if there is a reason for on
 - A translation that was made for the original text that is kept. If only the other one is left, it
   is marked *For review*.
 
+![Conflicts of a project with the current and the incoming version](https://raw.githubusercontent.com/mcpride/susi-the-cat/main/apps/vscode/images/merge.png)
+
 *Apply merge* is available when everything without a suggestion is decided. It is one undo step.
 Check the result, then *Save and stage* marks the file as resolved in git.
 
@@ -76,11 +80,11 @@ reported as missing.
 
 ## Not included
 
-Translation memory, machine translation, git workflow, screenshots, export and import, and
-adding languages or sources. Use the desktop application or `susi-cli` for them.
+Creating projects, translation memory, machine translation, git workflow, screenshots, and export
+and import. Use the desktop application or `susi-cli` for them.
 
 ## Installation
 
-Download `susi-the-cat-<version>.vsix` from the
-[releases](https://github.com/mcpride/susi-the-cat/releases) and run *Extensions: Install from
-VSIX...* in VS Code.
+Search for **Susi the CAT** in the Extensions view of VS Code. Without the Marketplace, download
+`susi-the-cat-<version>.vsix` from the [releases](https://github.com/mcpride/susi-the-cat/releases)
+and run *Extensions: Install from VSIX...*.
