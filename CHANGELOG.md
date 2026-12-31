@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.36.1](https://github.com/mcpride/susi-the-cat/compare/v0.36.0...v0.36.1) (2026-12-31)
+
+### Bug Fixes
+
+* README of the VS Code extension for the Marketplace ([b3533c3](https://github.com/mcpride/susi-the-cat/commit/b3533c36ff3e7d0bf787f79dad89b0b3b4d5e35c))
+
 ## [0.36.0](https://github.com/mcpride/susi-the-cat/compare/v0.35.0...v0.36.0) (2026-12-31)
 
 ### Features
