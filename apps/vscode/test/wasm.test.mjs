@@ -5,7 +5,8 @@ import { readdir, readFile } from "node:fs/promises";
 import { before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { listFiles } from "@vscode/vsce";
-import { initSync, setLanguage, SusiProject, uiTexts } from "../pkg/susi_wasm.js";
+import { initSync, setLanguage, SusiMerge, SusiProject, uiTexts } from "../pkg/susi_wasm.js";
+import { versions } from "./workspace.mjs";
 
 const demo = new URL("../../../testdata/projects/demo-ui/susi/demo.slp", import.meta.url);
 let text;
@@ -53,6 +54,25 @@ test("asks for files and builds", () => {
 
 test("refuses other files", () => {
   assert.throws(() => new SusiProject("/a.slp", "<<<<<<< HEAD"), Error);
+});
+
+test("merges versions and applies the decisions", () => {
+  const { base, ours, theirs } = versions(text);
+  const m = new SusiMerge("/demo/susi/demo.slp", "", ours, theirs, base);
+  const { conflicts, open } = JSON.parse(m.view());
+  assert.equal(conflicts.length, 3);
+  assert.equal(open, 2);
+  assert.throws(() => m.choose(conflicts[0].id, '{"side":"nobody"}'), Error);
+  m.chooseAll('"ours"');
+  assert.equal(JSON.parse(m.view()).open, 0);
+  m.choose(conflicts[0].id, '{"text":"Eigener <Text>"}');
+  const edit = JSON.parse(m.result(ours));
+  const lines = ours.split("\r\n");
+  lines.splice(edit.start, edit.end - edit.start, ...edit.text.split("\n").slice(0, -1));
+  const merged = lines.join("\n");
+  assert.ok(merged.includes("Eigener &lt;Text") && merged.includes("Version actuelle"));
+  assert.ok(merged.includes("Nur aktuell") && merged.includes("Nur eingehend"));
+  assert.throws(() => new SusiMerge("/a.slp", "no conflict"), Error);
 });
 
 test("everything built is in the package", async () => {

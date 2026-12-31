@@ -34,8 +34,32 @@ the default width.
 - **Panel "Susi Results":** validation results, comments and statistics. A click shows the row.
   `Ctrl+C` or the button at the top copies the selected entries, without a selection all of them.
 
-*Reopen as text* in the menu of the editor shows the XML of the project, for example to resolve a
-merge conflict.
+*Reopen as text* in the menu of the editor shows the XML of the project.
+
+## Merge conflicts
+
+If git reports a conflict in an `.slp` file, open the file in the sheet. From the text editor, the
+merge button at the top right or *Susi: Resolve merge conflicts* does this. Instead of the
+translations you see the conflicts.
+
+The projects are merged by languages, sources, rows and translations, not by lines. What only one
+side has changed is already taken over, and dates and counters are no conflicts. For the rest you choose
+the **current** version (your branch; in a rebase, the branch you rebase onto), the **incoming** one
+or, for texts, write your own. There is a suggestion if there is a reason for one:
+
+- The newer translation, by the dates in the project. They are in the local time of the computer
+  that wrote them, so changes from different time zones can be in the wrong order.
+- The original text and the rows that are in the source file (only in a trusted workspace).
+- A translation that was made for the original text that is kept. If only the other one is left, it
+  is marked *For review*.
+
+*Apply merge* is available when everything without a suggestion is decided. It is one undo step.
+Check the result, then *Save and stage* marks the file as resolved in git.
+
+The versions come from git. In the browser they come from the conflict markers in the file; then,
+without `git config merge.conflictStyle diff3`, the common version is unknown and more has to be
+decided. Conflicts that you have already resolved by hand in the text are merged again from the
+versions of git.
 
 ## Scan, build and validate
 

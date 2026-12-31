@@ -1,5 +1,5 @@
 // Messages between the extension and its webviews.
-import type { Detail, Edit, Info, Row, Sort, SourceForm, Texts, ViewInfo } from "./susi";
+import type { Choice, Detail, Edit, Info, MergeView, Row, Side, Sort, SourceForm, Texts, ViewInfo } from "./susi";
 
 export interface SheetState {
   info: Info;
@@ -15,6 +15,8 @@ export type ToSheet =
   /** `index`: position of the current row in the view. */
   | { type: "selection"; row?: string; rows: string[]; index?: number }
   | { type: "error"; message: string }
+  /** The project has merge conflicts, shown instead of the sheet. */
+  | { type: "merge"; view: MergeView }
   /** Opens the dialog with the properties of a source. */
   | { type: "sourceForm"; form: SourceForm }
   /** Opens the current cell for editing. */
@@ -33,6 +35,11 @@ export type FromSheet =
   | { type: "clear" }
   | { type: "undo"; redo: boolean }
   | { type: "resetFilter" }
+  /** Decides on a conflict; `null`: takes the decision back. */
+  | { type: "mergeChoose"; id: string; choice: Choice | null }
+  /** One side for all conflicts; `null`: the suggestions. */
+  | { type: "mergeAll"; side: Side | null }
+  | { type: "mergeApply" }
   | { type: "openAsText" };
 
 export type ToText =

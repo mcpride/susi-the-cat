@@ -13,5 +13,9 @@
   "Add language": "Sprache hinzufügen",
   "Choose the validations to switch on again": "Prüfungen auswählen, die wieder eingeschaltet werden sollen",
   "Name or ID of the language, for example pt-BR": "Name oder ID der Sprache, zum Beispiel pt-BR",
-  "Other language": "Andere Sprache"
+  "Other language": "Andere Sprache",
+  "The merge conflicts are resolved. Check the project and save it.": "Die Merge-Konflikte sind aufgelöst. Prüfen Sie das Projekt und speichern Sie es.",
+  "Save and stage": "Speichern und stagen",
+  "The project still has merge conflicts.": "Das Projekt hat noch Merge-Konflikte.",
+  "The project cannot be saved.": "Das Projekt kann nicht gespeichert werden."
 }

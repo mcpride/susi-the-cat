@@ -3,6 +3,7 @@ import type { FromSheet, SheetState, ToSheet } from "../protocol";
 import type { Row, Sort, Texts } from "../susi";
 import { Columns } from "./columns";
 import { el, keepUndoInFields, vscodeApi } from "./common";
+import { MergePage } from "./merge";
 import { showSourceForm } from "./sourceForm";
 
 const ROW_HEIGHT = 24;
@@ -43,7 +44,8 @@ body.setAttribute("role", "grid");
 body.setAttribute("aria-multiselectable", "true");
 const sheet = el("main", { id: "sheet" }, toolbar, header, body);
 const problem = el("div", { id: "problem", hidden: true });
-document.body.append(sheet, problem);
+const mergePage = new MergePage(text, post);
+document.body.append(sheet, problem, mergePage.element);
 const columns = new Columns(
   header,
   body,
@@ -381,6 +383,7 @@ function showState(next: SheetState, keepScroll: boolean): void {
   state = next;
   sheet.hidden = false;
   problem.hidden = true;
+  mergePage.hide();
   if (editing && (editing.revision !== next.info.revision || editing.lang !== next.view.lang)) {
     // The row may be another one now; the typed text would go into the wrong cell.
     editing = undefined;
@@ -409,6 +412,7 @@ function showProblem(message: string): void {
   editing = undefined;
   sheet.hidden = true;
   problem.hidden = false;
+  mergePage.hide();
   const open = el("button", { type: "button", textContent: text("openAsText") });
   open.addEventListener("click", () => post({ type: "openAsText" }));
   problem.replaceChildren(el("h2", { textContent: text("unreadable") }), el("p", { textContent: message }), open);
@@ -456,6 +460,13 @@ window.addEventListener("message", (e: MessageEvent<ToSheet>) => {
     }
     case "error":
       showProblem(m.message);
+      break;
+    case "merge":
+      state = undefined;
+      editing = undefined;
+      sheet.hidden = true;
+      problem.hidden = true;
+      mergePage.show(m.view);
       break;
     case "sourceForm":
       showSourceForm(m.form, text, post);

@@ -27,6 +27,8 @@ write method	All	Alle
 	{files} scanned: {rows} rows, {new} new, {changed} changed, {unused} unused, {errors} errors	{files} gescannt: {rows} Zeilen, {new} neu, {changed} geändert, {unused} unbenutzt, {errors} Fehler
 	{files} written, {unchanged} unchanged, {errors} errors	{files} erstellt, {unchanged} unverändert, {errors} Fehler
 	invalid wildcard '{file}': {error}	Ungültiger Platzhalter '{file}': {error}
+@plural	{n} changed translation|{n} changed translations	{n} geänderte Übersetzung|{n} geänderte Übersetzungen
+	{file} has merge conflicts itself. Resolve them first to compare the original texts with it.	{file} hat selbst Merge-Konflikte. Lösen Sie diese zuerst auf, um die Originaltexte damit zu vergleichen.
 	source type not supported by susi	Quelltyp wird von susi nicht unterstützt
 	{file}: only .json, .resx, .resw, .po, .pot, .tsv, .properties, .xml, .arb, .ts, .md and .adoc are supported	{file}: Nur .json, .resx, .resw, .po, .pot, .tsv, .properties, .xml, .arb, .ts, .md und .adoc werden unterstützt
 @plural	{n} translation imported|{n} translations imported	{n} Übersetzung übernommen|{n} Übersetzungen übernommen

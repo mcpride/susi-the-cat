@@ -1,8 +1,8 @@
 // susi-core as WebAssembly: loading and the types of its JSON values (crates/wasm/src/session.rs).
 import * as vscode from "vscode";
-import { initSync, knownLanguages, setLanguage, uiTexts, SusiProject } from "../pkg/susi_wasm.js";
+import { initSync, knownLanguages, setLanguage, SusiMerge, uiTexts, SusiProject } from "../pkg/susi_wasm.js";
 
-export { SusiProject };
+export { SusiMerge, SusiProject };
 
 export interface NodeRef {
   source: number;
@@ -185,6 +185,48 @@ export interface Comment {
   context: string;
   original: string;
   comment: string;
+}
+
+/** Side of a merge in the words of git: ours is the checked out branch. */
+export type Side = "ours" | "theirs";
+
+export type Choice = { side: Side } | { text: string };
+
+export interface Version {
+  text: string;
+  status: string | null;
+  date: string;
+}
+
+export interface Conflict {
+  id: string;
+  title: string;
+  place: string;
+  original: string | null;
+  /** `null`: does not exist in this version. */
+  base: Version | null;
+  ours: Version | null;
+  theirs: Version | null;
+  suggested: Side;
+  /** Why it is suggested, empty without a reason. */
+  reason: string;
+  choice: Choice | null;
+  /** Nobody has decided, and there is no reason for the suggestion. */
+  open: boolean;
+  editable: boolean;
+}
+
+export interface MergeView {
+  labels: [string, string];
+  summary: string;
+  notes: string[];
+  open: number;
+  conflicts: Conflict[];
+}
+
+export interface SourceCheck {
+  missing: Needed[];
+  errors: string[];
 }
 
 export type Texts = Record<string, string>;

@@ -514,3 +514,32 @@
 	Drag to resize, double-click for the default width	Ziehen ändert die Breite, Doppelklick stellt die Standardbreite her
 	The project already contains the language {lang}.	Das Projekt enthält die Sprache {lang} bereits.
 	The original language is missing.	Die Originalsprache fehlt.
+	Merge conflicts	Merge-Konflikte
+	Changes of only one side are already taken over. Choose a version where both sides have changed the same.	Änderungen nur einer Seite sind bereits übernommen. Wählen Sie eine Fassung, wo beide Seiten dasselbe geändert haben.
+	Both sides can be merged without a conflict.	Beide Seiten lassen sich ohne Konflikt zusammenführen.
+	Apply merge	Zusammenführung übernehmen
+	Still to decide: {n}	Noch zu entscheiden: {n}
+	Current for all	Überall Aktuell
+	Incoming for all	Überall Eingehend
+	Use suggestions	Vorschläge verwenden
+	Current	Aktuell
+	Incoming	Eingehend
+	Common version	Gemeinsame Fassung
+	Own text	Eigener Text
+	Suggested	Vorschlag
+	not present	nicht vorhanden
+	empty	leer
+@plural	{n} conflict|{n} conflicts	{n} Konflikt|{n} Konflikte
+@plural	{n} change taken over automatically|{n} changes taken over automatically	{n} Änderung automatisch übernommen|{n} Änderungen automatisch übernommen
+	The common version of both sides is unknown. Everything that only one side has is kept.	Die gemeinsame Fassung beider Seiten ist unbekannt. Alles, was nur eine Seite hat, bleibt erhalten.
+	The project has no merge conflicts.	Das Projekt hat keine Merge-Konflikte.
+	Row changed and removed	Zeile geändert und entfernt
+	Group of rows changed and removed	Zeilengruppe geändert und entfernt
+	Source changed and removed	Quelle geändert und entfernt
+	Language changed and removed	Sprache geändert und entfernt
+	Property	Eigenschaft
+	newer	neuer
+	made for the original text that is kept	gehört zum Originaltext, der bleibt
+	matches the source file	entspricht der Quelldatei
+	nothing is lost	nichts geht verloren
+	higher status	höherer Status

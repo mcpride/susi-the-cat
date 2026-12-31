@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261103155355" version="4.0.374" date="20261231112645" scan="54" scanned="20261231112645">
+<document created="20261103155355" version="4.0.374" date="20261231134205" scan="55" scanned="20261231134205">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261209213058">
+  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261231123854">
     <outputfile dir="." localized="&lt;iso&gt;-core.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-core.tsv" state="0" created="20261103155355">
       <row id="Not translated" created="20261103155355" note="Status" notereadonly="1">
@@ -88,6 +88,14 @@
       <row id="invalid wildcard '{file}': {error}" created="20261103155355" note="Scan / build / translation memory" notereadonly="1">
         <native>invalid wildcard '{file}': {error}</native>
         <lang id="de" date="20261103155355" status="3">Ungültiger Platzhalter '{file}': {error}</lang>
+      </row>
+      <row id="@plural|{n} changed translation|{n} changed translations" state="0" created="20261231134205" note="Scan / build / translation memory#lContext: @plural" notereadonly="1">
+        <native>{n} changed translation|{n} changed translations</native>
+        <lang id="de" date="20261231134205" status="3">{n} geänderte Übersetzung|{n} geänderte Übersetzungen</lang>
+      </row>
+      <row id="{file} has merge conflicts itself. Resolve them first to compare the original texts with it." state="0" created="20261231134205" note="Scan / build / translation memory" notereadonly="1">
+        <native>{file} has merge conflicts itself. Resolve them first to compare the original texts with it.</native>
+        <lang id="de" date="20261231134205" status="3">{file} hat selbst Merge-Konflikte. Lösen Sie diese zuerst auf, um die Originaltexte damit zu vergleichen.</lang>
       </row>
       <row id="source type not supported by susi" created="20261103155355" note="Scan / build / translation memory" notereadonly="1">
         <native>source type not supported by susi</native>
@@ -1404,7 +1412,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261231102606">
+  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261231123854">
     <outputfile dir="." localized="&lt;iso&gt;-gui.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-gui.tsv" state="0" created="20261103155355">
       <row id="Information" created="20261103155355" note="Application, log" notereadonly="1">
@@ -3358,6 +3366,122 @@
       <row id="The original language is missing." state="0" created="20261231112645" note="VS Code extension" notereadonly="1">
         <native>The original language is missing.</native>
         <lang id="de" date="20261231112645" status="3">Die Originalsprache fehlt.</lang>
+      </row>
+      <row id="Merge conflicts" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Merge conflicts</native>
+        <lang id="de" date="20261231134205" status="3">Merge-Konflikte</lang>
+      </row>
+      <row id="Changes of only one side are already taken over. Choose a version where both sides have changed the same." state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Changes of only one side are already taken over. Choose a version where both sides have changed the same.</native>
+        <lang id="de" date="20261231134205" status="3">Änderungen nur einer Seite sind bereits übernommen. Wählen Sie eine Fassung, wo beide Seiten dasselbe geändert haben.</lang>
+      </row>
+      <row id="Both sides can be merged without a conflict." state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Both sides can be merged without a conflict.</native>
+        <lang id="de" date="20261231134205" status="3">Beide Seiten lassen sich ohne Konflikt zusammenführen.</lang>
+      </row>
+      <row id="Apply merge" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Apply merge</native>
+        <lang id="de" date="20261231134205" status="3">Zusammenführung übernehmen</lang>
+      </row>
+      <row id="Still to decide: {n}" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Still to decide: {n}</native>
+        <lang id="de" date="20261231134205" status="3">Noch zu entscheiden: {n}</lang>
+      </row>
+      <row id="Current for all" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Current for all</native>
+        <lang id="de" date="20261231134205" status="3">Überall Aktuell</lang>
+      </row>
+      <row id="Incoming for all" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Incoming for all</native>
+        <lang id="de" date="20261231134205" status="3">Überall Eingehend</lang>
+      </row>
+      <row id="Use suggestions" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Use suggestions</native>
+        <lang id="de" date="20261231134205" status="3">Vorschläge verwenden</lang>
+      </row>
+      <row id="Current" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Current</native>
+        <lang id="de" date="20261231134205" status="3">Aktuell</lang>
+      </row>
+      <row id="Incoming" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Incoming</native>
+        <lang id="de" date="20261231134205" status="3">Eingehend</lang>
+      </row>
+      <row id="Common version" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Common version</native>
+        <lang id="de" date="20261231134205" status="3">Gemeinsame Fassung</lang>
+      </row>
+      <row id="Own text" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Own text</native>
+        <lang id="de" date="20261231134205" status="3">Eigener Text</lang>
+      </row>
+      <row id="Suggested" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Suggested</native>
+        <lang id="de" date="20261231134205" status="3">Vorschlag</lang>
+      </row>
+      <row id="not present" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>not present</native>
+        <lang id="de" date="20261231134205" status="3">nicht vorhanden</lang>
+      </row>
+      <row id="empty" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>empty</native>
+        <lang id="de" date="20261231134205" status="3">leer</lang>
+      </row>
+      <row id="@plural|{n} conflict|{n} conflicts" state="0" created="20261231134205" note="VS Code extension#lContext: @plural" notereadonly="1">
+        <native>{n} conflict|{n} conflicts</native>
+        <lang id="de" date="20261231134205" status="3">{n} Konflikt|{n} Konflikte</lang>
+      </row>
+      <row id="@plural|{n} change taken over automatically|{n} changes taken over automatically" state="0" created="20261231134205" note="VS Code extension#lContext: @plural" notereadonly="1">
+        <native>{n} change taken over automatically|{n} changes taken over automatically</native>
+        <lang id="de" date="20261231134205" status="3">{n} Änderung automatisch übernommen|{n} Änderungen automatisch übernommen</lang>
+      </row>
+      <row id="The common version of both sides is unknown. Everything that only one side has is kept." state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>The common version of both sides is unknown. Everything that only one side has is kept.</native>
+        <lang id="de" date="20261231134205" status="3">Die gemeinsame Fassung beider Seiten ist unbekannt. Alles, was nur eine Seite hat, bleibt erhalten.</lang>
+      </row>
+      <row id="The project has no merge conflicts." state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>The project has no merge conflicts.</native>
+        <lang id="de" date="20261231134205" status="3">Das Projekt hat keine Merge-Konflikte.</lang>
+      </row>
+      <row id="Row changed and removed" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Row changed and removed</native>
+        <lang id="de" date="20261231134205" status="3">Zeile geändert und entfernt</lang>
+      </row>
+      <row id="Group of rows changed and removed" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Group of rows changed and removed</native>
+        <lang id="de" date="20261231134205" status="3">Zeilengruppe geändert und entfernt</lang>
+      </row>
+      <row id="Source changed and removed" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Source changed and removed</native>
+        <lang id="de" date="20261231134205" status="3">Quelle geändert und entfernt</lang>
+      </row>
+      <row id="Language changed and removed" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Language changed and removed</native>
+        <lang id="de" date="20261231134205" status="3">Sprache geändert und entfernt</lang>
+      </row>
+      <row id="Property" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>Property</native>
+        <lang id="de" date="20261231134205" status="3">Eigenschaft</lang>
+      </row>
+      <row id="newer" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>newer</native>
+        <lang id="de" date="20261231134205" status="3">neuer</lang>
+      </row>
+      <row id="made for the original text that is kept" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>made for the original text that is kept</native>
+        <lang id="de" date="20261231134205" status="3">gehört zum Originaltext, der bleibt</lang>
+      </row>
+      <row id="matches the source file" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>matches the source file</native>
+        <lang id="de" date="20261231134205" status="3">entspricht der Quelldatei</lang>
+      </row>
+      <row id="nothing is lost" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>nothing is lost</native>
+        <lang id="de" date="20261231134205" status="3">nichts geht verloren</lang>
+      </row>
+      <row id="higher status" state="0" created="20261231134205" note="VS Code extension" notereadonly="1">
+        <native>higher status</native>
+        <lang id="de" date="20261231134205" status="3">höherer Status</lang>
       </row>
     </node>
   </source>

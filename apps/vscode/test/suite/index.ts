@@ -3,6 +3,7 @@
 import * as vscode from "vscode";
 import type { Api } from "../../src/extension";
 import type { Model } from "../../src/model";
+import { hasMarkers, stageResolved } from "../../src/merge";
 import type { Row } from "../../src/susi";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -264,6 +265,71 @@ export async function run(): Promise<void> {
       },
     ],
   ];
+
+  /** Opens a project with merge conflicts: the three of `versions` in test/workspace.mjs. */
+  const openConflicts = async (file: vscode.Uri) => {
+    await vscode.commands.executeCommand("susi.resolveConflicts", file);
+    await until(() => current.model?.document.uri.toString() === file.toString(), "the project with conflicts does not open");
+    const merged = current.model as Model;
+    // Once the sources are compared, only the translations with the same date are undecided.
+    await until(() => merged.merging?.view.open === 1, `conflicts: ${JSON.stringify(merged.merging?.view)} ${merged.error}`);
+    return merged;
+  };
+  const view = (m: Model) => {
+    assert(m.merging, "no conflicts");
+    return m.merging.view;
+  };
+
+  tests.push([
+    "merge conflicts are resolved in one undo step",
+    async () => {
+      const m = await openConflicts(vscode.Uri.joinPath(folder, "susi", "conflict.slp"));
+      const before = m.document.getText();
+      equal(view(m).labels.join(), "HEAD,feature", "names of the sides");
+      equal(view(m).conflicts.length, 3, "conflicts");
+      equal(await m.applyMerge(), false, "applied with an undecided conflict");
+      const open = view(m).conflicts.find((c) => c.open);
+      assert(open, "no undecided conflict");
+      await m.chooseVersion(open.id, { text: "Eigener Text" });
+      equal(view(m).open, 0, "undecided conflicts");
+      equal(await m.applyMerge(), true, "applied");
+      const text = m.document.getText();
+      assert(m.error === undefined && !m.merging, "still in conflict");
+      for (const part of ["Eigener Text", "Eingehende Fassung", "[Aporib husud]", "Nur aktuell", "Nur eingehend"]) {
+        assert(text.includes(part), `not in the merged project: ${part}`);
+      }
+      await vscode.commands.executeCommand("undo");
+      await until(() => m.document.getText() === before && m.merging !== undefined, "undo of the merge");
+      await vscode.commands.executeCommand("redo");
+      await until(() => m.document.getText() === text && m.error === undefined, "redo of the merge");
+      await m.document.save();
+    },
+  ]);
+  const inGit = vscode.Uri.joinPath(folder, "merge", "susi", "demo.slp");
+  const hasGit = await vscode.workspace.fs.stat(inGit).then(
+    () => true,
+    () => false,
+  );
+  if (hasGit) {
+    tests.push([
+      "a merge of git is resolved and staged",
+      async () => {
+        const git = (await vscode.extensions.getExtension("vscode.git")?.activate())?.getAPI(1);
+        const conflicts = () => git?.getRepository(inGit)?.state.mergeChanges.length as number | undefined;
+        await until(() => conflicts() === 1, "git does not report the conflict");
+        const m = await openConflicts(inGit);
+        equal(view(m).notes.length, 0, `notes ${view(m).notes.join()}`);
+        equal(view(m).conflicts.length, 3, "conflicts");
+        await m.chooseAllVersions("theirs");
+        equal(await m.applyMerge(), true, "applied");
+        assert(!hasMarkers(m.document.getText()), "conflict markers");
+        assert(m.document.getText().includes("Version entrante"), "not the incoming version");
+        await stageResolved(m.document);
+        assert(!m.document.isDirty, "not saved");
+        await until(() => conflicts() === 0, "not staged");
+      },
+    ]);
+  }
 
   const failed: string[] = [];
   for (const [name, test] of tests) {

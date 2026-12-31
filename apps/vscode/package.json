@@ -71,6 +71,7 @@
       { "command": "susi.excludedTranslation", "category": "Susi", "title": "%excludedTranslation%", "enablement": "susi.active" },
       { "command": "susi.resetFilter", "category": "Susi", "title": "%resetFilter%", "icon": "$(clear-all)", "enablement": "susi.active" },
       { "command": "susi.openAsText", "category": "Susi", "title": "%openAsText%", "icon": "$(code)", "enablement": "susi.active" },
+      { "command": "susi.resolveConflicts", "category": "Susi", "title": "%resolveConflicts%", "icon": "$(git-merge)" },
       { "command": "susi.copyOriginal", "category": "Susi", "title": "%copyOriginal%", "enablement": "susi.active" },
       { "command": "susi.clearTranslation", "category": "Susi", "title": "%clearTranslation%", "enablement": "susi.active" },
       { "command": "susi.toggleLocked", "category": "Susi", "title": "%toggleLocked%", "enablement": "susi.active" },
@@ -84,6 +85,7 @@
     "submenus": [{ "id": "susi.status", "label": "%status%" }],
     "menus": {
       "editor/title": [
+        { "command": "susi.resolveConflicts", "when": "resourceExtname == .slp && resource in git.mergeChanges && !activeCustomEditorId", "group": "navigation@1" },
         { "command": "susi.scan", "when": "activeCustomEditorId == 'susi.sheet'", "group": "navigation@1" },
         { "command": "susi.build", "when": "activeCustomEditorId == 'susi.sheet'", "group": "navigation@2" },
         { "command": "susi.validate", "when": "activeCustomEditorId == 'susi.sheet'", "group": "navigation@3" },
