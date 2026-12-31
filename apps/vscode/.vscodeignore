@@ -1,5 +1,6 @@
 **
 !dist/extension.js
+!dist/list.js
 !dist/sheet.js
 !dist/text.js
 !dist/susi.wasm

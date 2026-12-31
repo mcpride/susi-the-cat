@@ -1,8 +1,10 @@
 // The WebAssembly in Node: loading, local time and values that cross the border to JavaScript.
 // The logic itself is tested in crates/wasm/tests.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { listFiles } from "@vscode/vsce";
 import { initSync, setLanguage, SusiProject, uiTexts } from "../pkg/susi_wasm.js";
 
 const demo = new URL("../../../testdata/projects/demo-ui/susi/demo.slp", import.meta.url);
@@ -51,4 +53,12 @@ test("asks for files and builds", () => {
 
 test("refuses other files", () => {
   assert.throws(() => new SusiProject("/a.slp", "<<<<<<< HEAD"), Error);
+});
+
+test("everything built is in the package", async () => {
+  const cwd = fileURLToPath(new URL("..", import.meta.url));
+  const packed = await listFiles({ cwd, dependencies: false });
+  const built = (await readdir(new URL("../dist", import.meta.url))).filter((f) => f !== "test-suite.js");
+  assert.deepEqual(built.filter((f) => !packed.includes(`dist/${f}`)), []);
+  assert.ok(!packed.includes("dist/test-suite.js"));
 });

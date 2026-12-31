@@ -1,5 +1,6 @@
 // The webviews as a user sees them: VS Code for the Web in Chromium, driven by Playwright.
-// `node test/ui.mjs [folder]` writes screenshots to the folder.
+// `node test/ui.mjs [folder]` writes screenshots to the folder. `SUSI_EXTENSION`: folder of an
+// unpacked .vsix (`extension/`) to test instead of this one.
 import assert from "node:assert/strict";
 import { rm } from "node:fs/promises";
 import path from "node:path";
@@ -14,7 +15,7 @@ const server = await open({
   browserType: "none",
   quality: "stable",
   port,
-  extensionDevelopmentPath: extensionPath,
+  extensionDevelopmentPath: process.env.SUSI_EXTENSION ?? extensionPath,
   folderPath: project,
   testRunnerDataDir: path.join(extensionPath, ".vscode-test-web"),
 });
@@ -193,7 +194,7 @@ const steps = {
   },
   async "results are a table to copy and exclude from"() {
     await command("Susi: Validate (including");
-    const list = await frameWith("#list .row");
+    const list = await frameWith("body:has(#header .cell:nth-child(5)) #list .row"); // Not the comments, they have 3 columns.
     const rows = list.locator(".row");
     assert.equal(await list.locator("#header .cell").count(), 5);
     const first = await rows.first().locator(".cell").allTextContents();
