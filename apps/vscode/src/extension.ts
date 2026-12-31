@@ -250,6 +250,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
       }
       await textView.focus();
     }),
+    // git opens a file in conflict as text, whatever the editor of its type is.
+    vscode.commands.registerCommand("susi.resolveConflicts", async (uri?: vscode.Uri) => {
+      const file = uri ?? vscode.window.activeTextEditor?.document.uri ?? current.model?.document.uri;
+      if (!file?.path.toLowerCase().endsWith(".slp")) {
+        void vscode.window.showInformationMessage(l10n.t("Open a translation project (.slp) first."));
+        return;
+      }
+      await vscode.commands.executeCommand("vscode.openWith", file, SheetEditorProvider.viewType);
+    }),
     editRows("susi.copyOriginal", (rows, lang) => ({ kind: "copy", rows, lang, from: null })),
     editRows("susi.clearTranslation", (rows, lang) => ({ kind: "clear", rows, lang })),
     editRows("susi.toggleLocked", (rows) => ({ kind: "toggleLocked", rows })),

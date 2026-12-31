@@ -13,6 +13,7 @@ pub mod i18n;
 pub mod icu;
 pub mod keys;
 pub mod lang;
+pub mod merge;
 pub mod model;
 pub mod ops;
 pub mod pseudo;

@@ -190,6 +190,7 @@ flowchart TB
 | `xml`       | Small DOM on top of `quick-xml` that keeps attribute order, unknown elements and whitespace       |
 | `status`    | `TranslationStatus` (Not translated … Complete) and `RowStatus` (New, Changed, Unused, In use) with their `.slp` encodings |
 | `ops`       | `add_source`, `scan_source`/`scan_project`, `merge_rows`, `build_project`, output path resolution; cell commands for many rows: `copy_cells` (from the original or another language, with `copy_targets` as dry run) and `clear_translations` |
+| `merge`     | Three-way merge of two versions of a project by languages, sources, rows and cells: conflicts with a suggestion and its reason, `check_sources` (which original is in the source file), `split_conflicts` (versions from git's conflict markers) |
 | `formats::*`| One module per source type with `scan`, `build` and (where applicable) `translations` to import existing localized files; `formats::doc` is the format-neutral part of the document formats (Markdown, AsciiDoc, see [3.3](#33-file-formats-and-the-scanbuild-pipeline)) |
 | `tm`        | TMX 1.4 translation memory: exact and fuzzy lookup, `translate_project`, `save_to_tm`             |
 | `exchange`  | Export/import of a project table to Excel, delimited text, XLIFF 1.2 and TMX, including the screenshots of the exported rows; an export writes the columns of a table in the order asked for (`ExportOptions::column_order`, `export_columns`; screenshot columns always last), an import detects them from their headers (`detect_columns`) or takes them from the caller (`import_columns`) |
@@ -793,7 +794,8 @@ language.
 | CLI               | `apps/susi-cli/tests/cli.rs`      | Task chains and exit codes through `susi_cli::run_with`               |
 | GUI               | `apps/susi/src/tests.rs`          | Headless frames of the full UI against real projects                  |
 | WebAssembly       | `crates/wasm/tests/session.rs`    | Session of the VS Code extension: edits as line changes, scan and build with files in memory compared with files on disk |
-| VS Code extension | `apps/vscode/test`                | `wasm.test.mjs`: WebAssembly in Node; `suite/`: extension host on the desktop and in the browser; `ui.mjs`: keyboard and mouse with Playwright |
+| Merge             | `crates/core/tests/merge.rs`, `crates/wasm/tests/merge.rs` | Conflicts, suggestions and decisions; changes of one side to every project in `testdata` give exactly that side; versions from git and from conflict markers |
+| VS Code extension | `apps/vscode/test`                | `wasm.test.mjs`: WebAssembly in Node; `suite/`: extension host on the desktop (with a real merge conflict of git) and in the browser; `ui.mjs`: keyboard and mouse with Playwright |
 
 All tests work on copies in temporary directories; `testdata/` is never modified. `cargo xtask ci`
 runs rustfmt, clippy (`-D warnings`) and all tests.
@@ -870,6 +872,11 @@ flowchart LR
   sheet (`webview/columns.ts`). Excluded validations are written to the `.sds` file at once.
 - **Undo in the sheet** goes through the queue of the edits (`Model.undo`); the undo of VS Code could
   overtake an edit that is still on its way to the document.
+- **Merge conflicts.** A project with conflict markers cannot be read, so the sheet shows the
+  conflicts instead (`merge.ts`, `webview/merge.ts`). The versions come from the index of git through
+  the git extension of VS Code, without it from the markers. `SusiMerge` keeps the decisions and
+  merges again after each one (`susi_core::merge`); conflicts have ids that stay the same. Applying replaces the
+  document in one undo step.
 - **Texts of the user interface** come from the catalogs of `susi-core` (`uiTexts`), only those that
   VS Code needs before the start (`package.nls*.json`) or for messages of the extension (`l10n/`)
   are in `apps/vscode`.

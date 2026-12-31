@@ -221,6 +221,40 @@ const steps = {
     await rows.first().getByText(first[2], { exact: true }).waitFor();
     assert.deepEqual(await rows.first().locator(".cell").allTextContents(), first);
   },
+  async "merge conflicts are decided and applied"() {
+    await page.getByRole("tab", { name: "Explorer" }).first().click();
+    await page.getByRole("treeitem", { name: "conflict.slp" }).dblclick();
+    const merge = await frameWith("#merge .conflict");
+    const cards = merge.locator(".conflict");
+    await merge.locator(".conflict.open").nth(1).waitFor({ state: "detached" });
+    assert.equal(await cards.count(), 3);
+    const apply = merge.locator("#merge-apply");
+    assert.ok(await apply.isDisabled(), "undecided conflicts");
+    await shot("merge");
+    await page.setViewportSize({ width: 420, height: 800 });
+    await page.waitForTimeout(500);
+    await shot("merge-narrow");
+    await page.setViewportSize({ width: 1400, height: 900 });
+    const open = merge.locator(".conflict.open");
+    const id = await open.locator("h3").getAttribute("id");
+    const card = merge.locator(`.conflict:has(#${id})`);
+    await open.getByText("Own text").click();
+    const area = card.locator("textarea");
+    await area.fill("Mein Text");
+    await page.waitForTimeout(800);
+    assert.equal(await area.inputValue(), "Mein Text");
+    assert.ok(await area.evaluate((a) => a === document.activeElement), "the focus is lost");
+    await cards.first().locator(".version.ours input").check();
+    await page.waitForTimeout(300);
+    assert.ok(await cards.first().locator(".version.ours input").isChecked());
+    await shot("merge-decided");
+    await area.fill("Mein letzter Text");
+    await apply.click();
+    await merge.locator("#sheet .row .translation").first().waitFor();
+    await merge.locator("#language").selectOption("fr");
+    await merge.locator(".row .translation").getByText("Mein letzter Text", { exact: true }).waitFor();
+    await shot("merged");
+  },
 };
 
 let sheet;

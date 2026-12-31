@@ -352,10 +352,25 @@ fn shorten(s: &str) -> String {
     }
 }
 
-fn parse(path: &Path, text: &str) -> Result<Project, String> {
+pub(crate) fn parse(path: &Path, text: &str) -> Result<Project, String> {
     let mut p = slp::parse(text.as_bytes()).map_err(|e| e.to_string())?;
     p.path = Some(path.to_path_buf());
     Ok(p)
+}
+
+/// `modified` in milliseconds since 1970; 0 if the file system does not know it.
+pub(crate) fn add_file(memory: &mut Memory, path: &str, bytes: Option<Vec<u8>>, modified: f64) {
+    let modified = (modified >= 1.0).then(|| Duration::try_from_secs_f64(modified / 1000.0).ok()).flatten().map(|d| UNIX_EPOCH + d);
+    memory.add_file(Path::new(path), bytes.map(|bytes| MemoryFile { bytes, modified }));
+}
+
+/// What the last operation on the files in memory did not find.
+pub(crate) fn needed(memory: &Memory) -> Vec<Needed> {
+    let needed = memory.missing().map(|m| match m {
+        Missing::File(p) => Needed { path: uri_path(p), folder: false },
+        Missing::Dir(p) => Needed { path: uri_path(p), folder: true },
+    });
+    needed.collect()
 }
 
 impl Session {
@@ -775,10 +790,9 @@ impl Session {
         self.memory = Memory::default();
     }
 
-    /// `modified` in milliseconds since 1970; 0 if the file system does not know it.
+    /// See [`add_file`].
     pub fn add_file(&mut self, path: &str, bytes: Option<Vec<u8>>, modified: f64) {
-        let modified = (modified >= 1.0).then(|| Duration::try_from_secs_f64(modified / 1000.0).ok()).flatten().map(|d| UNIX_EPOCH + d);
-        self.memory.add_file(Path::new(path), bytes.map(|bytes| MemoryFile { bytes, modified }));
+        add_file(&mut self.memory, path, bytes, modified);
     }
 
     pub fn add_folder(&mut self, path: &str, entries: Option<Vec<(String, bool)>>) {
@@ -789,14 +803,7 @@ impl Session {
     fn run<R>(&mut self, f: impl FnOnce(&mut Project) -> R) -> Result<(Project, R), Vec<Needed>> {
         let mut p = self.project.clone();
         let result = files::with_memory(&mut self.memory, || f(&mut p));
-        let missing: Vec<Needed> = self
-            .memory
-            .missing()
-            .map(|m| match m {
-                Missing::File(p) => Needed { path: uri_path(p), folder: false },
-                Missing::Dir(p) => Needed { path: uri_path(p), folder: true },
-            })
-            .collect();
+        let missing = needed(&self.memory);
         if missing.is_empty() { Ok((p, result)) } else { Err(missing) }
     }
 

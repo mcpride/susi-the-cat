@@ -20,6 +20,7 @@
   "buildSource": "Diese Quelle erstellen",
   "resetFilter": "Filter zurücksetzen",
   "openAsText": "Projekt als Text öffnen",
+  "resolveConflicts": "Merge-Konflikte auflösen",
   "copyOriginal": "Original übernehmen",
   "clearTranslation": "Übersetzung löschen",
   "toggleLocked": "Nicht übersetzen ein/aus",

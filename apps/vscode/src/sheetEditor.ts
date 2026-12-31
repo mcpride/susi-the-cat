@@ -1,6 +1,7 @@
 // The translation sheet: custom editor of .slp files.
 import * as vscode from "vscode";
 import { webviewHtml, webviewOptions } from "./html";
+import { offerStaging } from "./merge";
 import { Model, type ModelChange } from "./model";
 import type { FromSheet, ToSheet } from "./protocol";
 import { loadSusi, messageOf, type Row, STATUS_COLORS } from "./susi";
@@ -24,7 +25,9 @@ export class SheetEditorProvider implements vscode.CustomTextEditorProvider {
     const texts = await loadSusi(extensionUri);
     const langKey = LANG_KEY + document.uri.toString();
     const model = new Model(document, this.output, workspaceState.get(langKey));
-    const post = (message: ToSheet) => void webview.postMessage(message);
+    // Before, the page has no texts for its labels. It gets everything when it is ready.
+    let ready = false;
+    const post = (message: ToSheet) => void (ready && webview.postMessage(message));
 
     const postSelection = () => {
       const { row, rows } = model.selection;
@@ -32,6 +35,13 @@ export class SheetEditorProvider implements vscode.CustomTextEditorProvider {
       post({ type: "selection", row, rows, index });
     };
     const postState = (keepScroll: boolean) => {
+      if (model.readingConflicts) {
+        return;
+      }
+      if (model.merging) {
+        post({ type: "merge", view: model.merging.view });
+        return;
+      }
       if (model.error !== undefined) {
         post({ type: "error", message: model.error });
         return;
@@ -41,7 +51,7 @@ export class SheetEditorProvider implements vscode.CustomTextEditorProvider {
       post({ type: "state", state: { info, viewInfo, view: { lang, text, caseSensitive, sort, filtered: model.filtered } }, keepScroll });
     };
     const onChange = (change: ModelChange) => {
-      if (change.structure || change.content || change.view) {
+      if (change.structure || change.content || change.view || change.merge) {
         postState(!change.view);
       }
       if (change.structure || change.view || change.selection) {
@@ -51,6 +61,7 @@ export class SheetEditorProvider implements vscode.CustomTextEditorProvider {
     const onMessage = async (m: FromSheet) => {
       switch (m.type) {
         case "ready":
+          ready = true;
           post({ type: "texts", texts, colors: STATUS_COLORS.map((c) => `--vscode-${c.replace(".", "-")}`) });
           postState(false);
           postSelection();
@@ -95,6 +106,17 @@ export class SheetEditorProvider implements vscode.CustomTextEditorProvider {
           break;
         case "resetFilter":
           model.resetFilter();
+          break;
+        case "mergeChoose":
+          await model.chooseVersion(m.id, m.choice);
+          break;
+        case "mergeAll":
+          await model.chooseAllVersions(m.side);
+          break;
+        case "mergeApply":
+          if (await model.applyMerge()) {
+            await offerStaging(document);
+          }
           break;
         case "openAsText":
           await vscode.commands.executeCommand("vscode.openWith", document.uri, "default");

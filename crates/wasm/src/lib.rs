@@ -6,6 +6,7 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 pub mod lines;
+pub mod merge;
 pub mod session;
 pub mod texts;
 
@@ -13,6 +14,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use wasm_bindgen::prelude::*;
 
+use merge::{MergeSession, Stages};
 use session::Session;
 
 type JsResult<T> = Result<T, JsError>;
@@ -45,6 +47,70 @@ pub fn ui_texts() -> JsResult<String> {
 #[wasm_bindgen(js_name = knownLanguages)]
 pub fn known_languages() -> JsResult<String> {
     json(&susi_core::lang::known_languages().collect::<Vec<_>>())
+}
+
+/// A project with merge conflicts.
+#[wasm_bindgen]
+pub struct SusiMerge {
+    session: MergeSession,
+}
+
+#[wasm_bindgen]
+impl SusiMerge {
+    /// `text`: the document with conflict markers; `ours`, `theirs` and `base`: the versions in the
+    /// index of git, if it can be asked.
+    #[wasm_bindgen(constructor)]
+    pub fn new(path: &str, text: &str, ours: Option<String>, theirs: Option<String>, base: Option<String>) -> JsResult<SusiMerge> {
+        let stages = ours.zip(theirs).map(|(ours, theirs)| Stages { base, ours, theirs });
+        Ok(Self { session: MergeSession::open(path, text, stages).map_err(error)? })
+    }
+
+    pub fn view(&self) -> JsResult<String> {
+        json(&self.session.view())
+    }
+
+    /// `choice`: `{ side }`, `{ text }` or `null` for the suggestion.
+    pub fn choose(&mut self, id: &str, choice: &str) -> JsResult<()> {
+        self.session.choose(id, parse(choice)?);
+        Ok(())
+    }
+
+    /// `side`: `"ours"`, `"theirs"` or `null` for the suggestions.
+    #[wasm_bindgen(js_name = chooseAll)]
+    pub fn choose_all(&mut self, side: &str) -> JsResult<()> {
+        self.session.choose_all(parse(side)?);
+        Ok(())
+    }
+
+    #[wasm_bindgen(js_name = clearFiles)]
+    pub fn clear_files(&mut self) {
+        self.session.clear_files();
+    }
+
+    /// See [`SusiProject::add_file`].
+    #[wasm_bindgen(js_name = addFile)]
+    pub fn add_file(&mut self, path: &str, bytes: Option<Vec<u8>>, modified: f64) {
+        self.session.add_file(path, bytes, modified);
+    }
+
+    /// See [`SusiProject::add_folder`].
+    #[wasm_bindgen(js_name = addFolder)]
+    pub fn add_folder(&mut self, path: &str, entries: Option<String>) -> JsResult<()> {
+        let entries = entries.as_deref().map(parse).transpose()?;
+        self.session.add_folder(path, entries);
+        Ok(())
+    }
+
+    /// Compares the original texts in conflict with the source files.
+    #[wasm_bindgen(js_name = checkSources)]
+    pub fn check_sources(&mut self) -> JsResult<String> {
+        json(&self.session.check_sources())
+    }
+
+    /// The lines to replace in the document.
+    pub fn result(&self, document: &str) -> JsResult<String> {
+        json(&self.session.result(document))
+    }
 }
 
 /// An open project.

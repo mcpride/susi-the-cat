@@ -20,6 +20,7 @@
   "buildSource": "Build this source",
   "resetFilter": "Reset filter",
   "openAsText": "Open project as text",
+  "resolveConflicts": "Resolve merge conflicts",
   "copyOriginal": "Copy original",
   "clearTranslation": "Clear translation",
   "toggleLocked": "Toggle do not translate",

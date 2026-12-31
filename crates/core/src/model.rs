@@ -56,7 +56,7 @@ pub struct Project {
     pub desktop: crate::sds::Desktop,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Language {
     pub attrs: Attrs,
     pub children: Vec<Element>,
@@ -223,7 +223,7 @@ impl WriteMethod {
     }
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Source {
     pub attrs: Attrs,
     pub items: Vec<Item>,
@@ -370,7 +370,7 @@ fn count_rows(items: &[Item]) -> usize {
         .sum()
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Item {
     Node(Node),
     Row(Row),
@@ -379,7 +379,7 @@ pub enum Item {
 
 /// A container element holding rows (`<node>` in JSON/RESX projects; `<component>`, `<item>`,
 /// `<tag>`, ... in other source types).
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Node {
     pub tag: String,
     pub attrs: Attrs,
@@ -403,7 +403,7 @@ impl Node {
     }
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Translation {
     pub attrs: Attrs,
     pub text: String,
@@ -442,7 +442,7 @@ impl Translation {
     }
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Row {
     pub attrs: Attrs,
     /// Original text (`<native>` or inline content). `None` if the row has neither.

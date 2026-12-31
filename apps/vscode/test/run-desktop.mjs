@@ -3,10 +3,11 @@
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { runTests } from "@vscode/test-electron";
-import { extensionPath, workspaceCopy } from "./workspace.mjs";
+import { conflictRepository, extensionPath, workspaceCopy } from "./workspace.mjs";
 
 const { folder, project } = await workspaceCopy();
 try {
+  await conflictRepository(project);
   await runTests({
     vscodeExecutablePath: process.env.SUSI_VSCODE || undefined,
     extensionDevelopmentPath: extensionPath,

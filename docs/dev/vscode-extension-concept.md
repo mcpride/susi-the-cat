@@ -237,7 +237,7 @@ change, but it is still experimental.
   Microsoft declined to change that.
 - **`F1`, `F5` and `F9`** have other meanings in VS Code. Use buttons instead of the shortcuts of the GUI.
 - **Texts contain HTML.** The webview must never insert them as HTML.
-- **Unreadable `.slp`**, for example with merge conflict markers: show the error and offer the text editor.
+- **Unreadable `.slp`**, show the error and offer the text editor. Merge conflicts are resolved in the sheet (see [architecture](architecture.md#12-vs-code-extension-appsvscode-susi-wasm)).
 - **BOM:** `slp::to_bytes` writes one, but the text of a VS Code document has none. The bindings must
   remove it, otherwise the first line always differs.
 - **The validation check `data`** looks for linked files. Without file access it would report all of
@@ -280,7 +280,8 @@ except GitLab and DeepL. They are a good point to decide whether to go on.
 5. **How are conflicts avoided?** If two branches save the same project, both change `date` in the
    same line, and merging them always conflicts. The extension could leave `date` alone, but it is
    unknown whether Sisulizer relies on it.
-   **Answer:** Conflict resolving can be done outside the extension.
+   **Answer:** Conflict resolving can be done outside the extension. (Later: the extension resolves
+   conflicts itself, and the date is none.)
 6. **Where does the translation memory live?** Are the translations of the project enough, or should a
    TMX file be shared in the repository?
    **Answer:** not in the same repository, TM support can be implemented later.

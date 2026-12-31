@@ -3,6 +3,9 @@
 import * as vscode from "vscode";
 import type { Needed, SusiProject } from "./susi";
 
+/** What holds the loaded files: a project or a merge. */
+type Holder = Pick<SusiProject, "clearFiles" | "addFile" | "addFolder">;
+
 const PARALLEL = 16;
 
 /** Calls `work` for all items, at most `PARALLEL` at the same time. */
@@ -20,7 +23,7 @@ function isMissing(e: unknown): boolean {
   return e instanceof vscode.FileSystemError && ["FileNotFound", "FileNotADirectory", "FileIsADirectory"].includes(e.code);
 }
 
-async function load(project: SusiProject, base: vscode.Uri, needed: Needed, unreadable: string[]): Promise<void> {
+async function load(project: Holder, base: vscode.Uri, needed: Needed, unreadable: string[]): Promise<void> {
   const fs = vscode.workspace.fs;
   try {
     const uri = base.with({ path: needed.path });
@@ -51,7 +54,7 @@ async function load(project: SusiProject, base: vscode.Uri, needed: Needed, unre
  * not be read, or `undefined` if cancelled.
  */
 export async function withFiles<T extends { missing: Needed[] }>(
-  project: SusiProject,
+  project: Holder,
   base: vscode.Uri,
   operation: () => string,
   cancelled: vscode.CancellationToken,

@@ -2,7 +2,8 @@
 // and says which lines of the document a change replaces.
 import * as vscode from "vscode";
 import { forAll, withFiles } from "./files";
-import { type Change, type Detail, type Edit, type Exclusion, type Exclusions, type Info, type Issue, type LineEdit, type Outcome, type SourceForm, type Validation, type View, type ViewInfo, messageOf, SusiProject } from "./susi";
+import { hasMarkers, Merging } from "./merge";
+import { type Change, type Choice, type Detail, type Edit, type Exclusion, type Exclusions, type Info, type Issue, type LineEdit, type Outcome, type Side, type SourceForm, type Validation, type View, type ViewInfo, messageOf, SusiProject } from "./susi";
 
 export interface Selection {
   /** Current row, shown in the text view. */
@@ -21,6 +22,8 @@ export interface ModelChange {
   view?: boolean;
   selection?: boolean;
   issues?: boolean;
+  /** The merge conflicts of the project or the decisions on them. */
+  merge?: boolean;
 }
 
 /** For operations that only read the small `.sds` file. */
@@ -43,6 +46,10 @@ export class Model implements vscode.Disposable {
 
   /** Why the document cannot be read as a project. */
   error: string | undefined;
+  /** The merge conflicts, if they are the reason for `error`. */
+  merging: Merging | undefined;
+  /** Text of the document whose merge conflicts are shown or being read. */
+  private mergingText: string | undefined;
   info: Info = { revision: 0, rows: 0, languages: [], statuses: [], rowStatuses: [] };
   view: View = { lang: "", ...DEFAULT_FILTER };
   viewInfo: ViewInfo = { revision: 0, rows: 0, total: 0, percent: 0 };
@@ -94,7 +101,10 @@ export class Model implements vscode.Disposable {
   dispose(): void {
     this.disposed = true;
     vscode.Disposable.from(...this.subscriptions).dispose();
-    void this.queue.finally(() => this.project?.free());
+    void this.queue.finally(() => {
+      this.project?.free();
+      this.merging?.dispose();
+    });
   }
 
   /** The project; throws the reason if the document cannot be read. */
@@ -131,11 +141,101 @@ export class Model implements vscode.Disposable {
       this.error = undefined;
     } catch (e) {
       this.error = messageOf(e);
+      if (hasMarkers(text)) {
+        void this.readConflicts(text);
+      } else {
+        this.endMerging();
+      }
       this.changed.fire({ structure: true });
       return;
     }
+    this.endMerging();
     this.refreshInfo();
     this.changed.fire({ structure: true, content: true, view: true, selection: true });
+  }
+
+  /** The versions in conflict are still being read: neither `error` nor `merging` is right yet. */
+  readingConflicts = false;
+
+  private endMerging(): void {
+    const { merging } = this;
+    // It may still be comparing the sources.
+    void this.queue.finally(() => merging?.dispose());
+    this.merging = undefined;
+    this.readingConflicts = false;
+    this.mergingText = undefined;
+  }
+
+  /** Reads the versions of a project with merge conflicts. */
+  private async readConflicts(text: string): Promise<void> {
+    if (text === this.mergingText) {
+      return;
+    }
+    this.endMerging();
+    this.mergingText = text;
+    this.readingConflicts = true;
+    const current = () => !this.disposed && this.mergingText === text;
+    let merging: Merging;
+    try {
+      merging = await Merging.open(this.document.uri, text);
+    } catch (e) {
+      // For example an incomplete conflict: `error` is shown.
+      this.output.appendLine(messageOf(e));
+      if (current()) {
+        this.readingConflicts = false;
+        this.changed.fire({ merge: true });
+      }
+      return;
+    }
+    if (!current()) {
+      merging.dispose();
+      return;
+    }
+    this.merging = merging;
+    this.readingConflicts = false;
+    this.changed.fire({ merge: true });
+    if (vscode.workspace.isTrusted) {
+      await this.enqueue(async () => {
+        if (current()) {
+          await merging.checkSources(NEVER);
+          this.changed.fire({ merge: true });
+        }
+      }).catch((e: unknown) => this.output.appendLine(messageOf(e)));
+    }
+  }
+
+  /** Decides on a conflict (`null`: takes the decision back). */
+  chooseVersion(id: string, choice: Choice | null): Promise<void> {
+    return this.decide((m) => m.choose(id, choice));
+  }
+
+  /** Takes one side for all conflicts (`null`: the suggestions). */
+  chooseAllVersions(side: Side | null): Promise<void> {
+    return this.decide((m) => m.chooseAll(side));
+  }
+
+  private decide(change: (merging: Merging) => void): Promise<void> {
+    return this.enqueue(async () => {
+      if (this.merging) {
+        try {
+          change(this.merging);
+        } finally {
+          this.changed.fire({ merge: true });
+        }
+      }
+    });
+  }
+
+  /** Replaces the document by the merged project, in one undo step. Returns whether it did. */
+  applyMerge(): Promise<boolean> {
+    return this.enqueue(async () => {
+      this.read();
+      const { merging } = this;
+      if (!merging || merging.view.open > 0 || merging.text !== this.document.getText()) {
+        return false;
+      }
+      return this.replaceLines(JSON.parse(merging.result()) as LineEdit | null);
+    });
   }
 
   private selectionKeys(): { row?: string; rows: string[] } {
