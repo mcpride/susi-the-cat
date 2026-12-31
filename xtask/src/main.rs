@@ -16,6 +16,10 @@
 //! - `sbom`  – CycloneDX SBOM (JSON) of `susi` and `susi-cli` for the host platform into `dist/`
 //!   (`susi.cdx.json`, `susi-cli.cdx.json`; requires `cargo install cargo-cyclonedx --locked`)
 //! - `icons` – renders `assets/app-icon/susi.svg` to `susi.ico` (16–256 px) and `susi-256.png`
+//! - `vscode` – VS Code extension (`apps/vscode`): builds `crates/wasm` as WebAssembly with its
+//!   JavaScript bindings, checks and bundles the TypeScript, runs the tests in Node and packages
+//!   `dist/susi-the-cat-<version>.vsix`; `--no-package` stops before the package. Requires Node,
+//!   the target `wasm32-unknown-unknown` and wasm-bindgen-cli (see `WASM_BINDGEN_HINT`)
 //! - `set-version <x.y.z>` – sets the workspace version in `Cargo.toml` and `Cargo.lock` (used by semantic-release)
 
 use std::path::{Path, PathBuf};
@@ -34,9 +38,10 @@ fn main() -> ExitCode {
         Some("help") => help(&args[1..]),
         Some("sbom") => sbom(),
         Some("icons") => icons(),
+        Some("vscode") => vscode(&args[1..]),
         Some("set-version") => set_version(args.get(1).map(String::as_str)),
         _ => {
-            eprintln!("usage: cargo xtask <ci|fmt|lint|test|dist|help [--check]|sbom|icons|set-version <x.y.z>>");
+            eprintln!("usage: cargo xtask <ci|fmt|lint|test|dist|help [--check]|sbom|icons|vscode [--no-package]|set-version <x.y.z>>");
             return ExitCode::from(2);
         }
     };
@@ -269,7 +274,58 @@ fn build_help(out: &Path) -> Result {
     Ok(())
 }
 
-/// Directories of the workspace members (`members` in Cargo.toml: `crates/*`, `apps/*`, `xtask`).
+/// The version of the crate `wasm-bindgen` in Cargo.toml: both must be the same.
+const WASM_BINDGEN_HINT: &str = "wasm-bindgen 0.2.131 is required: cargo install wasm-bindgen-cli --version 0.2.131 --locked";
+
+/// Runs a program in `dir`. The commands of npm are scripts, which Windows starts only in a shell.
+fn run(dir: &Path, program: &str, args: &[&str], hint: &str) -> Result {
+    eprintln!("> {program} {}", args.join(" "));
+    let mut command = if cfg!(windows) && matches!(program, "npm" | "npx") {
+        let mut c = Command::new("cmd");
+        c.args(["/C", program]);
+        c
+    } else {
+        Command::new(program)
+    };
+    let status = command.args(args).current_dir(dir).status().map_err(|e| format!("{program} could not be started ({e}); {hint}"))?;
+    if status.success() { Ok(()) } else { Err(format!("`{program} {}` failed ({status}); {hint}", args.join(" "))) }
+}
+
+fn vscode(args: &[String]) -> Result {
+    const NODE_HINT: &str = "Node.js 24 or newer is required";
+    let package = match args {
+        [] => true,
+        [a] if a == "--no-package" => false,
+        _ => return Err("usage: cargo xtask vscode [--no-package]".into()),
+    };
+    let root = root();
+    let dir = root.join("apps").join("vscode");
+    cargo(&["build", "-p", "susi-wasm", "--lib", "--profile", "wasm", "--target", "wasm32-unknown-unknown"])
+        .map_err(|e| format!("{e}; the target is required: rustup target add wasm32-unknown-unknown"))?;
+    let wasm = "target/wasm32-unknown-unknown/wasm/susi_wasm.wasm";
+    run(&root, "wasm-bindgen", &["--target", "web", "--out-dir", "apps/vscode/pkg", wasm], WASM_BINDGEN_HINT)?;
+    if !dir.join("node_modules").is_dir() {
+        run(&dir, "npm", &["ci", "--no-audit", "--no-fund"], NODE_HINT)?;
+    }
+    for script in ["check", "build", "test"] {
+        run(&dir, "npm", &["run", "--silent", script], NODE_HINT)?;
+    }
+    if !package {
+        return Ok(());
+    }
+    // Files of the repository that belong into the package.
+    for file in ["CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE"] {
+        std::fs::copy(root.join(file), dir.join(file)).map_err(|e| format!("{file}: {e}"))?;
+    }
+    let dist = root.join("dist");
+    std::fs::create_dir_all(&dist).map_err(|e| format!("{}: {e}", dist.display()))?;
+    let version = env!("CARGO_PKG_VERSION");
+    let vsix = format!("../../dist/susi-the-cat-{version}.vsix");
+    // The version in package.json stays 0.0.0: the workspace version is the only one to maintain.
+    run(&dir, "npx", &["vsce", "package", version, "--no-update-package-json", "--no-git-tag-version", "--no-dependencies", "--out", &vsix], NODE_HINT)
+}
+
+/// Directories of the workspace members (`members` in Cargo.toml: `crates/*`, the crates in `apps/`, `xtask`).
 fn member_dirs(root: &Path) -> Vec<PathBuf> {
     let mut dirs = vec![root.join("xtask")];
     for group in ["crates", "apps"] {

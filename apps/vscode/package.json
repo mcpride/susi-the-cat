@@ -1,0 +1,161 @@
+{
+  "name": "susi-the-cat",
+  "displayName": "Susi the CAT",
+  "description": "%description%",
+  "version": "0.0.0",
+  "publisher": "mcpride",
+  "license": "MIT OR Apache-2.0",
+  "repository": { "type": "git", "url": "https://github.com/mcpride/susi-the-cat.git", "directory": "apps/vscode" },
+  "homepage": "https://mcpride.github.io/susi-the-cat/",
+  "bugs": { "url": "https://github.com/mcpride/susi-the-cat/issues" },
+  "icon": "media/susi.png",
+  "categories": ["Other"],
+  "keywords": ["translation", "localization", "i18n", "Sisulizer", "slp"],
+  "engines": { "vscode": "^1.100.0" },
+  "main": "./dist/extension.js",
+  "browser": "./dist/extension.js",
+  "l10n": "./l10n",
+  "capabilities": {
+    "virtualWorkspaces": true,
+    "untrustedWorkspaces": { "supported": "limited", "description": "%untrusted%" }
+  },
+  "contributes": {
+    "customEditors": [
+      { "viewType": "susi.sheet", "displayName": "%editor%", "selector": [{ "filenamePattern": "*.slp" }], "priority": "default" }
+    ],
+    "viewsContainers": {
+      "activitybar": [{ "id": "susi", "title": "Susi", "icon": "media/susi.svg" }],
+      "panel": [
+        { "id": "susiText", "title": "%panel.text%", "icon": "media/susi.svg" },
+        { "id": "susiResults", "title": "%panel.results%", "icon": "media/susi.svg" }
+      ]
+    },
+    "views": {
+      "susi": [
+        { "id": "susi.sources", "name": "%view.sources%" },
+        { "id": "susi.languages", "name": "%view.languages%", "when": "susi.active" },
+        { "id": "susi.filter", "name": "%view.filter%", "when": "susi.active" }
+      ],
+      "susiText": [{ "id": "susi.text", "name": "%view.text%", "type": "webview", "when": "susi.active" }],
+      "susiResults": [
+        { "id": "susi.validation", "type": "webview", "name": "%view.validation%", "when": "susi.active" },
+        { "id": "susi.comments", "type": "webview", "name": "%view.comments%", "when": "susi.active" },
+        { "id": "susi.statistics", "name": "%view.statistics%", "when": "susi.active" }
+      ]
+    },
+    "viewsWelcome": [{ "view": "susi.sources", "contents": "%welcome%" }],
+    "colors": [
+      { "id": "susi.notTranslated", "description": "%color%", "defaults": { "dark": "#dc3c3c", "light": "#dc3c3c" } },
+      { "id": "susi.bestGuess", "description": "%color%", "defaults": { "dark": "#e6961e", "light": "#e6961e" } },
+      { "id": "susi.autoTranslated", "description": "%color%", "defaults": { "dark": "#c8aa00", "light": "#c8aa00" } },
+      { "id": "susi.translated", "description": "%color%", "defaults": { "dark": "#2878dc", "light": "#2878dc" } },
+      { "id": "susi.forReview", "description": "%color%", "defaults": { "dark": "#9650c8", "light": "#9650c8" } },
+      { "id": "susi.complete", "description": "%color%", "defaults": { "dark": "#1e963c", "light": "#1e963c" } }
+    ],
+    "commands": [
+      { "command": "susi.scan", "category": "Susi", "title": "%scan%", "icon": "$(sync)", "enablement": "susi.active && isWorkspaceTrusted" },
+      { "command": "susi.build", "category": "Susi", "title": "%build%", "icon": { "light": "media/build-light.svg", "dark": "media/build-dark.svg" }, "enablement": "susi.active && isWorkspaceTrusted" },
+      { "command": "susi.validate", "category": "Susi", "title": "%validate%", "icon": "$(pass)", "enablement": "susi.active" },
+      { "command": "susi.validateMissing", "category": "Susi", "title": "%validateMissing%", "enablement": "susi.active" },
+      { "command": "susi.scanSource", "title": "%scanSource%", "icon": "$(sync)", "enablement": "isWorkspaceTrusted" },
+      { "command": "susi.buildSource", "title": "%buildSource%", "icon": { "light": "media/build-light.svg", "dark": "media/build-dark.svg" }, "enablement": "isWorkspaceTrusted" },
+      { "command": "susi.addSource", "category": "Susi", "title": "%addSource%", "icon": "$(add)", "enablement": "susi.active && isWorkspaceTrusted" },
+      { "command": "susi.sourceProperties", "title": "%sourceProperties%", "icon": "$(settings-gear)" },
+      { "command": "susi.removeSource", "title": "%removeSource%", "icon": "$(trash)" },
+      { "command": "susi.addLanguage", "category": "Susi", "title": "%addLanguage%", "icon": "$(add)", "enablement": "susi.active" },
+      { "command": "susi.removeLanguage", "title": "%removeLanguage%", "icon": "$(trash)" },
+      { "command": "susi.copyIssues", "category": "Susi", "title": "%copyIssues%", "icon": "$(copy)", "enablement": "susi.active" },
+      { "command": "susi.copyComments", "category": "Susi", "title": "%copyComments%", "icon": "$(copy)", "enablement": "susi.active" },
+      { "command": "susi.excludeIssues", "title": "%excludeIssues%" },
+      { "command": "susi.excludedOriginal", "category": "Susi", "title": "%excludedOriginal%", "enablement": "susi.active" },
+      { "command": "susi.excludedTranslation", "category": "Susi", "title": "%excludedTranslation%", "enablement": "susi.active" },
+      { "command": "susi.resetFilter", "category": "Susi", "title": "%resetFilter%", "icon": "$(clear-all)", "enablement": "susi.active" },
+      { "command": "susi.openAsText", "category": "Susi", "title": "%openAsText%", "icon": "$(code)", "enablement": "susi.active" },
+      { "command": "susi.copyOriginal", "category": "Susi", "title": "%copyOriginal%", "enablement": "susi.active" },
+      { "command": "susi.clearTranslation", "category": "Susi", "title": "%clearTranslation%", "enablement": "susi.active" },
+      { "command": "susi.toggleLocked", "category": "Susi", "title": "%toggleLocked%", "enablement": "susi.active" },
+      { "command": "susi.editText", "category": "Susi", "title": "%editText%", "enablement": "susi.active" },
+      { "command": "susi.status1", "category": "Susi", "title": "%status1%", "enablement": "susi.active" },
+      { "command": "susi.status2", "category": "Susi", "title": "%status2%", "enablement": "susi.active" },
+      { "command": "susi.status3", "category": "Susi", "title": "%status3%", "enablement": "susi.active" },
+      { "command": "susi.status4", "category": "Susi", "title": "%status4%", "enablement": "susi.active" },
+      { "command": "susi.status5", "category": "Susi", "title": "%status5%", "enablement": "susi.active" }
+    ],
+    "submenus": [{ "id": "susi.status", "label": "%status%" }],
+    "menus": {
+      "editor/title": [
+        { "command": "susi.scan", "when": "activeCustomEditorId == 'susi.sheet'", "group": "navigation@1" },
+        { "command": "susi.build", "when": "activeCustomEditorId == 'susi.sheet'", "group": "navigation@2" },
+        { "command": "susi.validate", "when": "activeCustomEditorId == 'susi.sheet'", "group": "navigation@3" },
+        { "command": "susi.validateMissing", "when": "activeCustomEditorId == 'susi.sheet'", "group": "susi@1" },
+        { "command": "susi.openAsText", "when": "activeCustomEditorId == 'susi.sheet'", "group": "susi@2" }
+      ],
+      "view/title": [
+        { "command": "susi.addSource", "when": "view == susi.sources && susi.active", "group": "navigation@1" },
+        { "command": "susi.scan", "when": "view == susi.sources && susi.active", "group": "navigation@2" },
+        { "command": "susi.build", "when": "view == susi.sources && susi.active", "group": "navigation@3" },
+        { "command": "susi.addLanguage", "when": "view == susi.languages", "group": "navigation" },
+        { "command": "susi.resetFilter", "when": "view == susi.filter", "group": "navigation" },
+        { "command": "susi.validate", "when": "view == susi.validation", "group": "navigation@1" },
+        { "command": "susi.copyIssues", "when": "view == susi.validation", "group": "navigation@2" },
+        { "command": "susi.validateMissing", "when": "view == susi.validation", "group": "susi@1" },
+        { "command": "susi.excludedOriginal", "when": "view == susi.validation", "group": "susi@2" },
+        { "command": "susi.excludedTranslation", "when": "view == susi.validation", "group": "susi@3" },
+        { "command": "susi.copyComments", "when": "view == susi.comments", "group": "navigation" }
+      ],
+      "view/item/context": [
+        { "command": "susi.scanSource", "when": "view == susi.sources && viewItem == source", "group": "susi@1" },
+        { "command": "susi.buildSource", "when": "view == susi.sources && viewItem == source", "group": "susi@2" },
+        { "command": "susi.sourceProperties", "when": "view == susi.sources && viewItem == source", "group": "inline" },
+        { "command": "susi.sourceProperties", "when": "view == susi.sources && viewItem == source", "group": "susi@3" },
+        { "command": "susi.removeSource", "when": "view == susi.sources && viewItem == source", "group": "zz" },
+        { "command": "susi.removeLanguage", "when": "view == susi.languages && viewItem == language", "group": "inline" },
+        { "command": "susi.removeLanguage", "when": "view == susi.languages && viewItem == language", "group": "zz" }
+      ],
+      "webview/context": [
+        { "command": "susi.editText", "when": "webviewId == 'susi.sheet' && webviewSection == 'row'", "group": "1@1" },
+        { "submenu": "susi.status", "when": "webviewId == 'susi.sheet' && webviewSection == 'row'", "group": "1@2" },
+        { "command": "susi.copyOriginal", "when": "webviewId == 'susi.sheet' && webviewSection == 'row'", "group": "2@1" },
+        { "command": "susi.clearTranslation", "when": "webviewId == 'susi.sheet' && webviewSection == 'row'", "group": "2@2" },
+        { "command": "susi.toggleLocked", "when": "webviewId == 'susi.sheet' && webviewSection == 'row'", "group": "2@3" },
+        { "command": "susi.copyIssues", "when": "webviewId == 'susi.validation' && webviewSection == 'issue'", "group": "1@1" },
+        { "command": "susi.excludeIssues", "when": "webviewId == 'susi.validation' && webviewSection == 'issue'", "group": "2@1" },
+        { "command": "susi.excludedOriginal", "when": "webviewId == 'susi.validation' && webviewSection == 'issue'", "group": "3@1" },
+        { "command": "susi.excludedTranslation", "when": "webviewId == 'susi.validation' && webviewSection == 'issue'", "group": "3@2" },
+        { "command": "susi.copyComments", "when": "webviewId == 'susi.comments' && webviewSection == 'comment'", "group": "1@1" }
+      ],
+      "susi.status": [
+        { "command": "susi.status1", "group": "1@1" },
+        { "command": "susi.status2", "group": "1@2" },
+        { "command": "susi.status3", "group": "1@3" },
+        { "command": "susi.status4", "group": "1@4" },
+        { "command": "susi.status5", "group": "1@5" }
+      ],
+      "commandPalette": [
+        { "command": "susi.scanSource", "when": "false" },
+        { "command": "susi.buildSource", "when": "false" },
+        { "command": "susi.sourceProperties", "when": "false" },
+        { "command": "susi.removeSource", "when": "false" },
+        { "command": "susi.removeLanguage", "when": "false" },
+        { "command": "susi.excludeIssues", "when": "false" }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --test test/wasm.test.mjs",
+    "test:desktop": "node test/run-desktop.mjs",
+    "test:web": "node test/run-web.mjs",
+    "test:ui": "node test/ui.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/vscode": "1.100.0",
+    "@vscode/test-electron": "4.0.0",
+    "@vscode/test-web": "0.0.81",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

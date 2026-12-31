@@ -34,7 +34,7 @@ impl Error {
 
 /// Reads a file, attaching the path to the error.
 pub fn read_file(path: &std::path::Path) -> Result<Vec<u8>> {
-    std::fs::read(path).map_err(|e| Error::io(path, e))
+    crate::files::read(path).map_err(|e| Error::io(path, e))
 }
 
 /// Writes a file atomically-ish (temp file + rename), creating parent directories.

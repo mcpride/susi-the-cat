@@ -4,7 +4,8 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use crate::custom_data::{self, is_data_node};
-use crate::error::{Error, Result, read_file, write_file};
+use crate::error::{Error, Result, read_file};
+use crate::files;
 use crate::formats::{self, ScannedString, select_output};
 use crate::lang::{PatternContext, expand_pattern};
 use crate::model::{Item, Node, NodeRef, Project, Row, RowRef, Source, SourceKind, WriteMethod, now_stamp, source_date};
@@ -74,7 +75,10 @@ impl BuildReport {
 }
 
 pub(crate) fn native_path(name: &str) -> PathBuf {
-    PathBuf::from(name.replace(['\\', '/'], std::path::MAIN_SEPARATOR_STR))
+    let path = name.replace(['\\', '/'], std::path::MAIN_SEPARATOR_STR);
+    // WebAssembly has Unix paths; there VS Code writes `C:\x` as `/C:/x`.
+    let drive = cfg!(target_family = "wasm") && matches!(path.as_bytes(), [d, b':', b'/', ..] if d.is_ascii_alphabetic());
+    PathBuf::from(if drive { format!("/{path}") } else { path })
 }
 
 /// Directory a source name is relative to and the file name / wildcard part.
@@ -114,12 +118,10 @@ pub fn normalize(p: &Path) -> PathBuf {
 }
 
 fn walk_dir(dir: &Path, recursive: bool, pattern: &glob::Pattern, out: &mut Vec<PathBuf>, depth: usize) {
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
-    let mut entries: Vec<_> = rd.flatten().map(|e| e.path()).collect();
-    entries.sort();
+    let Ok(entries) = files::read_dir(dir) else { return };
     let opts = glob::MatchOptions { case_sensitive: false, require_literal_separator: true, require_literal_leading_dot: false };
-    for path in entries {
-        if path.is_dir() {
+    for files::DirEntry { path, is_dir } in entries {
+        if is_dir {
             if recursive && depth < 32 {
                 walk_dir(&path, true, pattern, out, depth + 1);
             }
@@ -137,6 +139,7 @@ pub fn source_files(p: &Project, si: usize) -> Result<Vec<PathBuf>> {
         return Ok(vec![normalize(&dir.join(file))]);
     }
     let pattern = glob::Pattern::new(&file).map_err(|e| Error::Invalid(crate::tf!("invalid wildcard '{file}': {error}", file = file, error = e)))?;
+    files::require_dir(&dir)?;
     let mut found = Vec::new();
     walk_dir(&dir, s.subdirs(), &pattern, &mut found, 0);
     let found: Vec<PathBuf> = found.iter().map(|f| normalize(f)).collect();
@@ -365,7 +368,7 @@ fn scan_source_impl(p: &mut Project, si: usize, import_existing: bool) -> Result
                 continue;
             }
         };
-        if let Ok(m) = std::fs::metadata(f).and_then(|m| m.modified()) {
+        if let Ok(m) = files::modified(f) {
             newest = newest.max(Some(m));
         }
         let name = rel_name(&root, f);
@@ -400,7 +403,7 @@ fn import_translations(p: &mut Project, si: usize, file: &Path, node: &NodeRef, 
         .iter()
         .filter(|l| !l.is_pseudo() && l.id() != original)
         .filter_map(|l| {
-            let bytes = std::fs::read(output_path(p, si, file, l.id())?).ok()?;
+            let bytes = files::read(&output_path(p, si, file, l.id())?).ok()?;
             Some((l.id().to_string(), parse(&bytes).ok()?.into_iter().collect()))
         })
         .collect();
@@ -679,9 +682,9 @@ fn revision_date(rows: &HashMap<&str, &Row>, lang: &str) -> Option<String> {
 
 /// Writes one output file unless its content is unchanged.
 fn write_output(out: PathBuf, bytes: &[u8], rep: &mut BuildReport) {
-    if std::fs::read(&out).is_ok_and(|old| old == bytes) {
+    if files::read(&out).is_ok_and(|old| old == bytes) {
         rep.unchanged.push(out);
-    } else if let Err(e) = write_file(&out, bytes) {
+    } else if let Err(e) = files::write(&out, bytes) {
         rep.errors.push(e.to_string());
     } else {
         rep.written.push(out);
@@ -712,6 +715,18 @@ fn build_one(p: &Project, si: usize, src: &Source, f: &Path, original: &[u8], ro
         Some(Err(e)) => rep.errors.push(format!("{}: {e}", out.display())),
         None => {}
     }
+}
+
+/// Sets the text of a cell as edited by a translator: an unchanged text changes nothing, otherwise
+/// the status changes as in [`TranslationStatus::after_edit`]. Returns whether the cell changed.
+pub fn edit_translation(p: &mut Project, r: &RowRef, lang: &str, text: &str) -> bool {
+    let Some(row) = p.row_mut(r) else { return false };
+    if row.translation(lang).map_or("", |t| t.text.as_str()) == text {
+        return false;
+    }
+    let status = row.tstatus(lang).after_edit();
+    row.set_translation(lang, text, status);
+    true
 }
 
 /// Cells of a language that [`copy_cells`] can write.

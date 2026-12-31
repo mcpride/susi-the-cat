@@ -1,7 +1,11 @@
 # Concept: Susi as a VS Code extension
 
-> **Status:** idea under consideration, nothing decided or implemented.
-> Written on 2026-12-11 for Susi 0.33.0.
+> **Status:** option C is implemented in `crates/wasm` and `apps/vscode`, see
+> [architecture](architecture.md#12-vs-code-extension-appsvscode-susi-wasm). This paper of
+> 2026-12-11 (Susi 0.33.0) remains as the record of the reasons. Decided differently: scan and build
+> are included, the translation memory is not; sources, filter, text and results are views of
+> VS Code instead of parts of the sheet; `date` is set when saving; agents in the browser are left
+> out.
 
 Susi could get a second user interface: a VS Code extension that also runs in the browser
 (vscode.dev). `susi-core` would run in it as WebAssembly, below a new translation sheet in HTML.
@@ -263,19 +267,26 @@ except GitLab and DeepL. They are a good point to decide whether to go on.
 1. **Who is it for?** Translators who do not want to install anything need the browser, and so
    option C. Developers who already work in VS Code might be served better by option B, or simply by
    easier access to the MCP server.
+   **Answer:** primarily B and maybe C. 
 2. **Is a second user interface worth it?** Every new feature of the sheet would have to be built
    twice, and TypeScript would become a second language in the repository.
+   **Answer:** Yes
 3. **Where are the projects hosted?** GitHub works with vscode.dev. GitLab would need the Web IDE,
    which should be tested before anything else.
+   **Answer:** primarily GitHub. Local VSCodeServer on Android is also an option.
 4. **Who scans and builds?** In the first version this is up to developers or the CI. A scan changes
    the `.slp`, so its result must be committed before the translators start.
+   **Answer:** developers
 5. **How are conflicts avoided?** If two branches save the same project, both change `date` in the
    same line, and merging them always conflicts. The extension could leave `date` alone, but it is
    unknown whether Sisulizer relies on it.
+   **Answer:** Conflict resolving can be done outside the extension.
 6. **Where does the translation memory live?** Are the translations of the project enough, or should a
    TMX file be shared in the repository?
+   **Answer:** not in the same repository, TM support can be implemented later.
 7. **Do agents need access in the browser?** The MCP server cannot run there. VS Code's language model
    tools might replace it; this has not been checked.
+   **Answer:** Check it!
 
 ---
 

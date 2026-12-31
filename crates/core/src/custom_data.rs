@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::error::{Result, read_file};
+use crate::files;
 use crate::i18n::t;
 use crate::model::{Item, Node, Project, Row, RowRef};
 use crate::status::{RowStatus, TranslationStatus};
@@ -476,11 +477,11 @@ pub struct RefreshReport {
 pub fn refresh_linked(p: &mut Project) -> RefreshReport {
     let mut rep = RefreshReport::default();
     for (r, lang, path) in linked_files(p) {
-        let Ok(bytes) = std::fs::read(&path) else {
+        let Ok(bytes) = files::read(&path) else {
             rep.missing.push(path);
             continue;
         };
-        let date = std::fs::metadata(&path).and_then(|m| m.modified()).map(file_date).unwrap_or_default();
+        let date = files::modified(&path).map(file_date).unwrap_or_default();
         let Some(row) = p.row_mut(&r) else { continue };
         if row.translation_bytes(&lang).as_deref() == Some(bytes.as_slice()) {
             continue;
@@ -505,7 +506,7 @@ pub fn issues(p: &Project, row: &Row, langs: &[String]) -> Vec<(String, String)>
     for tr in row.translations.iter().filter(|tr| langs.iter().any(|l| l == tr.lang())) {
         let lang = tr.lang().to_string();
         if let Some(f) = tr.linked_file()
-            && !resolve_link(p, f).exists()
+            && !files::exists(&resolve_link(p, f))
         {
             out.push((lang.clone(), crate::tf!("Linked file {file} not found.", file = f)));
         }

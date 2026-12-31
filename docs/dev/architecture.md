@@ -18,6 +18,7 @@ Contents:
 9. [Cross-cutting concerns](#9-cross-cutting-concerns)
 10. [Testing](#10-testing)
 11. [Build, CI and release](#11-build-ci-and-release)
+12. [VS Code extension (`apps/vscode`, `susi-wasm`)](#12-vs-code-extension-appsvscode-susi-wasm)
 
 ---
 
@@ -70,6 +71,7 @@ flowchart LR
 | `susi`         | Translators, project managers      | Desktop GUI modeled on Sisulizer: project tree, translation grid, filter, dialogs |
 | `susi-cli`     | Developers, CI pipelines           | Headless tasks (scan, build, export, import, validate, ...), SlMake syntax and exit codes |
 | `susi-cli mcp` | AI agents                          | Model Context Protocol server exposing the same operations as tools           |
+| VS Code extension | Translators and developers      | Translation sheet, scan, build and validation in VS Code, also in the browser (see [12](#12-vs-code-extension-appsvscode-susi-wasm)) |
 
 ---
 
@@ -114,15 +116,18 @@ flowchart TB
 | `crates/workflow` | `susi-workflow` | Git workflow for translators: Rudi's workflow (`rudi-git`) for the files of a project          |
 | `crates/deepl`  | `susi-deepl`    | Machine translation with the DeepL API: protected placeholders and markup, key in the credential manager; copy and paste bridge to chat assistants |
 | `crates/mcp`    | `susi-mcp`      | MCP server (rmcp) exposing a project session as tools                                            |
+| `crates/wasm`   | `susi-wasm`     | `susi-core` as WebAssembly: a project session for the VS Code extension                          |
 | `apps/susi`     | `susi`          | Desktop GUI (egui immediate mode)                                                                |
 | `apps/susi-cli` | `susi-cli`      | Command line front end; also hosts the MCP server (`mcp` task)                                   |
-| `xtask`         | `xtask`         | `cargo xtask ci / dist / help / sbom / icons / set-version / fmt / lint / test`; `help` uses `susi-core` to scan and build the translation project of the user guide |
+| `apps/vscode`   | –               | VS Code extension in TypeScript (not a crate)                                                    |
+| `xtask`         | `xtask`         | `cargo xtask ci / dist / help / sbom / icons / vscode / set-version / fmt / lint / test`; `help` uses `susi-core` to scan and build the translation project of the user guide |
 | `assets/`       | –               | App icon master (`susi.svg`) and rendered `.ico`/`.png`, embedded by `apps/*/build.rs`; poses of the animated cat (`mascot/`) |
 | `testdata/`     | –               | Anonymized fixtures: demo projects and 193 further `.slp` files for round-trip tests             |
 
 Dependency rules:
 
 - `susi-core` depends on no other workspace crate. Everything else builds on it.
+- `susi-wasm` uses only `susi-core`.
 - `susi-workflow` connects the project model of `susi-core` (which files belong to a project) with
   `rudi-git`; it knows nothing about the GUI, CLI or MCP. No other crate uses `rudi-git` directly.
 - `susi-deepl` uses the project model of `susi-core` and only the credential helper access of
@@ -787,6 +792,8 @@ language.
 | MCP               | `crates/mcp/tests/mcp.rs`         | rmcp client against `SusiServer` over an in-memory duplex stream      |
 | CLI               | `apps/susi-cli/tests/cli.rs`      | Task chains and exit codes through `susi_cli::run_with`               |
 | GUI               | `apps/susi/src/tests.rs`          | Headless frames of the full UI against real projects                  |
+| WebAssembly       | `crates/wasm/tests/session.rs`    | Session of the VS Code extension: edits as line changes, scan and build with files in memory compared with files on disk |
+| VS Code extension | `apps/vscode/test`                | `wasm.test.mjs`: WebAssembly in Node; `suite/`: extension host on the desktop and in the browser; `ui.mjs`: keyboard and mouse with Playwright |
 
 All tests work on copies in temporary directories; `testdata/` is never modified. `cargo xtask ci`
 runs rustfmt, clippy (`-D warnings`) and all tests.
@@ -799,9 +806,13 @@ runs rustfmt, clippy (`-D warnings`) and all tests.
 flowchart LR
     trigger["Push or pull request"] --> test["test<br/>cargo xtask ci<br/>Windows, Linux, macOS"]
     trigger --> help["user guide<br/>cargo xtask help --check"]
+    trigger --> vscode["VS Code extension<br/>cargo xtask vscode, tests"]
     test -- "push to main" --> release["semantic-release<br/>version from Conventional Commits,<br/>CHANGELOG, set-version, tag, draft release"]
     help -- "push to main" --> release
+    vscode -- "push to main" --> release
     release -- "new version" --> build["build<br/>cargo xtask dist + sbom<br/>windows-x64, linux-x64, macos-arm64"]
+    release -- "new version" --> extension["extension<br/>cargo xtask vscode (.vsix)"]
+    extension --> publish
     build --> publish["publish<br/>draft becomes latest release"]
     publish --> pages["online help<br/>user guide to GitHub Pages"]
 ```
@@ -813,3 +824,53 @@ flowchart LR
 - `apps/*/build.rs` embed icon and version resources into the Windows executables via `winresource`.
 - Release archives contain `susi`, `susi-cli`, their SBOMs, the user guide (`help/en`, `help/de`),
   `README.md` and `CHANGELOG.md`, each with a `.sha256` checksum.
+
+---
+
+## 12. VS Code extension (`apps/vscode`, `susi-wasm`)
+
+The extension is a second user interface for the same rules. It is one bundle for the desktop and
+the browser (web worker), without Node modules, and has no logic about projects of its own: that is
+`susi-core`, compiled to WebAssembly by `crates/wasm`. The reasons for this design are in the
+[concept](vscode-extension-concept.md).
+
+```mermaid
+flowchart LR
+    subgraph webviews["Webviews"]
+        sheet["sheet<br/>visible rows only"]
+        text["Susi Text"]
+    end
+    subgraph host["Extension host or web worker"]
+        ext["model.ts, trees.ts,<br/>listView.ts, commands"]
+        wasm["SusiProject<br/>(susi-wasm, susi-core)"]
+    end
+    doc[("TextDocument<br/>.slp")]
+    files[("workspace.fs")]
+
+    sheet <-- "messages (protocol.ts)" --> ext
+    text <--> ext
+    ext -- "edit, scan, rows (JSON)" --> wasm
+    wasm -- "changed lines" --> ext
+    ext -- "WorkspaceEdit" --> doc
+    doc -- "text changed" --> ext
+    ext <-- "missing files" --> files
+```
+
+- **The document belongs to VS Code.** Undo, redo, save, hot exit and comparing work as for every
+  text file. `SusiProject` returns a change as one block of replaced lines, so that an edit is one
+  undo step. After every change of the document `sync` compares the text; if it is not the expected
+  one (undo, git, another editor), the project is read again. Rows are addressed by an id that is
+  only valid for one revision; an edit with an older revision is refused.
+- **Files for scan, build and validation.** WebAssembly cannot wait for a file. `susi_core::files`
+  is the only access to source and localized files: native programs use the disk, the extension a
+  `Memory`. A file that is not in it is recorded as missing; the extension loads all missing files
+  and repeats the operation until nothing is missing. It works on a copy of the project until then.
+- **Validation results and comments** are webviews with a table (`listView.ts`, `webview/list.ts`),
+  because tree views have no columns and no horizontal scroll bar. They share the columns with the
+  sheet (`webview/columns.ts`). Excluded validations are written to the `.sds` file at once.
+- **Undo in the sheet** goes through the queue of the edits (`Model.undo`); the undo of VS Code could
+  overtake an edit that is still on its way to the document.
+- **Texts of the user interface** come from the catalogs of `susi-core` (`uiTexts`), only those that
+  VS Code needs before the start (`package.nls*.json`) or for messages of the extension (`l10n/`)
+  are in `apps/vscode`.
+- **Version:** `package.json` has `0.0.0`; `cargo xtask vscode` packages with the workspace version.

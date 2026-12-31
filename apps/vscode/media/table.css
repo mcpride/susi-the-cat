@@ -1,0 +1,27 @@
+/* Tables with a fixed header and resizable columns (src/webview/columns.ts). */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; padding: 0; }
+.columns, .row { display: grid; grid-template-columns: var(--columns); }
+#header { overflow: hidden; flex: none; height: 26px; border-block: 1px solid var(--vscode-panel-border); background: var(--vscode-keybindingTable-headerBackground, transparent); }
+/* Wider than the rows, so that it can be scrolled as far as they can in spite of their scroll bar. */
+.columns { width: calc(var(--width) + 40px); height: 100%; }
+.columns .cell { position: relative; font-weight: 600; overflow: visible; border-right: 1px solid color-mix(in srgb, var(--vscode-foreground) 40%, transparent); }
+.columns button { color: inherit; background: none; padding: 0; font-weight: inherit; overflow: hidden; text-overflow: ellipsis; }
+.columns button:hover { background: none; }
+.columns .cell > :first-child { overflow: hidden; text-overflow: ellipsis; }
+.grip { position: absolute; right: -5px; top: 0; width: 9px; height: 100%; cursor: col-resize; touch-action: none; z-index: 1; }
+.grip:hover, .grip.active { background: linear-gradient(var(--vscode-sash-hoverBorder), var(--vscode-sash-hoverBorder)) center / 3px 100% no-repeat; }
+#body { position: relative; flex: 1; min-height: 0; overflow: auto; }
+#canvas { position: relative; overflow: hidden; width: max(100%, var(--width)); }
+.row { position: absolute; left: 0; right: 0; cursor: default; border-bottom: 1px solid var(--vscode-editorGroup-border, transparent); }
+.row .cell { border-right: 1px solid var(--vscode-tree-tableColumnsBorder, transparent); }
+.row:hover { background: var(--vscode-list-hoverBackground); }
+.row.selected { background: var(--vscode-list-inactiveSelectionBackground); color: var(--vscode-list-inactiveSelectionForeground); }
+#body:focus-within .row.selected { background: var(--vscode-list-activeSelectionBackground); color: var(--vscode-list-activeSelectionForeground); }
+.row.current { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+.cell { padding: 0 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; user-select: none; display: flex; align-items: center; min-width: 0; }
+.cell > span:not(.dot) { overflow: hidden; text-overflow: ellipsis; flex: 1; }
+#empty { padding: 12px; margin: 0; color: var(--vscode-descriptionForeground); }
+:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+@media (pointer: coarse) { .grip { width: 24px; right: -12px; } }

@@ -45,7 +45,7 @@ fn app_with_fixture(ctx: &egui::Context, tmp: &Path, ui_language: &str) -> SusiA
 
 #[test]
 fn sheet_sorting_cycles_and_orders() {
-    use crate::app::{SheetSort, SortColumn};
+    use susi_core::sort::{SheetSort, SortColumn};
     use susi_core::status::TranslationStatus;
     let ctx = egui::Context::default();
     let mut app = app_with_fixture(&ctx, &std::env::temp_dir(), "en");

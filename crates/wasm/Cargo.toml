@@ -1,0 +1,28 @@
+[package]
+name = "susi-wasm"
+description = "Susi the CAT: susi-core as WebAssembly for the VS Code extension (apps/vscode)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+susi-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+base64 = { workspace = true }
+wasm-bindgen = { workspace = true }
+
+# Local time of the browser or Node for the timestamps of a project.
+[target.'cfg(target_family = "wasm")'.dependencies]
+chrono = { workspace = true, features = ["wasmbind"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }

@@ -4,10 +4,11 @@ use egui::{Align, Color32, Key, Layout, Rect, RichText, Sense, Stroke, Ui, Vec2,
 use egui_extras::{Column, TableBuilder};
 use susi_core::i18n::{t, trn};
 use susi_core::model::{Project, Row, RowRef, display_stamp};
+use susi_core::sort::{SheetSort, SortColumn};
 use susi_core::status::{RowStatus, TranslationStatus};
 
 use crate::actions::Action;
-use crate::app::{Nav, SheetSort, SortColumn, SusiApp};
+use crate::app::{Nav, SusiApp};
 use crate::icons::{self, Icon};
 use crate::panels::{RowMenu, column_items, row_menu_items, status_color};
 use crate::selection::Click;

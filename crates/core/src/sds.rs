@@ -27,12 +27,16 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-use crate::error::{Result, read_file, write_file};
+use serde::{Deserialize, Serialize};
+
+use crate::error::{Result, read_file};
+use crate::files;
 use crate::model::{Project, RowRef};
 use crate::xml::{self, Element, Node};
 
 /// Which validation an exclusion belongs to: *Validate Original* or *Validate Translation*.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum Scope {
     Original,
     Translation,
@@ -51,7 +55,7 @@ impl Scope {
 
 /// One excluded validation: check `class` (Sisulizer class name, e.g. `TFormatValidation`) of the
 /// row identified by `context` and its original text `native`.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Exclusion {
     pub scope: Scope,
     pub class: String,
@@ -76,7 +80,7 @@ pub fn path(slp: &Path) -> PathBuf {
 impl Desktop {
     /// Reads `path`; a missing file gives an empty desktop.
     pub fn load(path: &Path) -> Result<Self> {
-        if !path.exists() {
+        if !files::exists(path) {
             return Ok(Self::default());
         }
         Self::parse(&read_file(path)?)
@@ -156,7 +160,7 @@ impl Desktop {
             ..Default::default()
         });
         set_exclusions(&mut doc.root, &self.exclusions);
-        write_file(path, &to_bytes(doc))?;
+        files::write(path, &to_bytes(doc))?;
         self.dirty = false;
         Ok(())
     }
