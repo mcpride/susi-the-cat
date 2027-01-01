@@ -124,6 +124,8 @@ fn page(syntax: &str, desc: &str, opts: &str, examples: &[&str]) -> String {
 
 fn workflow() -> String {
     let actions = item("status", t("State of the working copy (-online: also ask the server)."))
+        + &item("workflows", t("Lists the workflows of the configuration (* = selected)."))
+        + &item("select", t("Selects the workflow -workflow:ID for this working copy; the next\nfetch switches to it."))
         + &item("fetch", t("Get translation project: sets local changes aside and checks out\nthe latest version of the default branch."))
         + &item("save", t("Save changes: builds the localized files, saves the project and\ncommits and pushes the project files to a personal branch."))
         + &item("publish", t("Prepare publication: creates or updates the merge request (GitLab)\nor pull request (GitHub)."))
@@ -132,6 +134,12 @@ fn workflow() -> String {
         + &item("login", t("Stores the access token (read from stdin) with git's credential helper."))
         + &item("logout", t("Removes the stored access token."));
     let opts = item("-online", t("status: run git fetch and query merge/pull requests."))
+        + &item(
+            "-workflow:W",
+            t(
+                "select, fetch: id of the workflow (standard: the standard workflow).\nDefault: the selected one, otherwise \"translations\", otherwise standard.",
+            ),
+        )
         + &item("-branch:B", t("fetch: check out branch B; save: save to the new branch B."))
         + &item("-commit:C", t("fetch: check out commit, tag or branch C read-only."))
         + &item("-message:M", t("save: commit message (default: configuration)."))
@@ -146,7 +154,12 @@ fn workflow() -> String {
         "susi-cli workflow [action ...] [options] project.slp",
         t("Git workflow for translators (configuration: .config/rudi.toml, see README).\nActions are run in the given order (default: status):"),
         &(actions + "\n" + &opts),
-        &["susi-cli workflow fetch app.slp", "susi-cli workflow save publish -reviewer:anna app.slp", "susi-cli workflow status -online app.slp"],
+        &[
+            "susi-cli workflow fetch app.slp",
+            "susi-cli workflow fetch -workflow:rc app.slp",
+            "susi-cli workflow save publish -reviewer:anna app.slp",
+            "susi-cli workflow status -online app.slp",
+        ],
     );
     s += t("Never put access tokens into configuration files; susi only stores references to them.");
     s += "\n";

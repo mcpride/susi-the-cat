@@ -798,8 +798,9 @@ fn render_all_views_and_dialogs(ui_language: &str) {
             advanced: true,
             branch: "main".into(),
             commit: String::new(),
-            default_branch: "main".into(),
             branches: vec!["main".into(), "release".into()],
+            workflows: workflows(),
+            workflow: 0,
         }),
         Dialog::WorkflowSave(SaveDialog {
             message: "Translations".into(),
@@ -919,6 +920,54 @@ fn screenshots_of_rows() {
     run(&ctx, &mut app, 1);
     assert_eq!(app.shots.as_ref().unwrap().links_of(&app.shot_index, &first).len(), 1);
     let _ = std::fs::remove_dir_all(&tmp);
+}
+
+/// The standard workflow and one for a release.
+fn workflows() -> Vec<susi_workflow::WorkflowItem> {
+    let item = |id: Option<&str>, label: &str, description: &str, base: &str| susi_workflow::WorkflowItem {
+        id: id.map(Into::into),
+        label: label.into(),
+        description: description.into(),
+        base_branch: base.into(),
+        selected: id.is_none(),
+    };
+    vec![item(None, "Standard", "", "main"), item(Some("rc"), "Release 2.4", "Only corrections for the release", "rc/2.4")]
+}
+
+/// The branch follows the workflow chosen in the dialog, unless the user picked one.
+#[test]
+fn workflow_in_the_fetch_dialog() {
+    use crate::workflow_ui::Command;
+    let dialog = || FetchDialog {
+        save_first: false,
+        pending: false,
+        advanced: false,
+        branch: "main".into(),
+        commit: String::new(),
+        branches: vec!["main".into(), "rc/2.4".into(), "topic".into()],
+        workflows: workflows(),
+        workflow: 0,
+    };
+    let command = |d: &FetchDialog| {
+        let Command::Fetch { opts, workflow } = d.command() else { panic!("not a fetch") };
+        (workflow, opts.branch)
+    };
+    let mut d = dialog();
+    assert_eq!(command(&d), (None, None), "an unchanged workflow is not stored");
+    d.choose(1);
+    assert_eq!((d.branch.as_str(), command(&d)), ("rc/2.4", (Some("rc".into()), None)));
+    d.choose(0);
+    assert_eq!((d.branch.as_str(), command(&d)), ("main", (None, None)));
+    d.branch = "topic".into();
+    d.choose(1);
+    assert_eq!(command(&d), (Some("rc".into()), Some("topic".into())), "the picked branch wins");
+
+    // Back to the standard workflow, chosen on purpose.
+    let mut d = dialog();
+    for w in &mut d.workflows {
+        w.selected = !w.selected;
+    }
+    assert_eq!(command(&d).0.as_deref(), Some("standard"));
 }
 
 /// The sources of the user interface.
@@ -1723,4 +1772,31 @@ fn git_workflow_of_the_open_project() {
     finish(&mut app);
     assert_eq!(state(&app), Some((State::Saved, 0)));
     assert_eq!(git(&["-C", "server.git", "show", "--name-only", "--format=%s", "l10n/anna"]), "feat: New text\n\napp.json");
+
+    // A developer adds a workflow for translations: the dialog offers both and has it selected.
+    run_command(&mut app, Command::FetchDialog, &ctx);
+    assert!(matches!(&app.dialog, Some(Dialog::WorkflowFetch(d)) if d.workflows.len() == 1), "no choice without named workflows");
+    let config = std::fs::read_to_string(work.join(".config/rudi.toml")).unwrap();
+    std::fs::write(work.join(".config/rudi.toml"), config + "\n[workflows.translations]\nlabel = \"Translations\"\ngit.default_branch = \"gone\"\n").unwrap();
+    run_command(&mut app, Command::Refresh, &ctx);
+    finish(&mut app);
+    let active = |app: &SusiApp| {
+        let w = app.workflow.as_ref().unwrap();
+        let s = w.status.as_ref().unwrap();
+        (w.named, s.workflow.label.clone(), s.next_workflow.as_ref().map(|n| n.label.clone()))
+    };
+    assert_eq!(active(&app), (true, "Standard".into(), Some("Translations".into())));
+    run(&ctx, &mut app, 2);
+    run_command(&mut app, Command::FetchDialog, &ctx);
+    let Some(Dialog::WorkflowFetch(d)) = &mut app.dialog else { panic!("no dialog") };
+    assert_eq!((d.workflows.len(), d.workflow, d.branch.as_str()), (2, 1, "gone"));
+    assert_eq!(d.branches[..2], ["gone", "main"]);
+    // Cancelling changes nothing, and neither does an action that fails.
+    d.choose(0);
+    app.dialog = None;
+    let failing = susi_workflow::FetchOptions { commit: Some("no-such-version".into()), ..Default::default() };
+    run_command(&mut app, Command::Fetch { opts: failing, workflow: Some("standard".into()) }, &ctx);
+    finish(&mut app);
+    assert!(!work.join(".git/susi/workflow.local.toml").exists(), "nothing chosen");
+    assert!(app.workflow.as_ref().unwrap().wf.workflows()[1].selected);
 }

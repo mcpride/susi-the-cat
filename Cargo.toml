@@ -51,8 +51,8 @@ schemars = "1"
 base64 = "0.23"
 tempfile = "3"
 # git workflow: shared with Rudi (https://github.com/mcpride/rudi-git)
-rudi-git = "0.7"
-rudi-git-native = "0.7"
+rudi-git = "0.9"
+rudi-git-native = "0.9"
 # DeepL API (OS certificate store for proxies)
 ureq = { version = "3.5", default-features = false, features = ["rustls", "platform-verifier"] }
 sys-locale = "0.3"

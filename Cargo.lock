@@ -3413,9 +3413,9 @@ dependencies = [
 
 [[package]]
 name = "rudi-git"
-version = "0.7.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2c8f851a9e9df8005117e2af0d29fdcf7037fd4f0f02fe57a88657e66790b4fe"
+checksum = "1f12f01edd10c0474ede5a6caf34636cfc94c30a90767cf70ccaebf7a78d47d4"
 dependencies = [
  "serde",
  "serde_json",
@@ -3425,9 +3425,9 @@ dependencies = [
 
 [[package]]
 name = "rudi-git-native"
-version = "0.7.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a8209971d3b97aa9d5d461303546b15bafc81892d91f328c5ab28b95ecdfae2"
+checksum = "ccb4ecaf2bfb18dafd8ce0688d08b32e0d4c537946592b2d9b55949dfbfe4b41"
 dependencies = [
  "chrono",
  "pollster 0.4.0",

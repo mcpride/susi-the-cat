@@ -470,7 +470,7 @@ can replace SlMake in existing build pipelines.
 | `args.rs`     | Parses tasks, project path and options into an `Invocation`                 |
 | `help.rs`     | General and per-task help texts                                             |
 | `tasks.rs`    | One function per task; `Output` message sink with SlMake semantics          |
-| `workflow.rs` | `workflow` task: `init`, `config`, `status`, `fetch`, `save`, `publish`, `login`, `logout` |
+| `workflow.rs` | `workflow` task: `init`, `config`, `status`, `workflows`, `select`, `fetch`, `save`, `publish`, `login`, `logout` |
 | `screenshot.rs` | `screenshot` task: `list`, `add`, `link`, `unlink`, `remove`, `prune`, `refresh`, `import` |
 | `deepl.rs`    | `deepl` task: `status`, `login`, `logout`, `languages` (needs no project); `translate -engine:deepl` is in `tasks.rs` |
 
@@ -541,7 +541,7 @@ flowchart LR
 | Operations    | `scan`, `build`, `validate`, `statistics`, `fill_pseudo`                    |
 | TM / exchange | `tm_translate`, `tm_lookup`, `tm_save`, `export`, `import`                  |
 | Machine translation | `deepl_translate`, `deepl_usage`                                      |
-| Git workflow  | `workflow_status`, `workflow_fetch`, `workflow_save`, `workflow_publish`    |
+| Git workflow  | `workflow_status`, `workflow_list`, `workflow_select`, `workflow_fetch`, `workflow_save`, `workflow_publish` |
 
 ---
 
@@ -575,9 +575,16 @@ flowchart TB
 |-------------|----------------------------------------------------------------------------------------------------|
 | `flow`      | `Workflow` facade without `async`. Every action opens the working copy again (configuration and branch may have changed) and sets the files of the project as Rudi's content |
 | `paths`     | Files of a project: the `.slp`, its sources and outputs, linked files, the screenshot folder        |
-| `profile`   | Susi's `Profile`: `.susi/workflow.toml` as a fallback for `.config/rudi.toml`, `.git/susi/`, `SUSI_FORGE_TOKEN`, `susi-token`, `refs/susi/backup`, default texts and branch pattern, template of `workflow init` |
+| `profile`   | Susi's `Profile`: `.susi/workflow.toml` as a fallback for `.config/rudi.toml`, `.git/susi/`, `SUSI_FORGE_TOKEN`, `susi-token`, `refs/susi/backup`, default texts and branch pattern, the preferred workflow `translations`, template of `workflow init` |
 | `messages`  | Translator hook of `rudi-git`: Susi's words ("translation project") and the catalog `de-workflow.tsv`. A message missing there appears in Rudi's English |
 | `secret`    | Other secrets in git's credential helper (DeepL API key)                                            |
+
+The configuration can have several named workflows. `Profile::preferred_workflow` of `rudi-git`
+implements Susi's order: the workflow the user chose (stored in `.git/susi/workflow.local.toml`, also
+`standard`), then `translations`, then the standard workflow. A personal branch keeps its workflow.
+`Workflow::workflows` lists them, `select_workflow` only stores a choice. `fetch_workflow` (dialog
+*Get translation project*, `fetch -workflow:`, MCP) gets the project with another workflow first and
+stores the choice after that, so a failed fetch leaves the previous selection.
 
 ### 7.1 Workflow state
 

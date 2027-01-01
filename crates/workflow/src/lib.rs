@@ -8,6 +8,10 @@
 //! * **Prepare publication** ([`Workflow::publish`]): creates or updates a merge request (GitLab)
 //!   or pull request (GitHub) with reviewers.
 //!
+//! The configuration can have several named workflows, e.g. for a release phase
+//! ([`Workflow::workflows`]). The one the user chose applies, otherwise "translations"
+//! ([`profile::PREFERRED_WORKFLOW`]), otherwise the standard workflow.
+//!
 //! The workflow itself (git, configuration files, servers, access tokens) is the one of Rudi, the
 //! crates `rudi-git` and `rudi-git-native`. This crate adds what is special about Susi:
 //!
@@ -23,9 +27,10 @@ pub mod paths;
 pub mod profile;
 pub mod secret;
 
-pub use flow::{Workflow, published_message};
+pub use flow::{Workflow, published_message, workflow_id};
+pub use rudi_git::config::STANDARD;
 pub use rudi_git::forge::{self, MergeRequestQuery};
 pub use rudi_git::{
     Config, Error, FileChange, Forge, GetLatestOptions as FetchOptions, GetLatestReport as FetchReport, MergeRequest, MergeRequestDraft, MergeRequestState,
-    Provider, PublishOptions, PublishReport, Result, SaveOptions, SaveReport, State, Status, StatusOptions, User,
+    Provider, PublishOptions, PublishReport, Result, SaveOptions, SaveReport, State, Status, StatusOptions, User, WorkflowInfo, WorkflowItem,
 };

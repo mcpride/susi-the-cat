@@ -27,6 +27,7 @@ scan updates the project from the source files, build writes the localized files
 If the project is in a git working copy configured for the translation workflow (.config/rudi.toml, older: .susi/workflow.toml): \
 workflow_status -> workflow_fetch (latest version) -> translate -> workflow_save (commit + push to a personal branch) -> \
 workflow_publish (GitLab merge request or GitHub pull request for review). \
+If workflow_status names a wrong workflow, see workflow_list and workflow_select. \
 Rows may have screenshots (list_rows/get_row: screenshots [{id, title, area}], area = [x, y, width, height] in pixels): \
 if the meaning, tone or available space of a text is unclear, look at them with get_screenshot(id) before translating. \
 Rows with `data` instead of text hold pictures or binary data (.resx images, byte arrays): get_picture shows a picture, \
@@ -174,6 +175,12 @@ pub struct TmLookupInput {
 pub struct WorkflowStatusInput {
     /// Run git fetch and query merge/pull requests on the server (default false).
     pub online: Option<bool>,
+}
+
+#[derive(Debug, Default, Deserialize, JsonSchema)]
+pub struct WorkflowSelectInput {
+    /// Id of a workflow from workflow_list ("standard": the standard workflow).
+    pub id: String,
 }
 
 #[derive(Debug, Default, Deserialize, JsonSchema)]
@@ -453,14 +460,28 @@ impl SusiServer {
     }
 
     #[tool(
-        description = "Git workflow state of the open project: up_to_date | update_available | modified | saved | in_review | published | detached, with changed project files, branch, provider (gitlab, github) and merge/pull request."
+        description = "Git workflow state of the open project: up_to_date | update_available | modified | saved | in_review | published | detached, with changed project files, branch, active workflow, next_workflow (workflow_fetch switches to it), provider (gitlab, github) and merge/pull request."
     )]
     fn workflow_status(&self, Parameters(i): Parameters<WorkflowStatusInput>) -> Result<String, String> {
         self.run(|s| s.workflow_status(i.online.unwrap_or(false)))
     }
 
     #[tool(
-        description = "Get translation project: sets local changes aside (git stash) and checks out the latest version of the default branch (or a given branch/commit), then reopens the project."
+        description = "List the workflows of the configuration (id, label, description, base_branch, selected), e.g. one for translations and one for a release. Without a choice of the user, \"translations\" applies if it exists, otherwise \"standard\"."
+    )]
+    fn workflow_list(&self) -> Result<String, String> {
+        self.run(|s| s.workflow_list())
+    }
+
+    #[tool(
+        description = "Select the workflow for this working copy and return the state. Only the setting changes: workflow_fetch then switches to its base branch; an existing personal branch keeps its workflow."
+    )]
+    fn workflow_select(&self, Parameters(i): Parameters<WorkflowSelectInput>) -> Result<String, String> {
+        self.run(|s| s.workflow_select(&i.id))
+    }
+
+    #[tool(
+        description = "Get translation project: sets local changes aside (git stash) and checks out the latest version of the workflow's base branch (or a given branch/commit), then reopens the project."
     )]
     fn workflow_fetch(&self, Parameters(i): Parameters<WorkflowFetchInput>) -> Result<String, String> {
         self.run(|s| s.workflow_fetch(&i))
