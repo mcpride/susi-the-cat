@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261123194613" version="4.0.374" date="20261218153627" scan="39" scanned="20261218153627">
+<document created="20261123194613" version="4.0.374" date="20270101175022" scan="40" scanned="20270101175003">
   <lang id="en"/>
   <lang id="de"/>
   <source class="TMarkdownSource" name="src\*.md" original="en" dialect="mdbook">
@@ -1038,6 +1038,10 @@
       <row id="*Workflow › Get translation project…* replaces your local copy with the latest version from the server. If you have changes that are not saved on the server yet, Susi warns you: they are set aside and can only be restored by a developer. Save them first if you want to keep them." created="20261209133500">
         <native>*Workflow › Get translation project…* replaces your local copy with the latest version from the server. If you have changes that are not saved on the server yet, Susi warns you: they are set aside and can only be restored by a developer. Save them first if you want to keep them.</native>
         <lang id="de" date="20261123194651">*Workflow › Übersetzungsprojekt holen…* ersetzt Ihre lokale Kopie durch die neueste Version vom Server. Haben Sie Änderungen, die noch nicht auf dem Server gespeichert sind, warnt Susi Sie: Sie werden beiseitegelegt und lassen sich nur von einem Entwickler wiederherstellen. Speichern Sie sie vorher zwischen, wenn Sie sie behalten wollen.</lang>
+      </row>
+      <row id="If your developers have set up several workflows, for example one for translations and one for corrections of a release, the dialog shows the selection box *Workflow*. Usually the right one is already selected. Susi remembers your choice. Changes you have already saved stay in the workflow in which you started them. The status bar shows the current workflow next to the state." state="0" created="20270101175003">
+        <native>If your developers have set up several workflows, for example one for translations and one for corrections of a release, the dialog shows the selection box *Workflow*. Usually the right one is already selected. Susi remembers your choice. Changes you have already saved stay in the workflow in which you started them. The status bar shows the current workflow next to the state.</native>
+        <lang id="de" date="20270101175022" status="2">Haben Ihre Entwickler mehrere Workflows eingerichtet, zum Beispiel einen für Übersetzungen und einen für Korrekturen an einem Release, zeigt der Dialog das Auswahlfeld *Workflow*. Meist ist der richtige schon gewählt. Susi merkt sich Ihre Auswahl. Änderungen, die Sie bereits gespeichert haben, bleiben in dem Workflow, in dem Sie sie begonnen haben. Die Statusleiste zeigt den aktuellen Workflow neben dem Zustand.</lang>
       </row>
       <row id="Saving changes" created="20261209133500">
         <native>Saving changes</native>

@@ -79,6 +79,7 @@ impl FakeForge {
         MergeRequest {
             iid,
             title: d.title.clone(),
+            description: d.description.clone(),
             url: format!("https://gitlab.example.com/group/app/-/merge_requests/{iid}"),
             state: MergeRequestState::Open,
             source_branch: d.source_branch.clone(),
@@ -387,6 +388,95 @@ fn further_files_from_old_and_new_configurations() {
     let saved = wf.save(&p, &wf.save_defaults()).unwrap();
     assert!(saved.pushed && saved.branch.starts_with("l10n/"));
     assert_eq!(git(&work, &["show", "--name-only", "--format=", "HEAD"]), "docs/other.md");
+}
+
+const WORKFLOWS: &str = r#"
+[git]
+default_branch = "main"
+[workflows.rc]
+label = "Release 2.4"
+description = "Only corrections"
+git.default_branch = "rc/2.4"
+"#;
+
+/// The configuration with two named workflows on `main`; `l10n-base` and `rc/2.4` have the old one.
+fn setup_workflows(tmp: &Path, translations: &str) -> (Workflow, PathBuf, PathBuf) {
+    let (dev, work) = setup(tmp);
+    git(&dev, &["push", "-q", "origin", "main:l10n-base", "main:rc/2.4"]);
+    std::fs::write(dev.join(".susi").join("workflow.toml"), format!("{CONFIG}{WORKFLOWS}{translations}")).unwrap();
+    git(&dev, &["commit", "-q", "-am", "workflows"]);
+    git(&dev, &["push", "-q", "origin", "main"]);
+    git(&work, &["pull", "-q"]);
+    let slp_path = work.join("l10n").join("app.slp");
+    (detect(&slp_path).unwrap(), work, slp_path)
+}
+
+fn selected(wf: &Workflow) -> String {
+    wf.workflows().iter().find(|w| w.selected).map(|w| susi_workflow::workflow_id(w).to_string()).unwrap()
+}
+
+/// 1. the choice of the user, 2. "translations", 3. the standard workflow.
+#[test]
+fn several_workflows() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (wf, work, slp_path) = setup_workflows(tmp.path(), "[workflows.translations]\ngit.default_branch = \"l10n-base\"\n");
+    let local = work.join(".git").join("susi").join("workflow.local.toml");
+    let branch = || git(&work, &["branch", "--show-current"]);
+    let p = slp::load(&slp_path).unwrap();
+    let status = |wf: &Workflow| wf.status(&p, StatusOptions::default()).unwrap();
+    assert!(wf.has_named_workflows());
+    let bases: Vec<_> = wf.workflows().into_iter().map(|w| (w.id, w.base_branch)).collect();
+    assert_eq!(bases, [(None, "main".into()), (Some("rc".into()), "rc/2.4".into()), (Some("translations".into()), "l10n-base".into())]);
+    assert_eq!(selected(&wf), "translations");
+    let st = status(&wf);
+    assert_eq!((st.workflow.id, st.next_workflow.and_then(|w| w.id).as_deref()), (None, Some("translations")));
+    assert!(st.hint.contains("\"translations\" applies") && st.hint.contains("translation project"), "{}", st.hint);
+
+    // Fetching with the preferred workflow is no choice; its branch has the old configuration.
+    assert_eq!(wf.fetch(&FetchOptions::default()).unwrap().target, "l10n-base");
+    assert!(!local.exists());
+    assert_eq!(status(&wf).workflow.id.as_deref(), Some("translations"));
+
+    // What fails keeps the previous workflow.
+    let missing = FetchOptions { branch: Some("gone".into()), ..Default::default() };
+    assert!(wf.fetch_workflow("standard", &missing).is_err());
+    assert!(!local.exists());
+    assert_eq!((branch().as_str(), selected(&wf).as_str()), ("l10n-base", "translations"));
+
+    // The standard workflow chosen on purpose stays.
+    assert_eq!(wf.fetch_workflow("standard", &FetchOptions::default()).unwrap().target, "main");
+    assert_eq!(selected(&wf), "standard");
+    assert_eq!(wf.fetch(&FetchOptions::default()).unwrap().target, "main");
+    let e = wf.fetch_workflow("typo", &FetchOptions::default()).unwrap_err().to_string();
+    assert!(e.contains("typo") && e.contains("standard, rc, translations"), "{e}");
+    assert_eq!(selected(&detect(&slp_path).unwrap()), "standard");
+
+    // Selecting only changes the setting.
+    wf.select_workflow("rc").unwrap();
+    assert_eq!((branch().as_str(), selected(&wf).as_str()), ("main", "rc"));
+    assert_eq!(wf.fetch(&FetchOptions::default()).unwrap().target, "rc/2.4");
+}
+
+#[test]
+fn without_a_workflow_for_translations() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (wf, work, slp_path) = setup_workflows(tmp.path(), "");
+    assert_eq!(selected(&wf), "standard");
+    assert_eq!(wf.fetch(&FetchOptions::default()).unwrap().target, "main");
+
+    // The branch of the release has no configuration at all: the one in use is kept.
+    let dev = tmp.path().join("dev");
+    git(&dev, &["switch", "-q", "-c", "rc/2.4", "origin/rc/2.4"]);
+    git(&dev, &["rm", "-q", "-r", ".susi"]);
+    git(&dev, &["commit", "-q", "-m", "no config"]);
+    git(&dev, &["push", "-q", "origin", "rc/2.4"]);
+    wf.fetch_workflow("rc", &FetchOptions::default()).unwrap();
+    assert!(work.join(".susi").join("workflow.toml").exists());
+    // Again, now that the choice is stored in the working copy file.
+    wf.fetch(&FetchOptions::default()).unwrap();
+    assert_eq!(wf.workflows().len(), 2);
+    let st = wf.status(&slp::load(&slp_path).unwrap(), StatusOptions::default()).unwrap();
+    assert_eq!(st.workflow.label, "Release 2.4");
 }
 
 #[test]

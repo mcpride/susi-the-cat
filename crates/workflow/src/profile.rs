@@ -12,6 +12,10 @@ pub const OLD_REPO_FILE: &str = ".susi/workflow.toml";
 /// Environment variable with an access token for `token = "auto"`.
 pub const ENV_TOKEN: &str = "SUSI_FORGE_TOKEN";
 
+/// Id of the named workflow that applies until the user chooses one; without it the standard
+/// workflow applies.
+pub const PREFERRED_WORKFLOW: &str = "translations";
+
 /// Template for `.config/rudi.toml` (written by `susi-cli workflow init`). Settings with other
 /// defaults in Rudi are comments, so that each program keeps its own.
 pub const TEMPLATE: &str = r#"# Git workflow for Susi and Rudi (see README of Susi, "Git workflow").
@@ -47,6 +51,12 @@ assign_as = "reviewers"    # reviewers | assignees | both (GitHub teams can only
 offer_committers = true
 squash = false             # GitLab only (GitHub: repository settings)
 remove_source_branch = true
+
+# Named workflows override some of these settings. Susi uses the one called "translations" until
+# the user chooses another one.
+# [workflows.translations]
+# label = "Translations"
+# git.default_branch = "develop"
 "#;
 
 /// The profile of Susi.
@@ -62,6 +72,7 @@ pub fn susi() -> Profile {
     p.backup_prefix = "susi backup".into();
     p.backup_refs = "refs/susi/backup".into();
     p.template = TEMPLATE.into();
+    p.preferred_workflow = Some(PREFERRED_WORKFLOW.into());
     p.defaults.git.branch_pattern = "l10n/{user}/{date}".into();
     p.defaults.save.message = "Update translations ({project})".into();
     p.defaults.save.semantic_prefix = "fix".into();

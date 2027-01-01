@@ -61,6 +61,14 @@ fn unchanged(text: &str) -> Option<&'static str> {
         t("The git remote must not be empty"),
         t("The branch pattern must not be empty"),
         t("Invalid access token"),
+        t("Standard"),
+        t("Unknown workflow \"{workflow}\" (known: {known})"),
+        t(
+            "The title and description do not show the most significant change of the saved commits (its type or a breaking change). After the commits are combined, a release tool will not see it."
+        ),
+        t(
+            "The breaking change is in the description, but the server uses only the title when it combines the commits: a release tool will not see it. A maintainer can add the description to the squash commit message in the settings of the project."
+        ),
         t(
             "Invalid token reference \"{value}\" (allowed: auto, env:NAME, credential, credential:USER, none). Never put the token itself into a configuration file."
         ),
@@ -107,7 +115,11 @@ fn reworded(text: &str) -> Option<String> {
             t("A fixed version is checked out. Get the translation project to continue working.").into()
         }
         "You selected the workflow \"{workflow}\": get the latest version to start with it." => {
-            t("You selected the workflow \"{workflow}\": get the translation project to start with it.").into()
+            // Not "you selected": it can also be the preferred one.
+            t("The workflow \"{workflow}\" applies to this project: get the translation project to start with it.").into()
+        }
+        "The title or description of the review no longer fits the saved changes. Ask for a review again to update them." => {
+            t("The title or description of the review no longer fits the saved changes. Prepare the publication again to update them.").into()
         }
         "The branch \"{branch}\" was already published and removed on the server. Get the latest version first." => {
             t("The branch \"{branch}\" was already published and removed on the server. Get the translation project first.").into()

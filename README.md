@@ -512,7 +512,8 @@ Tools (33):
 - `deepl_translate` (rows, languages, `overwrite`, `formality`, `glossary`, `use_comments`),
   `deepl_usage` (see [Machine translation](#machine-translation-deepl))
 - `export`, `import`, `fill_pseudo`
-- `workflow_status`, `workflow_fetch`, `workflow_save`, `workflow_publish` (see [Git workflow](#git-workflow-gitlab-github))
+- `workflow_status`, `workflow_list`, `workflow_select`, `workflow_fetch`, `workflow_save`,
+  `workflow_publish` (see [Git workflow](#git-workflow-gitlab-github))
 
 A typical agent workflow:
 
@@ -634,7 +635,7 @@ a translation project; a repository set up for Susi works with Rudi, too, and vi
 
 | Action                                 | What happens                                                                                                                                   |
 |----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Get translation project**            | `git fetch`, check out the latest commit of the default branch, clean up. Uncommitted changes go to `git stash`, local commits to a backup branch. |
+| **Get translation project**            | `git fetch`, check out the latest commit of the default branch (the base branch of the [workflow](#several-workflows)), clean up. Uncommitted changes go to `git stash`, local commits to a backup branch. |
 | **Save changes**                       | Build (optional), save the project, create a personal branch (`l10n/{user}/{date}`) when on the default branch, commit the project files and push. |
 | **Prepare publication**                | Create or update a GitLab merge request or GitHub pull request with reviewers (configured names or previous committers).                       |
 
@@ -717,8 +718,43 @@ remove_source_branch = true
 
 `git.paths` of older configurations (files and folders) still works. Settings the file leaves out
 have Susi's defaults in Susi and Rudi's in Rudi, e.g. the commit message and the branch pattern;
-Rudi does not know the placeholder `{project}`. Named workflows (`[workflows.<id>]`) are read, but
-only Rudi offers to choose one so far.
+Rudi does not know the placeholder `{project}`.
+
+### Several workflows
+
+Named workflows (`[workflows.<id>]`) override some of these settings, e.g. to translate on another
+base branch than the developers, or only to correct texts during a release phase:
+
+```toml
+[workflows.translations]
+label = "Translations"
+git.default_branch = "develop"
+
+[workflows.rc]
+label = "Release 2.4 – corrections only"
+description = "Only corrections for the release. New texts go into \"Translations\"."
+git.default_branch = "rc/2.4"
+```
+
+Which one Susi uses, in this order:
+
+1. the workflow the user chose for this working copy, also the standard one,
+2. the workflow with the id `translations`, if it exists and is not `hidden`,
+3. the standard workflow (the settings outside of `[workflows]`).
+
+So a developer who adds `[workflows.translations]` needs no action of the translators. Rudi does not
+have this convention: it starts with the standard workflow.
+
+- *Get translation project* shows a selection box as soon as there is a choice. The choice is stored
+  in `.git/susi/workflow.local.toml` (`workflow = "rc"`, or `"standard"`) when getting the project
+  worked. Keeping the preselected workflow stores nothing.
+- A personal branch keeps the workflow it was started with, and changes go back to its base branch.
+  Choosing another workflow takes effect with the next *Get translation project*.
+- With named workflows, the status bar shows the active one, and its tooltip the one the next
+  *Get translation project* switches to.
+
+All settings of named workflows are described in the
+[documentation of Rudi](https://github.com/mcpride/rudi-git/blob/main/docs/concept-named-workflows.md).
 
 `publish.assign_as` decides how the people chosen in *Prepare publication* (`reviewers`, the
 dialog, `-reviewer:`) are entered in the merge request: as **reviewers** (default), as
@@ -756,12 +792,15 @@ credentials themselves.
 ```powershell
 susi-cli workflow status -online app.slp
 susi-cli workflow fetch app.slp
+susi-cli workflow workflows app.slp                 # list the workflows (* = selected)
+susi-cli workflow fetch -workflow:rc app.slp        # change to a workflow and get the project
+susi-cli workflow select -workflow:standard app.slp # only store the choice
 susi-cli workflow save -message:"Spanish texts" -prefix:feat app.slp
 susi-cli workflow save publish -reviewer:anna app.slp
 ```
 
-MCP: `workflow_status`, `workflow_fetch` (refuses to discard unsaved changes unless
-`discard_changes`), `workflow_save`, `workflow_publish`. On the command line and in the
+MCP: `workflow_status`, `workflow_list`, `workflow_select`, `workflow_fetch` (optionally with another
+`workflow`; refuses to discard unsaved changes unless `discard_changes`), `workflow_save`, `workflow_publish`. On the command line and in the
 GUI, git may open the sign-in window of Git Credential Manager when it contacts the server; the MCP
 server never does.
 

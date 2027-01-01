@@ -126,7 +126,7 @@ pub fn task_options(task: &str) -> &'static [&'static str] {
         "mcp" => &["tm"],
         "screenshot" => &["key", "source", "id", "title", "area", "prune"],
         "copy" => &["lang", "from", "overwrite", "include", "exclude", "since", "until", "datetype"],
-        "workflow" => &["online", "branch", "commit", "message", "prefix", "ciskip", "nobuild", "title", "description", "reviewer", "target"],
+        "workflow" => &["online", "workflow", "branch", "commit", "message", "prefix", "ciskip", "nobuild", "title", "description", "reviewer", "target"],
         _ => &[],
     }
 }

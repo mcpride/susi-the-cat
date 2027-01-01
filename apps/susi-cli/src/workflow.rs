@@ -1,16 +1,17 @@
-//! `workflow` task: git workflow for translators (status, fetch, save, publish, init, config, login, logout).
+//! `workflow` task: git workflow for translators (status, workflows, select, fetch, save,
+//! publish, init, config, login, logout).
 
 use std::io::BufRead;
 
 use susi_core::i18n::{t, trn};
 use susi_core::{ops, slp, tf};
-use susi_workflow::{FetchOptions, Provider, Status, StatusOptions, Workflow, published_message};
+use susi_workflow::{FetchOptions, Provider, Status, StatusOptions, Workflow, published_message, workflow_id};
 
 use crate::args::TaskArgs;
 use crate::tasks::{Output, State};
 
 /// Sub-actions in the order given (`susi-cli workflow save publish app.slp`).
-pub const ACTIONS: &[&str] = &["status", "fetch", "save", "publish", "init", "config", "login", "logout"];
+pub const ACTIONS: &[&str] = &["status", "workflows", "select", "fetch", "save", "publish", "init", "config", "login", "logout"];
 
 fn bool_option(a: &TaskArgs, name: &str) -> Option<bool> {
     if !a.flag(name) {
@@ -41,6 +42,11 @@ pub fn run(a: &TaskArgs, st: &mut State, o: &mut Output<'_>) -> Result<(), Strin
     for action in actions.iter().filter(|x| *x != "init") {
         let r = match action.as_str() {
             "status" => status(a, st, &wf, o),
+            "workflows" => {
+                workflows(&wf, o);
+                Ok(())
+            }
+            "select" => select(a, &wf, o),
             "fetch" => fetch(a, st, &wf, o),
             "save" => save(a, st, &wf, o),
             "publish" => publish(a, &wf, o),
@@ -54,11 +60,35 @@ pub fn run(a: &TaskArgs, st: &mut State, o: &mut Output<'_>) -> Result<(), Strin
     Ok(())
 }
 
-fn print_status(s: &Status, o: &mut Output<'_>) {
+/// The workflows to choose from, the selected one marked with `*`.
+fn workflows(wf: &Workflow, o: &mut Output<'_>) {
+    for w in wf.workflows() {
+        let mark = if w.selected { "*" } else { " " };
+        o.info(format!("{mark} {:<16} {} [{}]", workflow_id(&w), w.label, w.base_branch));
+        if !w.description.is_empty() {
+            o.info(format!("    {}", w.description));
+        }
+    }
+}
+
+fn select(a: &TaskArgs, wf: &Workflow, o: &mut Output<'_>) -> Result<(), String> {
+    let id = a.value("workflow").map(str::trim).filter(|id| !id.is_empty()).ok_or_else(|| t("Which workflow? Use -workflow:ID.").to_string())?;
+    wf.select_workflow(id).map_err(|e| e.to_string())?;
+    o.info(tf!("Workflow selected: {workflow}", workflow = id));
+    Ok(())
+}
+
+fn print_status(s: &Status, named: bool, o: &mut Output<'_>) {
     o.info(tf!("State: {state}", state = s.state.label()));
     o.info(&s.hint);
     let github = s.provider == Some(Provider::GitHub);
     o.info(tf!("Branch: {branch} (default branch: {default})", branch = s.branch.as_deref().unwrap_or("-"), default = s.default_branch));
+    if named || s.workflow.id.is_some() {
+        o.info(tf!("Workflow: {workflow}", workflow = s.workflow.label));
+    }
+    if let Some(next) = &s.next_workflow {
+        o.info(tf!("\"Get translation project\" switches to the workflow: {workflow}", workflow = next.label));
+    }
     if !s.changed.is_empty() {
         o.info(trn(s.changed.len(), "{n} changed file:", "{n} changed files:"));
         for f in &s.changed {
@@ -93,7 +123,7 @@ fn status(a: &TaskArgs, st: &mut State, wf: &Workflow, o: &mut Output<'_>) -> Re
     let online = a.flag("online");
     let p = st.load(o)?;
     let s = wf.status(p, StatusOptions { fetch: online, online }).map_err(|e| e.to_string())?;
-    print_status(&s, o);
+    print_status(&s, wf.has_named_workflows(), o);
     Ok(())
 }
 
@@ -102,7 +132,11 @@ fn fetch(a: &TaskArgs, st: &mut State, wf: &Workflow, o: &mut Output<'_>) -> Res
         o.warn(t("Unsaved changes of previous tasks are discarded."));
     }
     let opts = FetchOptions { branch: a.value("branch").map(str::to_string), commit: a.value("commit").map(str::to_string), ..Default::default() };
-    let r = wf.fetch(&opts).map_err(|e| e.to_string())?;
+    let r = match a.value("workflow").map(str::trim).filter(|id| !id.is_empty()) {
+        Some(id) => wf.fetch_workflow(id, &opts),
+        None => wf.fetch(&opts),
+    }
+    .map_err(|e| e.to_string())?;
     st.project = None;
     st.changed = false;
     if let Some(b) = &r.backup {
@@ -182,6 +216,9 @@ fn publish(a: &TaskArgs, wf: &Workflow, o: &mut Output<'_>) -> Result<(), String
     let r = wf.publish(&opts).map_err(|e| e.to_string())?;
     let mr = &r.merge_request;
     o.info(format!("{} {} {} ({})", published_message(wf.provider(), r.created), r.reference, mr.title, mr.url));
+    for w in &r.warnings {
+        o.warn(w);
+    }
     Ok(())
 }
 

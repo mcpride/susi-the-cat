@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<document created="20261103155355" version="4.0.374" date="20261231134205" scan="55" scanned="20261231134205">
+<document created="20261103155355" version="4.0.374" date="20270101175022" scan="56" scanned="20270101175003">
   <lang id="en"/>
   <lang id="de"/>
-  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261231123854">
+  <source class="TTsvSource" name="de-core.tsv" original="en" date="20261231140454">
     <outputfile dir="." localized="&lt;iso&gt;-core.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-core.tsv" state="0" created="20261103155355">
       <row id="Not translated" created="20261103155355" note="Status" notereadonly="1">
@@ -1412,7 +1412,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261231123854">
+  <source class="TTsvSource" name="de-gui.tsv" original="en" date="20261231140454">
     <outputfile dir="." localized="&lt;iso&gt;-gui.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-gui.tsv" state="0" created="20261103155355">
       <row id="Information" created="20261103155355" note="Application, log" notereadonly="1">
@@ -3485,7 +3485,7 @@
       </row>
     </node>
   </source>
-  <source class="TTsvSource" name="de-workflow.tsv" original="en" date="20261230122402">
+  <source class="TTsvSource" name="de-workflow.tsv" original="en" date="20270101163306">
     <outputfile dir="." localized="&lt;iso&gt;-workflow.&lt;ext&gt;"/>
     <node class="TTsvNode" name="de-workflow.tsv" state="0" created="20261112175203">
       <row id="A fixed version is checked out. Get the translation project to continue working." created="20261112175203">
@@ -3752,9 +3752,61 @@
         <native>The workflow "{workflow}" is not in the configuration of this version. The settings of the standard workflow apply.</native>
         <lang id="de" date="20261218150655" status="3">Der Workflow "{workflow}" steht nicht in der Konfiguration dieser Version. Es gelten die Einstellungen des Standard-Workflows.</lang>
       </row>
-      <row id="You selected the workflow &quot;{workflow}&quot;: get the translation project to start with it." state="0" created="20261218150655">
-        <native>You selected the workflow "{workflow}": get the translation project to start with it.</native>
-        <lang id="de" date="20261218150655" status="3">Sie haben den Workflow "{workflow}" gewählt: Holen Sie das Übersetzungsprojekt, um damit zu beginnen.</lang>
+      <row id="The workflow &quot;{workflow}&quot; applies to this project: get the translation project to start with it." state="0" created="20270101175003">
+        <native>The workflow "{workflow}" applies to this project: get the translation project to start with it.</native>
+        <lang id="de" date="20270101175003" status="3">Für dieses Projekt gilt der Workflow "{workflow}": Holen Sie das Übersetzungsprojekt, um damit zu beginnen.</lang>
+      </row>
+      <row id="Standard" state="0" created="20270101175003">
+        <native>Standard</native>
+        <lang id="de" date="20270101175003" status="3">Standard</lang>
+      </row>
+      <row id="Unknown workflow &quot;{workflow}&quot; (known: {known})" state="0" created="20270101175003">
+        <native>Unknown workflow "{workflow}" (known: {known})</native>
+        <lang id="de" date="20270101175003" status="3">Unbekannter Workflow "{workflow}" (bekannt: {known})</lang>
+      </row>
+      <row id="The title and description do not show the most significant change of the saved commits (its type or a breaking change). After the commits are combined, a release tool will not see it." state="0" created="20270101175003">
+        <native>The title and description do not show the most significant change of the saved commits (its type or a breaking change). After the commits are combined, a release tool will not see it.</native>
+        <lang id="de" date="20270101175003" status="3">Titel und Beschreibung nennen die wichtigste Änderung der gespeicherten Commits nicht (ihren Typ oder eine inkompatible Änderung). Nach dem Zusammenfassen der Commits erkennt ein Release-Werkzeug sie nicht.</lang>
+      </row>
+      <row id="The breaking change is in the description, but the server uses only the title when it combines the commits: a release tool will not see it. A maintainer can add the description to the squash commit message in the settings of the project." state="0" created="20270101175003">
+        <native>The breaking change is in the description, but the server uses only the title when it combines the commits: a release tool will not see it. A maintainer can add the description to the squash commit message in the settings of the project.</native>
+        <lang id="de" date="20270101175003" status="3">Die inkompatible Änderung steht in der Beschreibung, der Server verwendet beim Zusammenfassen der Commits aber nur den Titel: Ein Release-Werkzeug erkennt sie nicht. Ein Maintainer kann die Beschreibung in den Projekteinstellungen in die Squash-Commit-Nachricht aufnehmen.</lang>
+      </row>
+      <row id="The title or description of the review no longer fits the saved changes. Prepare the publication again to update them." state="0" created="20270101175003">
+        <native>The title or description of the review no longer fits the saved changes. Prepare the publication again to update them.</native>
+        <lang id="de" date="20270101175003" status="3">Titel oder Beschreibung der Prüfung passen nicht mehr zu den gespeicherten Änderungen. Bereiten Sie die Veröffentlichung erneut vor, um sie zu aktualisieren.</lang>
+      </row>
+      <row id="Workflow:" state="0" created="20270101175003">
+        <native>Workflow:</native>
+        <lang id="de" date="20270101175003" status="3">Workflow:</lang>
+      </row>
+      <row id="Workflow: {workflow}" state="0" created="20270101175003">
+        <native>Workflow: {workflow}</native>
+        <lang id="de" date="20270101175003" status="3">Workflow: {workflow}</lang>
+      </row>
+      <row id="&quot;Get translation project&quot; switches to the workflow: {workflow}" state="0" created="20270101175003">
+        <native>"Get translation project" switches to the workflow: {workflow}</native>
+        <lang id="de" date="20270101175003" status="3">„Übersetzungsprojekt holen“ wechselt zum Workflow: {workflow}</lang>
+      </row>
+      <row id="Workflow selected: {workflow}" state="0" created="20270101175003">
+        <native>Workflow selected: {workflow}</native>
+        <lang id="de" date="20270101175003" status="3">Workflow gewählt: {workflow}</lang>
+      </row>
+      <row id="Which workflow? Use -workflow:ID." state="0" created="20270101175003">
+        <native>Which workflow? Use -workflow:ID.</native>
+        <lang id="de" date="20270101175003" status="3">Welcher Workflow? Geben Sie -workflow:ID an.</lang>
+      </row>
+      <row id="Lists the workflows of the configuration (* = selected)." state="0" created="20270101175003">
+        <native>Lists the workflows of the configuration (* = selected).</native>
+        <lang id="de" date="20270101175003" status="3">Listet die Workflows der Konfiguration auf (* = gewählt).</lang>
+      </row>
+      <row id="Selects the workflow -workflow:ID for this working copy; the next\nfetch switches to it." state="0" created="20270101175003">
+        <native>Selects the workflow -workflow:ID for this working copy; the next#lfetch switches to it.</native>
+        <lang id="de" date="20270101175003" status="3">Wählt den Workflow -workflow:ID für diese Arbeitskopie; das nächste#lfetch wechselt zu ihm.</lang>
+      </row>
+      <row id="select, fetch: id of the workflow (standard: the standard workflow).\nDefault: the selected one, otherwise &quot;translations&quot;, otherwise standard." state="0" created="20270101175003">
+        <native>select, fetch: id of the workflow (standard: the standard workflow).#lDefault: the selected one, otherwise "translations", otherwise standard.</native>
+        <lang id="de" date="20270101175003" status="3">select, fetch: ID des Workflows (standard: der Standard-Workflow).#lStandard: der gewählte, sonst "translations", sonst standard.</lang>
       </row>
       <row id="Your saved changes are in review. Other changes are not yet saved on the server: save them if they belong to it." state="0" created="20261218150655">
         <native>Your saved changes are in review. Other changes are not yet saved on the server: save them if they belong to it.</native>

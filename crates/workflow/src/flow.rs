@@ -3,9 +3,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
+use rudi_git::config::STANDARD;
 use rudi_git::git::{Git, parse_snapshot};
 use rudi_git::{Config, Error, Forge, GetLatestOptions, GetLatestReport, Profile, PublishOptions, PublishReport, Result, SaveOptions, SaveReport, User};
-use rudi_git::{Provider, Status, StatusOptions};
+use rudi_git::{Provider, Status, StatusOptions, WorkflowItem};
 use rudi_git_native::{NativeHost, block_on};
 use susi_core::Project;
 use susi_core::i18n::t;
@@ -22,6 +23,11 @@ pub fn published_message(provider: Option<Provider>, created: bool) -> &'static 
         (false, true) => t("Merge request created:"),
         (false, false) => t("Merge request updated:"),
     }
+}
+
+/// The id to name a workflow with; the standard workflow has the reserved one [`STANDARD`].
+pub fn workflow_id(w: &WorkflowItem) -> &str {
+    w.id.as_deref().unwrap_or(STANDARD)
 }
 
 fn not_configured(slp: &Path) -> Error {
@@ -111,7 +117,11 @@ impl Workflow {
     /// Runs an action on the current state of the working copy and keeps its git commands.
     fn act<T>(&self, p: Option<&Project>, action: impl FnOnce(&WorkingCopy) -> Result<T>) -> Result<T> {
         let wc = self.reopen(p)?;
-        let result = action(&wc);
+        self.run(&wc, action)
+    }
+
+    fn run<T>(&self, wc: &WorkingCopy, action: impl FnOnce(&WorkingCopy) -> Result<T>) -> Result<T> {
+        let result = action(wc);
         self.log.lock().unwrap_or_else(PoisonError::into_inner).extend(wc.take_log());
         result
     }
@@ -151,6 +161,23 @@ impl Workflow {
     /// Branches on the server (for the advanced options).
     pub fn remote_branches(&self) -> Vec<String> {
         block_on(self.current().remote_branches())
+    }
+
+    /// The workflows to choose from, the standard one first.
+    pub fn workflows(&self) -> Vec<WorkflowItem> {
+        block_on(self.current().workflows())
+    }
+
+    /// Whether there are named workflows, so that the active one is worth showing.
+    pub fn has_named_workflows(&self) -> bool {
+        self.workflows().iter().any(|w| w.id.is_some())
+    }
+
+    /// Chooses a workflow for this working copy (its id, or [`STANDARD`]). Only the setting changes;
+    /// "get translation project" then switches to its base branch.
+    pub fn select_workflow(&self, id: &str) -> Result<()> {
+        self.act(None, |wc| block_on(wc.select_workflow(Some(id))))?;
+        self.reopen(None).map(|_| ())
     }
 
     /// Default options of "save changes" (from the configuration).
@@ -195,16 +222,36 @@ impl Workflow {
     }
 
     /// "Get translation project": sets local changes aside and checks out the latest version of the
-    /// default branch (or the given branch/commit).
+    /// base branch of the selected workflow (or the given branch/commit).
     pub fn fetch(&self, opts: &GetLatestOptions) -> Result<GetLatestReport> {
+        self.fetch_with(|| self.act(None, |wc| block_on(wc.get_latest(opts))))
+    }
+
+    /// Chooses a workflow (its id, or [`STANDARD`]) and gets the translation project with it. The
+    /// choice is stored only after that worked; otherwise the previous one stays.
+    pub fn fetch_workflow(&self, id: &str, opts: &GetLatestOptions) -> Result<GetLatestReport> {
+        self.fetch_with(|| {
+            let dir = self.slp.parent().unwrap_or(&self.root);
+            let wc = block_on(WorkingCopy::detect_with(self.host.clone(), dir, &self.profile, Some(id)))?;
+            self.run(&wc, |wc| {
+                let report = block_on(wc.get_latest(opts))?;
+                block_on(wc.select_workflow(Some(id)))?;
+                Ok(report)
+            })
+        })
+    }
+
+    fn fetch_with(&self, get_latest: impl FnOnce() -> Result<GetLatestReport>) -> Result<GetLatestReport> {
         let config = self.current().config_files().repo.clone().and_then(|f| std::fs::read(&f).ok().map(|bytes| (f, bytes)));
-        let report = self.act(None, |wc| block_on(wc.get_latest(opts)))?;
+        let report = get_latest()?;
         // The version now checked out can have another configuration. Without any, keep the old one
         // (not committed, the status warns about it): otherwise the workflow would be gone for the
-        // translator, with no way back.
-        if matches!(self.reopen(None), Err(Error::Workflow(_)))
-            && let Some((file, bytes)) = config
-        {
+        // translator, with no way back. The chosen workflow alone (in the working copy file) is not enough.
+        let lost = match self.reopen(None) {
+            Ok(wc) => wc.config_files().repo.is_none(),
+            Err(e) => matches!(e, Error::Workflow(_)),
+        };
+        if lost && let Some((file, bytes)) = config {
             if let Some(dir) = file.parent() {
                 std::fs::create_dir_all(dir).map_err(|e| io_error(dir, &e))?;
             }

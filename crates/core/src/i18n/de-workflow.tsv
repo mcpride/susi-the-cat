@@ -69,7 +69,20 @@
 	The title must not be empty.	Der Titel darf nicht leer sein.
 	The version "{version}" does not exist on the server	Die Version "{version}" existiert nicht auf dem Server
 	The workflow "{workflow}" is not in the configuration of this version. The settings of the standard workflow apply.	Der Workflow "{workflow}" steht nicht in der Konfiguration dieser Version. Es gelten die Einstellungen des Standard-Workflows.
-	You selected the workflow "{workflow}": get the translation project to start with it.	Sie haben den Workflow "{workflow}" gewählt: Holen Sie das Übersetzungsprojekt, um damit zu beginnen.
+	The workflow "{workflow}" applies to this project: get the translation project to start with it.	Für dieses Projekt gilt der Workflow "{workflow}": Holen Sie das Übersetzungsprojekt, um damit zu beginnen.
+	Standard	Standard
+	Unknown workflow "{workflow}" (known: {known})	Unbekannter Workflow "{workflow}" (bekannt: {known})
+	The title and description do not show the most significant change of the saved commits (its type or a breaking change). After the commits are combined, a release tool will not see it.	Titel und Beschreibung nennen die wichtigste Änderung der gespeicherten Commits nicht (ihren Typ oder eine inkompatible Änderung). Nach dem Zusammenfassen der Commits erkennt ein Release-Werkzeug sie nicht.
+	The breaking change is in the description, but the server uses only the title when it combines the commits: a release tool will not see it. A maintainer can add the description to the squash commit message in the settings of the project.	Die inkompatible Änderung steht in der Beschreibung, der Server verwendet beim Zusammenfassen der Commits aber nur den Titel: Ein Release-Werkzeug erkennt sie nicht. Ein Maintainer kann die Beschreibung in den Projekteinstellungen in die Squash-Commit-Nachricht aufnehmen.
+	The title or description of the review no longer fits the saved changes. Prepare the publication again to update them.	Titel oder Beschreibung der Prüfung passen nicht mehr zu den gespeicherten Änderungen. Bereiten Sie die Veröffentlichung erneut vor, um sie zu aktualisieren.
+	Workflow:	Workflow:
+	Workflow: {workflow}	Workflow: {workflow}
+	"Get translation project" switches to the workflow: {workflow}	„Übersetzungsprojekt holen“ wechselt zum Workflow: {workflow}
+	Workflow selected: {workflow}	Workflow gewählt: {workflow}
+	Which workflow? Use -workflow:ID.	Welcher Workflow? Geben Sie -workflow:ID an.
+	Lists the workflows of the configuration (* = selected).	Listet die Workflows der Konfiguration auf (* = gewählt).
+	Selects the workflow -workflow:ID for this working copy; the next\nfetch switches to it.	Wählt den Workflow -workflow:ID für diese Arbeitskopie; das nächste\nfetch wechselt zu ihm.
+	select, fetch: id of the workflow (standard: the standard workflow).\nDefault: the selected one, otherwise "translations", otherwise standard.	select, fetch: ID des Workflows (standard: der Standard-Workflow).\nStandard: der gewählte, sonst "translations", sonst standard.
 	Your saved changes are in review. Other changes are not yet saved on the server: save them if they belong to it.	Ihre zwischengespeicherten Änderungen werden geprüft. Weitere Änderungen sind noch nicht auf dem Server: Speichern Sie sie zwischen, wenn sie dazugehören.
 	{reference} was created, but the reviewers could not be requested: {error}	{reference} wurde erstellt, aber die Prüfer konnten nicht angefragt werden: {error}
 	{reference} was updated, but the reviewers could not be requested: {error}	{reference} wurde aktualisiert, aber die Prüfer konnten nicht angefragt werden: {error}

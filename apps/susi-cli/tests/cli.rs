@@ -582,3 +582,29 @@ fn deepl_translation() {
     let r = run(&["deepl", "frobnicate"]);
     assert!(r.code == 1 && r.err.contains("Unknown DeepL action"), "{}", r.err);
 }
+
+/// `workflow workflows`, `select` and the active workflow in `status`.
+#[test]
+fn several_git_workflows() {
+    let (dir, slp) = fixture();
+    let git = std::process::Command::new("git").arg("-C").arg(dir.path()).args(["init", "-q", "-b", "main"]).status().unwrap();
+    assert!(git.success());
+    std::fs::create_dir(dir.path().join(".config")).unwrap();
+    std::fs::write(
+        dir.path().join(".config").join("rudi.toml"),
+        "[forge]\nprovider = \"none\"\n[git]\ndefault_branch = \"main\"\n[workflows.rc]\nlabel = \"Release\"\ndescription = \"Only corrections\"\ngit.default_branch = \"rc/1\"\n[workflows.translations]\nlabel = \"Translations\"\ngit.default_branch = \"l10n\"\n",
+    )
+    .unwrap();
+    let slp = s(&slp);
+    let r = run(&["workflow", "workflows", "status", &slp]);
+    assert_eq!(r.code, 0, "{}{}", r.out, r.err);
+    let line = |r: &Run, start: &str| r.out.lines().any(|l| l.trim_start().starts_with(start));
+    assert!(line(&r, "* translations") && line(&r, "standard") && r.out.contains("Release [rc/1]") && r.out.contains("Only corrections"), "{}", r.out);
+    assert!(line(&r, "Workflow: Standard") && r.out.contains("switches to the workflow: Translations"), "{}", r.out);
+
+    let r = run(&["workflow", "select", "status", "-workflow:standard", &slp]);
+    assert!(r.code == 0 && !r.out.contains("switches to"), "{}{}", r.out, r.err);
+    assert!(line(&run(&["workflow", "workflows", &slp]), "* standard"));
+    assert!(run(&["workflow", "select", &slp]).err.contains("-workflow:ID"));
+    assert!(run(&["workflow", "select", "-workflow:typo", &slp]).err.contains("typo"));
+}

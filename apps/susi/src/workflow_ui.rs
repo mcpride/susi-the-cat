@@ -10,8 +10,8 @@ use elegance::{Badge, BadgeTone, Callout, CalloutTone, Checkbox};
 use susi_core::i18n::{t, trn};
 use susi_core::tf;
 use susi_workflow::{
-    FetchOptions, FetchReport, Provider, PublishOptions, PublishReport, SaveOptions, SaveReport, State, Status, StatusOptions, User, Workflow,
-    published_message,
+    FetchOptions, FetchReport, Provider, PublishOptions, PublishReport, SaveOptions, SaveReport, State, Status, StatusOptions, User, Workflow, WorkflowItem,
+    published_message, workflow_id,
 };
 
 use crate::actions::Action;
@@ -30,14 +30,18 @@ pub enum Command {
     TokenDialog,
     /// Open the merge request in the browser.
     OpenRequest,
-    Fetch(FetchOptions),
+    Fetch {
+        opts: FetchOptions,
+        /// Id of the workflow to change to (`None`: no change).
+        workflow: Option<String>,
+    },
     Save {
         opts: SaveOptions,
         build: bool,
     },
     Publish {
         opts: PublishOptions,
-        save: Option<SaveOptions>,
+        save: Option<Box<SaveOptions>>,
         build: bool,
     },
 }
@@ -71,6 +75,8 @@ pub struct Job {
 pub struct WorkflowUi {
     pub wf: Arc<Workflow>,
     pub status: Option<Status>,
+    /// There are named workflows: show the active one.
+    pub named: bool,
     /// Reviewer candidates from the server (loaded for the publish dialog).
     pub users: Vec<User>,
 }
@@ -83,8 +89,35 @@ pub struct FetchDialog {
     pub advanced: bool,
     pub branch: String,
     pub commit: String,
-    pub default_branch: String,
     pub branches: Vec<String>,
+    /// The workflows to choose from (never empty) and the index of the chosen one.
+    pub workflows: Vec<WorkflowItem>,
+    pub workflow: usize,
+}
+
+impl FetchDialog {
+    fn base_branch(&self) -> &str {
+        self.workflows.get(self.workflow).map_or("", |w| &w.base_branch)
+    }
+
+    /// Chooses a workflow: its base branch replaces that of the previous one, but not a branch the
+    /// user picked.
+    pub fn choose(&mut self, workflow: usize) {
+        let follows = self.branch == self.base_branch();
+        self.workflow = workflow;
+        if follows {
+            self.branch = self.base_branch().to_string();
+        }
+    }
+
+    /// The command for the choices made. An unchanged workflow is not stored as a choice, so that
+    /// "translations" still applies when a developer adds it later.
+    pub fn command(&self) -> Command {
+        let branch = (self.branch != self.base_branch()).then(|| self.branch.clone());
+        let commit = Some(self.commit.trim().to_string()).filter(|c| !c.is_empty());
+        let workflow = self.workflows.get(self.workflow).filter(|w| !w.selected).map(|w| workflow_id(w).to_string());
+        Command::Fetch { opts: FetchOptions { branch, commit, ..Default::default() }, workflow }
+    }
 }
 
 pub struct SaveDialog {
@@ -237,6 +270,7 @@ fn set_status(app: &mut SusiApp, s: Status) {
         app.warn(w.clone());
     }
     if let Some(w) = app.workflow.as_mut() {
+        w.named = w.wf.has_named_workflows();
         w.status = Some(s);
     }
 }
@@ -247,7 +281,7 @@ fn finish(app: &mut SusiApp, outcome: Outcome) {
             let (wf, s) = *b;
             app.info(tf!("Git workflow active ({path}): {state}", path = wf.root().display(), state = s.state.label()));
             let check_request = s.merge_request.is_some();
-            app.workflow = Some(WorkflowUi { wf: Arc::new(wf), status: None, users: Vec::new() });
+            app.workflow = Some(WorkflowUi { wf: Arc::new(wf), status: None, named: false, users: Vec::new() });
             set_status(app, s);
             if check_request {
                 refresh(app, true);
@@ -269,6 +303,9 @@ fn finish(app: &mut SusiApp, outcome: Outcome) {
             let mr = &r.merge_request;
             let provider = status(app).and_then(|s| s.provider);
             app.success(format!("{} {} {} ({})", published_message(provider, r.created), r.reference, mr.title, mr.url));
+            for w in &r.warnings {
+                app.warn(w.clone());
+            }
             refresh(app, true);
         }
         Outcome::Users(Ok(users)) => {
@@ -337,7 +374,13 @@ pub fn run(app: &mut SusiApp, c: Command, ctx: &egui::Context) {
                 ctx.open_url(egui::OpenUrl::new_tab(&mr.url));
             }
         }
-        Command::Fetch(opts) => start(app, t("Getting translation project…"), false, move |wf| Outcome::Fetched(wf.fetch(&opts).map_err(err))),
+        Command::Fetch { opts, workflow } => start(app, t("Getting translation project…"), false, move |wf| {
+            let result = match &workflow {
+                Some(id) => wf.fetch_workflow(id, &opts),
+                None => wf.fetch(&opts),
+            };
+            Outcome::Fetched(result.map_err(err))
+        }),
         Command::Save { opts, build } => {
             if build {
                 app.build(None);
@@ -354,7 +397,7 @@ pub fn run(app: &mut SusiApp, c: Command, ctx: &egui::Context) {
             let Some(p) = app.project.clone() else {
                 return;
             };
-            start(app, t("Preparing publication…"), false, move |wf| Outcome::Published(publish(wf, &p, save.as_ref(), &opts).map(Box::new)));
+            start(app, t("Preparing publication…"), false, move |wf| Outcome::Published(publish(wf, &p, save.as_deref(), &opts).map(Box::new)));
         }
     }
 }
@@ -387,19 +430,26 @@ fn open_fetch(app: &mut SusiApp) {
     let Some(wf) = wf(app) else {
         return;
     };
-    let default_branch = wf.default_branch();
-    let mut branches = wf.remote_branches();
-    branches.retain(|b| *b != default_branch);
-    branches.insert(0, default_branch.clone());
+    let workflows = wf.workflows();
+    let workflow = workflows.iter().position(|w| w.selected).unwrap_or(0);
+    let branch = workflows.get(workflow).map(|w| w.base_branch.clone()).unwrap_or_default();
+    // The base branches first, that of the selected workflow at the top.
+    let mut branches = vec![branch.clone()];
+    for b in workflows.iter().map(|w| w.base_branch.clone()).chain(wf.remote_branches()) {
+        if !branches.contains(&b) {
+            branches.push(b);
+        }
+    }
     let pending = status(app).is_some_and(|s| !s.changed.is_empty() || s.unpushed > 0);
     app.dialog = Some(Dialog::WorkflowFetch(FetchDialog {
         save_first: app.dirty,
         pending,
         advanced: false,
-        branch: default_branch.clone(),
+        branch,
         commit: String::new(),
-        default_branch,
         branches,
+        workflows,
+        workflow,
     }));
 }
 
@@ -540,15 +590,28 @@ pub fn status_bar(app: &SusiApp, ui: &mut egui::Ui, acts: &mut Vec<Action>) {
     if let Some(mr) = &s.merge_request {
         hint += &format!("\n{} {}", s.reference(mr.iid), mr.title);
     }
+    let named = app.workflow.as_ref().is_some_and(|w| w.named) || s.workflow.id.is_some();
+    if named {
+        hint += "\n";
+        hint += &tf!("Workflow: {workflow}", workflow = s.workflow.label);
+    }
+    // The hint of this state names the next workflow already.
+    if let Some(next) = s.next_workflow.as_ref().filter(|_| s.state != State::UpdateAvailable) {
+        hint += "\n";
+        hint += &tf!("\"Get translation project\" switches to the workflow: {workflow}", workflow = next.label);
+    }
     hint += "\n";
     hint += t("Click to refresh (asks the server).");
-    // "git: <state> [branch]" is one clickable element, the state a badge in the colour of its tone.
+    // "git: <state> [branch] workflow" is one clickable element, the state a badge in the colour of its tone.
     let state = ui
         .horizontal(|ui| {
             let mut r = ui.add(egui::Label::new("git:").selectable(false));
             r |= ui.add(Badge::new(s.state.label(), state_tone(s.state)).preserve_case());
             if let Some(b) = &s.branch {
                 r |= ui.add(egui::Label::new(format!("[{b}]")).selectable(false));
+            }
+            if named {
+                r |= ui.add(egui::Label::new(&s.workflow.label).selectable(false));
             }
             r
         })
@@ -579,9 +642,33 @@ fn warning(ui: &mut egui::Ui, text: &str) {
     Callout::new(CalloutTone::Warning).title(text).multiline().show(ui, |_| {});
 }
 
+/// Selection box for the workflow with the description of the chosen one; only when there is a choice.
+fn workflow_choice(ui: &mut egui::Ui, d: &mut FetchDialog) {
+    if d.workflows.len() < 2 {
+        return;
+    }
+    let mut chosen = d.workflow;
+    ui.horizontal(|ui| {
+        ui.label(t("Workflow:"));
+        let current = d.workflows.get(chosen).map_or("", |w| &w.label);
+        egui::ComboBox::from_id_salt("wf-fetch-workflow").width(260.0).selected_text(current).show_ui(ui, |ui| {
+            for (i, w) in d.workflows.iter().enumerate() {
+                ui.selectable_value(&mut chosen, i, &w.label);
+            }
+        });
+    });
+    if chosen != d.workflow {
+        d.choose(chosen);
+    }
+    if let Some(w) = d.workflows.get(d.workflow).filter(|w| !w.description.is_empty()) {
+        ui.label(&w.description);
+    }
+}
+
 pub fn fetch_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut FetchDialog) -> bool {
     ui.heading(t("Get translation project"));
     ui.label(t("Gets the latest version of the translation project from the server and opens it."));
+    workflow_choice(ui, d);
     if d.pending {
         warning(
             ui,
@@ -611,9 +698,7 @@ pub fn fetch_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut FetchDialog) -
             if d.save_first && !save_project(app) {
                 return false;
             }
-            let branch = (d.branch != d.default_branch).then(|| d.branch.clone());
-            let commit = Some(d.commit.trim().to_string()).filter(|c| !c.is_empty());
-            app.actions.push(Action::Workflow(Command::Fetch(FetchOptions { branch, commit, ..Default::default() })));
+            app.actions.push(Action::Workflow(d.command()));
             true
         }
         Some(false) => true,
@@ -674,7 +759,7 @@ pub fn save_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut SaveDialog) -> 
                 prefix: d.prefix.clone(),
                 ci_skip: d.ci_skip,
                 branch: Some(d.branch.trim().to_string()).filter(|b| !b.is_empty()),
-                files: None,
+                ..Default::default()
             };
             app.actions.push(Action::Workflow(Command::Save { opts, build: d.build }));
             true
@@ -765,7 +850,7 @@ pub fn publish_dialog(app: &mut SusiApp, ui: &mut egui::Ui, d: &mut PublishDialo
                 squash: d.squash,
                 remove_source_branch: d.remove_source_branch,
             };
-            app.actions.push(Action::Workflow(Command::Publish { opts, save: d.save.clone(), build: d.build }));
+            app.actions.push(Action::Workflow(Command::Publish { opts, save: d.save.clone().map(Box::new), build: d.build }));
             true
         }
         Some(false) => true,

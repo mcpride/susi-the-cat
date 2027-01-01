@@ -21,6 +21,11 @@ reviewer then sees the latest state.
 server. If you have changes that are not saved on the server yet, Susi warns you: they are set
 aside and can only be restored by a developer. Save them first if you want to keep them.
 
+If your developers have set up several workflows, for example one for translations and one for
+corrections of a release, the dialog shows the selection box *Workflow*. Usually the right one is
+already selected. Susi remembers your choice. Changes you have already saved stay in the workflow in
+which you started them. The status bar shows the current workflow next to the state.
+
 ## Saving changes
 
 *Workflow › Save changes…* shows the branch and the changed files. Choose the *Kind of change*:

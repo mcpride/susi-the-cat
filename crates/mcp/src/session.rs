@@ -18,7 +18,7 @@ use susi_core::status::{RowStatus, TranslationStatus};
 use susi_core::tm::{self, TranslateOptions, TranslationMemory};
 use susi_core::validate::{self, ValidateOptions, ValidationKind};
 use susi_core::{lang, ops, pseudo, slp, stats};
-use susi_workflow::{FetchOptions, StatusOptions, Workflow};
+use susi_workflow::{FetchOptions, StatusOptions, Workflow, workflow_id};
 
 pub type ToolResult = Result<Value, String>;
 
@@ -256,7 +256,9 @@ pub struct ListRowsInput {
 
 #[derive(Debug, Clone, Default, serde::Deserialize, schemars::JsonSchema)]
 pub struct WorkflowFetchInput {
-    /// Branch to check out (default: the repository's default branch).
+    /// Id of the workflow to change to, see workflow_list (default: keep the selected one). Stored only if fetching works.
+    pub workflow: Option<String>,
+    /// Branch to check out (default: the base branch of the workflow).
     pub branch: Option<String>,
     /// Specific commit, tag or remote branch to check out read-only (overrides `branch`).
     pub commit: Option<String>,
@@ -875,12 +877,36 @@ impl Session {
         Ok(v)
     }
 
+    pub fn workflow_list(&self) -> ToolResult {
+        let wf = self.workflow()?;
+        let list: Vec<_> = wf
+            .workflows()
+            .iter()
+            .map(|w| json!({ "id": workflow_id(w), "label": w.label, "description": w.description, "base_branch": w.base_branch, "selected": w.selected }))
+            .collect();
+        Ok(json!({ "workflows": list }))
+    }
+
+    pub fn workflow_select(&self, id: &str) -> ToolResult {
+        if id.trim().is_empty() {
+            return Err("the id of the workflow is missing – see workflow_list".into());
+        }
+        let wf = self.workflow()?;
+        wf.select_workflow(id.trim()).map_err(err)?;
+        self.workflow_status(false)
+    }
+
     pub fn workflow_fetch(&mut self, i: &WorkflowFetchInput) -> ToolResult {
         if self.dirty && !i.discard_changes.unwrap_or(false) {
             return Err("the open project has unsaved changes – call save_project and workflow_save first, or pass discard_changes=true".into());
         }
         let wf = self.workflow()?;
-        let r = wf.fetch(&FetchOptions { branch: i.branch.clone(), commit: i.commit.clone(), ..Default::default() }).map_err(err)?;
+        let opts = FetchOptions { branch: i.branch.clone(), commit: i.commit.clone(), ..Default::default() };
+        let r = match i.workflow.as_deref().map(str::trim).filter(|id| !id.is_empty()) {
+            Some(id) => wf.fetch_workflow(id, &opts),
+            None => wf.fetch(&opts),
+        }
+        .map_err(err)?;
         let path = self.project()?.path.clone().unwrap_or_default();
         self.load(&path)?;
         Ok(json!({ "fetched": r, "git": wf.take_log() }))
@@ -1090,6 +1116,18 @@ mod tests {
         assert!(git.success());
         std::fs::create_dir(dir.path().join(".susi")).unwrap();
         std::fs::write(dir.path().join(".susi").join("workflow.toml"), "[forge]\nprovider = \"none\"\n").unwrap();
+        // The workflows of the configuration.
+        let file = dir.path().join(".susi").join("workflow.toml");
+        std::fs::write(&file, "[forge]\nprovider = \"none\"\n[git]\ndefault_branch = \"main\"\n[workflows.translations]\ngit.default_branch = \"l10n\"\n")
+            .unwrap();
+        let list = s.workflow_list().unwrap();
+        let of = |i: usize| (list["workflows"][i]["id"].clone(), list["workflows"][i]["base_branch"].clone(), list["workflows"][i]["selected"].clone());
+        assert_eq!(of(0), (json!("standard"), json!("main"), json!(false)));
+        assert_eq!(of(1), (json!("translations"), json!("l10n"), json!(true)));
+        assert!(s.workflow_select("").is_err() && s.workflow_select("typo").unwrap_err().contains("typo"));
+        assert_eq!(s.workflow_select("standard").unwrap()["next_workflow"], Value::Null);
+        assert_eq!(s.workflow_list().unwrap()["workflows"][0]["selected"], true);
+
         change_elsewhere(&slp_path, "menu.close", "Schließen");
         let e = s.workflow_save(&WorkflowSaveInput { build: Some(true), ..Default::default() }).unwrap_err();
         assert!(e.contains("another program"), "{e}");
