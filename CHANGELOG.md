@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.37.0](https://github.com/mcpride/susi-the-cat/compare/v0.36.1...v0.37.0) (2027-01-02)
+
+### Features
+
+* choose between several git workflows ([3c60519](https://github.com/mcpride/susi-the-cat/commit/3c6051921083122a7d604fdbf7d6c5c7981d4ca5))
+
 ## [0.36.1](https://github.com/mcpride/susi-the-cat/compare/v0.36.0...v0.36.1) (2026-12-31)
 
 ### Bug Fixes
